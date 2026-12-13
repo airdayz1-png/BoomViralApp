@@ -435,34 +435,14 @@
         <span class="card-title">PANEL DE ADMINISTRACIÓN</span>
         <button class="small secondary" onclick="loadAdminOverview()">Refrescar</button>
       </div>
-      <div class="muted font-mono" id="adminStatsBox" style="margin-top:6px;"></div>
+      <div class="muted font-mono" id="adminStatsBox" style="margin-top:8px; line-height:1.55;"></div>
     </div>
 
     <div class="card">
-      <div class="card-title">CAMPAÑAS EN REVISIÓN</div>
-      <input id="adminRejectReason" placeholder="Motivo de rechazo (si rechazas campaña o solicitud)" />
-      <div id="adminPendingCampaigns" style="margin-top:6px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">SOLICITUDES DE DESTACAR / PATROCINAR</div>
-      <div id="adminPendingRequests" style="margin-top:6px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">GESTIÓN DE USUARIOS</div>
-      <div class="row" style="margin-top:6px;">
-        <input id="adminTargetUid" type="number" placeholder="Telegram ID" style="margin:0; flex:1;" />
-        <input id="adminAmount" type="number" placeholder="GLD o Días" style="margin:0; width:108px;" />
+      <div class="card-title">ACCIONES RÁPIDAS DESDE EL BOT</div>
+      <div class="muted" style="margin-top:6px;">
+        Para moderar revisiones, destacar/patrocinar o ajustar usuarios con botones interactivos, usa <code>/admin</code> en el chat del bot o refresca métricas aquí.
       </div>
-      <input id="adminDmText" placeholder="Mensaje directo opcional (DM)" />
-      <div class="row">
-        <button class="small" onclick="adminUserAction('adjust_gld')">Ajustar GLD</button>
-        <button class="small secondary" onclick="adminUserAction('grant_vip')">+Días PRO</button>
-        <button class="small secondary" onclick="adminUserAction('toggle_ban')">Ban/Unban</button>
-        <button class="small secondary" onclick="adminUserAction('dm')">Enviar DM</button>
-      </div>
-      <div id="adminUsersList" style="margin-top:8px;"></div>
     </div>
   </section>
 
@@ -487,10 +467,11 @@
       selectedDirCategory: "",
       dirPage: 0,
       editingId: null,
+      editingCtaText: "🔓 Desbloquear contenido",
+      editingExtraButtons: [],
       requireChannel: true,
       selectedEditorCats: [],
       myCampaignsMap: {},
-      pendingBoostsMap: {},
       cart: {
         activeAddon: "addon_extra_campaign_slot",
         pendingQty: 1,
@@ -513,7 +494,7 @@
       el.textContent = `> ${msg}`;
       el.style.display = "block";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3200);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3400);
     }
 
     async function apiFetch(path, opts = {}) {
@@ -525,23 +506,27 @@
       const res = await fetch(`${API_BASE}${path}`, { ...opts, headers });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `Error HTTP ${res.status}`);
+        const msg = data.detail ? `${data.error || "Error"}: ${data.detail}` : (data.error || `Error HTTP ${res.status}`);
+        throw new Error(msg);
       }
       return data;
     }
 
+    function switchTab(tab) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      ["dir", "mine", "shop", "more", "admin"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", async () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
         const tab = btn.dataset.tab;
-        ["dir", "mine", "shop", "more", "admin"].forEach((t) => {
-          document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
-        });
+        switchTab(tab);
         try {
           if (tab === "dir") await loadDirectory(state.dirPage);
           if (tab === "mine") await loadMyCampaigns("all");
-          if (tab === "shop") renderShop();
+          if (tab === "shop") { await syncCartFromServer(); renderShop(); }
           if (tab === "more") { renderMore(); await loadNotifications(); }
           if (tab === "admin") await loadAdminOverview();
         } catch (err) {
@@ -550,16 +535,43 @@
       });
     });
 
+    async function syncCartFromServer() {
+      const data = await apiFetch("/api/cart/get");
+      if (data.cart) {
+        state.cart = {
+          activeAddon: data.cart.activeAddon || "addon_extra_campaign_slot",
+          pendingQty: Number(data.cart.pendingQty || 1),
+          selectedModes: Array.isArray(data.cart.selectedModes) ? data.cart.selectedModes : ["group"],
+          duration: data.cart.duration || "7d",
+          items: Array.isArray(data.cart.items) ? data.cart.items : [],
+        };
+      }
+    }
+
+    async function pushCartToServer() {
+      await apiFetch("/api/cart/update", {
+        method: "POST",
+        body: JSON.stringify({ cart: state.cart }),
+      });
+    }
+
     async function initApp() {
       try {
         const boot = await apiFetch("/api/bootstrap");
         state.bootstrap = boot;
+        await syncCartFromServer().catch(() => {});
         renderHeader();
         renderDirCategories();
         renderEditorCategories();
         renderShop();
         renderMore();
         await loadDirectory(0);
+
+        const startParam = tg?.initDataUnsafe?.start_param || new URLSearchParams(location.search).get("startapp") || "";
+        const m = String(startParam).match(/^camp_(\d+)$/i);
+        if (m?.[1]) {
+          showToast(`Abierta campaña #${m[1]} desde enlace directo`);
+        }
       } catch (err) {
         document.getElementById("planMeta").textContent =
           "Abre la Mini App desde el botón del bot en Telegram.";
@@ -587,9 +599,6 @@
         `Alertas: ${b.unread_notifications ?? 0} · Canales máx: ${b.capabilities?.maxLinkedChannels ?? 1}`;
 
       document.getElementById("adminTabBtn").classList.toggle("hidden", !b.is_admin);
-      if (b.is_admin && !document.getElementById("tab-admin").classList.contains("hidden")) {
-        loadAdminOverview().catch((err) => showToast(err.message));
-      }
     }
 
     function renderDirCategories() {
@@ -713,6 +722,8 @@
 
     function resetEditor() {
       state.editingId = null;
+      state.editingCtaText = "🔓 Desbloquear contenido";
+      state.editingExtraButtons = [];
       state.requireChannel = true;
       state.selectedEditorCats = [];
       ["edTitle", "edDesc", "edLocked", "edChannel", "edGroup", "edUrl", "edStart", "edEnd"].forEach((id) => {
@@ -734,6 +745,8 @@
           title: document.getElementById("edTitle").value.trim(),
           description: document.getElementById("edDesc").value.trim(),
           locked_content: document.getElementById("edLocked").value.trim(),
+          cta_text: state.editingCtaText || "🔓 Desbloquear contenido",
+          extra_buttons: state.editingExtraButtons || [],
           visibility: document.getElementById("edVisibility").value,
           categories: state.selectedEditorCats,
           scheduled_start_at: document.getElementById("edStart").value.trim() || null,
@@ -802,6 +815,8 @@
       const c = state.myCampaignsMap[id];
       if (!c) return;
       state.editingId = c.id;
+      state.editingCtaText = c.cta_text || "🔓 Desbloquear contenido";
+      state.editingExtraButtons = Array.isArray(c.extra_buttons) ? c.extra_buttons : [];
       state.requireChannel = c.requirements?.require_channel !== false;
       state.selectedEditorCats = c.categories || [];
       document.getElementById("edTitle").value = c.title || "";
@@ -883,30 +898,35 @@
       ).join("");
     }
 
-    function pickAddon(code) { state.cart.activeAddon = code; renderShop(); }
+    async function persistCartState() {
+      renderShop();
+      await pushCartToServer().catch((err) => showToast(err.message));
+    }
+
+    function pickAddon(code) { state.cart.activeAddon = code; persistCartState(); }
     function toggleProMode(mk) {
       const arr = state.cart.selectedModes;
       state.cart.selectedModes = arr.includes(mk) ? arr.filter((x) => x !== mk) : [...arr, mk];
-      renderShop();
+      persistCartState();
     }
-    function addQty(n) { state.cart.pendingQty = Math.min(20, state.cart.pendingQty + n); renderShop(); }
-    function pickDuration(d) { state.cart.duration = d; renderShop(); }
+    function addQty(n) { state.cart.pendingQty = Math.min(20, state.cart.pendingQty + n); persistCartState(); }
+    function pickDuration(d) { state.cart.duration = d; persistCartState(); }
     function addToCart() {
       const modes = state.cart.activeAddon === "addon_1_pro_mode" ? [...state.cart.selectedModes].sort() : [];
       state.cart.items.push({ addonCode: state.cart.activeAddon, quantity: state.cart.pendingQty, selectedModes: modes });
       state.cart.pendingQty = 1;
-      renderShop();
+      persistCartState();
     }
-    function removeCartItem(i) { state.cart.items.splice(i, 1); renderShop(); }
-    function clearCart() { state.cart.items = []; renderShop(); }
+    function removeCartItem(i) { state.cart.items.splice(i, 1); persistCartState(); }
+    function clearCart() { state.cart.items = []; persistCartState(); }
 
     async function checkoutCart() {
       try {
-        const r = await apiFetch("/api/addons/checkout", {
+        const r = await apiFetch("/api/cart/pay", {
           method: "POST",
           body: JSON.stringify({ cart: state.cart }),
         });
-        state.cart.items = [];
+        state.cart = r.cart || { ...state.cart, items: [] };
         showToast(`Compra completada. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
         await initApp();
       } catch (err) {
@@ -929,7 +949,7 @@
 
     async function requestStars(packCode) {
       try {
-        await apiFetch("/api/stars/request-invoice", {
+        await apiFetch("/api/stars/invoice", {
           method: "POST",
           body: JSON.stringify({ pack_code: packCode }),
         });
@@ -992,115 +1012,11 @@
     async function loadAdminOverview() {
       const data = await apiFetch("/api/admin/overview");
       const m = data.metrics || {};
-      document.getElementById("adminStatsBox").textContent =
-        `Campañas: ${m.active_campaigns ?? 0}/${m.total_campaigns ?? 0} activas · Revisión: ${m.pending_review_count ?? 0} · Solicitudes: ${m.pending_boosts_count ?? 0}`;
-
-      const campBox = document.getElementById("adminPendingCampaigns");
-      campBox.innerHTML = (data.pending_campaigns || []).length
-        ? data.pending_campaigns.map((c) => {
-            const cid = Number(c.id);
-            return `
-              <div class="card" style="margin-bottom:8px;">
-                <strong>#${cid} · ${escapeHtml(c.title)}</strong>
-                <div class="muted">Autor ID: ${Number(c.owner_telegram_id)} · ${escapeHtml(c.visibility)}</div>
-                <div class="muted">${escapeHtml(c.description || "")}</div>
-                <div class="row" style="margin-top:6px;">
-                  <button class="small" onclick="moderateCampaign(${cid}, 'approve')">Aprobar</button>
-                  <button class="small secondary" onclick="moderateCampaign(${cid}, 'reject')">Rechazar</button>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="muted">No hay campañas pendientes de revisión.</div>`;
-
-      const reqBox = document.getElementById("adminPendingRequests");
-      const coin = escapeHtml(state.bootstrap?.coin_symbol || "GLD");
-      const boosts = data.pending_boosts || [];
-      state.pendingBoostsMap = {};
-      for (const r of boosts) {
-        state.pendingBoostsMap[`${r.request_type}:${r.id}`] = r;
-      }
-
-      reqBox.innerHTML = boosts.length
-        ? boosts.map((r) => {
-            const reqId = Number(r.id);
-            const rType = String(r.request_type) === "sponsor" ? "sponsor" : "feature";
-            return `
-              <div class="card" style="margin-bottom:8px;">
-                <strong>Solicitud #${reqId} · ${escapeHtml(rType)} (${escapeHtml(r.tier_code || "7d")})</strong>
-                <div class="muted font-mono">Campaña #${Number(r.campaign_id)} · UID ${Number(r.owner_telegram_id)} · ${Number(r.gld_amount)} ${coin}</div>
-                <div class="row" style="margin-top:6px;">
-                  <button class="small" onclick="resolveRequest('${rType}', ${reqId}, 'approve')">Aprobar</button>
-                  <button class="small secondary" onclick="resolveRequest('${rType}', ${reqId}, 'reject')">Rechazar + Reembolso</button>
-                </div>
-              </div>
-            `;
-          }).join("")
-        : `<div class="muted">No hay solicitudes pendientes.</div>`;
-
-      const usersBox = document.getElementById("adminUsersList");
-      usersBox.innerHTML = (data.users || []).slice(0, 10).map((u) => {
-        const uid = Number(u.telegram_id);
-        return `
-          <div class="row-between muted font-mono" style="padding:5px 0; border-bottom:1px solid var(--border-soft); font-size:11px;">
-            <span onclick="document.getElementById('adminTargetUid').value='${uid}'" style="cursor:pointer; color:var(--text-main);">
-              <strong>${escapeHtml(u.username ? "@" + u.username : uid)}</strong> · ${Number(u.coins_balance ?? 0)} ${coin} ${u.is_vip ? "· ⭐PRO" : ""} ${u.is_banned ? "· 🚫BAN" : ""}
-            </span>
-            <span>ID:${uid}</span>
-          </div>
-        `;
-      }).join("");
-    }
-
-    async function moderateCampaign(campaignId, decision) {
-      try {
-        const reason = document.getElementById("adminRejectReason").value.trim();
-        await apiFetch("/api/admin/campaign-review", {
-          method: "POST",
-          body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
-        });
-        showToast(decision === "approve" ? `Campaña #${campaignId} aprobada` : `Campaña #${campaignId} rechazada`);
-        await loadAdminOverview();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function resolveRequest(requestType, requestId, decision) {
-      try {
-        const reason = document.getElementById("adminRejectReason").value.trim();
-        await apiFetch("/api/admin/boost-review", {
-          method: "POST",
-          body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
-        });
-        showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
-        await loadAdminOverview();
-      } catch (err) {
-        showToast(err.message);
-      }
-    }
-
-    async function adminUserAction(action) {
-      try {
-        const targetId = Number(document.getElementById("adminTargetUid").value || 0);
-        const rawAmt = Number(document.getElementById("adminAmount").value || 0);
-        const message = document.getElementById("adminDmText").value.trim();
-        if (!targetId) return showToast("Indica el Telegram ID del usuario");
-
-        const payload = { target_telegram_id: targetId, action };
-        if (action === "adjust_gld") payload.amount = rawAmt;
-        if (action === "grant_vip") payload.days = rawAmt || 30;
-        if (action === "dm") payload.message = message;
-
-        await apiFetch("/api/admin/user-action", {
-          method: "POST",
-          body: JSON.stringify(payload),
-        });
-        showToast(`Acción '${action}' aplicada a ${targetId}`);
-        await loadAdminOverview();
-      } catch (err) {
-        showToast(err.message);
-      }
+      document.getElementById("adminStatsBox").innerHTML = [
+        `• Campañas: <strong>${m.active_campaigns ?? 0}</strong> activas / <strong>${m.total_campaigns ?? 0}</strong> totales · En revisión: <strong>${m.pending_review_campaigns ?? 0}</strong>`,
+        `• Destacadas: <strong>${m.featured_campaigns ?? 0}</strong> · Patrocinadas: <strong>${m.sponsored_campaigns ?? 0}</strong> · Solicitudes pendientes: <strong>${m.pending_requests ?? 0}</strong>`,
+        `• Usuarios: <strong>${m.total_users ?? 0}</strong> totales · <strong>${m.pro_users ?? 0}</strong> PRO`,
+      ].join("<br>");
     }
 
     initApp();
