@@ -323,6 +323,9 @@
           <input id="edFriends" type="number" min="0" value="0" />
         </div>
       </div>
+      <div class="row" style="margin-bottom:6px;">
+        <button type="button" class="chip selected" id="edReqChannelBtn" onclick="toggleReqChannel()">✅ Exigir canal</button>
+      </div>
       <div class="row">
         <div style="flex:1;">
           <label class="muted">Canal (@canal o ID)</label>
@@ -476,9 +479,7 @@
       } catch (_) {}
     }
 
-    // Pon aquí la URL base de tu Edge Function de Supabase, ej.:
-    // const API_BASE = "https://abcdefghij.supabase.co/functions/v1/viral-boom-bot";
-    const API_BASE = "https:///rmdsbrvzinupahjlmcde.supabase.co/functions/v1/telegram-saas-bot";
+    const API_BASE = "";
 
     const state = {
       initData: tg?.initData || "",
@@ -486,6 +487,7 @@
       selectedDirCategory: "",
       dirPage: 0,
       editingId: null,
+      requireChannel: true,
       selectedEditorCats: [],
       myCampaignsMap: {},
       pendingBoostsMap: {},
@@ -497,6 +499,14 @@
         items: [],
       },
     };
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -521,18 +531,22 @@
     }
 
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
+      btn.addEventListener("click", async () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
         ["dir", "mine", "shop", "more", "admin"].forEach((t) => {
           document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tab);
         });
-        if (tab === "dir") loadDirectory(state.dirPage);
-        if (tab === "mine") loadMyCampaigns("all");
-        if (tab === "shop") renderShop();
-        if (tab === "more") { renderMore(); loadNotifications(); }
-        if (tab === "admin") loadAdminOverview();
+        try {
+          if (tab === "dir") await loadDirectory(state.dirPage);
+          if (tab === "mine") await loadMyCampaigns("all");
+          if (tab === "shop") renderShop();
+          if (tab === "more") { renderMore(); await loadNotifications(); }
+          if (tab === "admin") await loadAdminOverview();
+        } catch (err) {
+          showToast(err.message);
+        }
       });
     });
 
@@ -556,7 +570,7 @@
     function renderHeader() {
       const b = state.bootstrap;
       if (!b) return;
-      const coin = b.coin_symbol || "GLD";
+      const coin = escapeHtml(b.coin_symbol || "GLD");
       const u = b.user || {};
       document.getElementById("userTitle").textContent =
         u.username ? `@${u.username}` : (u.first_name || `USER_${u.id}`);
@@ -574,7 +588,7 @@
 
       document.getElementById("adminTabBtn").classList.toggle("hidden", !b.is_admin);
       if (b.is_admin && !document.getElementById("tab-admin").classList.contains("hidden")) {
-        loadAdminOverview();
+        loadAdminOverview().catch((err) => showToast(err.message));
       }
     }
 
@@ -582,15 +596,17 @@
       const cats = state.bootstrap?.categories || [];
       const box = document.getElementById("dirCategories");
       box.innerHTML = `<button class="chip ${!state.selectedDirCategory ? "selected" : ""}" onclick="selectDirCat('')">Todas</button>` +
-        cats.map((c) =>
-          `<button class="chip ${state.selectedDirCategory === c.code ? "selected" : ""}" onclick="selectDirCat('${c.code}')">${c.label}</button>`
-        ).join("");
+        cats.map((c) => {
+          const code = escapeHtml(c.code);
+          const label = escapeHtml(c.label);
+          return `<button class="chip ${state.selectedDirCategory === c.code ? "selected" : ""}" onclick="selectDirCat('${code}')">${label}</button>`;
+        }).join("");
     }
 
     function selectDirCat(code) {
       state.selectedDirCategory = code;
       renderDirCategories();
-      loadDirectory(0);
+      loadDirectory(0).catch((err) => showToast(err.message));
     }
 
     async function loadDirectory(page = 0) {
@@ -603,21 +619,26 @@
       if (!data.items.length) {
         listEl.innerHTML = `<div class="card muted">No hay campañas públicas con este filtro.</div>`;
       } else {
-        listEl.innerHTML = data.items.map((c) => `
-          <div class="card">
-            <div class="row-between">
-              <strong class="font-display" style="font-size:13px;">${c.title}</strong>
-              <span class="badge ${c.is_sponsored ? "pro" : c.is_featured ? "amber" : ""}">${c.is_sponsored ? "PATROCINADA" : c.is_featured ? "DESTACADA" : "ACTIVA"}</span>
+        listEl.innerHTML = data.items.map((c) => {
+          const cid = Number(c.id);
+          const badgeClass = c.is_sponsored ? "pro" : c.is_featured ? "amber" : "";
+          const badgeText = c.is_sponsored ? "PATROCINADA" : c.is_featured ? "DESTACADA" : "ACTIVA";
+          return `
+            <div class="card">
+              <div class="row-between">
+                <strong class="font-display" style="font-size:13px;">${escapeHtml(c.title)}</strong>
+                <span class="badge ${badgeClass}">${badgeText}</span>
+              </div>
+              <div class="muted" style="margin:5px 0;">${escapeHtml(c.description || "")}</div>
+              <div class="muted">Autor: ${escapeHtml(c.author_label)} · Categorías: ${escapeHtml(c.category_labels)}</div>
+              <div class="muted font-mono" style="font-size:11px; margin-top:2px;">Slots: ${Number(c.participants_count)}${c.max_participants ? "/" + Number(c.max_participants) : " (∞)"}${c.countdown_label ? " · ⏳ " + escapeHtml(c.countdown_label) : ""}</div>
+              <div class="row" style="margin-top:8px;">
+                <button class="small" onclick="unlockCampaign(${cid})">Desbloquear</button>
+                <button class="small secondary" onclick="toggleFav(${cid})">${c.is_favorite ? "💖 Guardada" : "⭐ Guardar"}</button>
+              </div>
             </div>
-            <div class="muted" style="margin:5px 0;">${c.description || ""}</div>
-            <div class="muted">Autor: ${c.author_label} · Categorías: ${c.category_labels}</div>
-            <div class="muted font-mono" style="font-size:11px; margin-top:2px;">Slots: ${c.participants_count}${c.max_participants ? "/" + c.max_participants : " (∞)"}${c.countdown_label ? " · ⏳ " + c.countdown_label : ""}</div>
-            <div class="row" style="margin-top:8px;">
-              <button class="small" onclick="unlockCampaign(${c.id})">Desbloquear</button>
-              <button class="small secondary" onclick="toggleFav(${c.id})">${c.is_favorite ? "💖 Guardada" : "⭐ Guardar"}</button>
-            </div>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       const pager = document.getElementById("dirPager");
@@ -629,20 +650,40 @@
     }
 
     async function unlockCampaign(id) {
-      await apiFetch("/api/campaigns/unlock", {
-        method: "POST",
-        body: JSON.stringify({ campaign_id: id }),
-      });
-      showToast("Revisa el chat del bot para completar o ver el contenido.");
+      try {
+        await apiFetch("/api/campaigns/unlock", {
+          method: "POST",
+          body: JSON.stringify({ campaign_id: id }),
+        });
+        showToast("Revisa el chat del bot para completar o ver el contenido.");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function toggleFav(id) {
-      const r = await apiFetch("/api/favorites/toggle", {
-        method: "POST",
-        body: JSON.stringify({ campaign_id: id }),
-      });
-      showToast(r.is_favorite ? "Añadida a favoritos" : "Quitada de favoritos");
-      loadDirectory(state.dirPage);
+      try {
+        const r = await apiFetch("/api/favorites/toggle", {
+          method: "POST",
+          body: JSON.stringify({ campaign_id: id }),
+        });
+        showToast(r.is_favorite ? "Añadida a favoritos" : "Quitada de favoritos");
+        await loadDirectory(state.dirPage);
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function syncReqChannelButton() {
+      const btn = document.getElementById("edReqChannelBtn");
+      if (!btn) return;
+      btn.classList.toggle("selected", state.requireChannel);
+      btn.textContent = state.requireChannel ? "✅ Exigir canal" : "⬜ Sin exigir canal";
+    }
+
+    function toggleReqChannel() {
+      state.requireChannel = !state.requireChannel;
+      syncReqChannelButton();
     }
 
     function renderEditorCategories() {
@@ -652,7 +693,7 @@
       box.innerHTML = cats.map((c) => {
         const locked = c.popular_pro_only && !isPro;
         const picked = state.selectedEditorCats.includes(c.code);
-        return `<button class="chip ${picked ? "selected" : ""}" ${locked ? "disabled" : ""} onclick="toggleEditorCat('${c.code}')">${locked ? "🔒 " : ""}${c.label}</button>`;
+        return `<button type="button" class="chip ${picked ? "selected" : ""}" ${locked ? "disabled" : ""} onclick="toggleEditorCat('${escapeHtml(c.code)}')">${locked ? "🔒 " : ""}${escapeHtml(c.label)}</button>`;
       }).join("");
     }
 
@@ -672,43 +713,60 @@
 
     function resetEditor() {
       state.editingId = null;
+      state.requireChannel = true;
       state.selectedEditorCats = [];
       ["edTitle", "edDesc", "edLocked", "edChannel", "edGroup", "edUrl", "edStart", "edEnd"].forEach((id) => {
         document.getElementById(id).value = "";
       });
       document.getElementById("edVisibility").value = "public";
       document.getElementById("edFriends").value = "0";
+      syncReqChannelButton();
       renderEditorCategories();
     }
 
     async function saveCampaign(action) {
-      const draft = {
-        editing_campaign_id: state.editingId,
-        title: document.getElementById("edTitle").value.trim(),
-        description: document.getElementById("edDesc").value.trim(),
-        locked_content: document.getElementById("edLocked").value.trim(),
-        visibility: document.getElementById("edVisibility").value,
-        categories: state.selectedEditorCats,
-        scheduled_start_at: document.getElementById("edStart").value.trim() || null,
-        scheduled_end_at: document.getElementById("edEnd").value.trim() || null,
-        requirements: {
-          require_channel: Boolean(document.getElementById("edChannel").value.trim()),
-          channel_ref: document.getElementById("edChannel").value.trim() || null,
-          require_group: Boolean(document.getElementById("edGroup").value.trim()),
-          group_ref: document.getElementById("edGroup").value.trim() || null,
-          require_visit_link: Boolean(document.getElementById("edUrl").value.trim()),
-          visit_url: document.getElementById("edUrl").value.trim() || null,
-          invite_friends_count: Number(document.getElementById("edFriends").value || 0),
-        },
-      };
-      const res = await apiFetch("/api/campaigns/save", {
-        method: "POST",
-        body: JSON.stringify({ action, draft }),
-      });
-      showToast(`Campaña #${res.campaign_id} guardada (${res.status})`);
-      resetEditor();
-      await initApp();
-      await loadMyCampaigns("all");
+      try {
+        const channelVal = document.getElementById("edChannel").value.trim();
+        const groupVal = document.getElementById("edGroup").value.trim();
+        const urlVal = document.getElementById("edUrl").value.trim();
+        const draft = {
+          editing_campaign_id: state.editingId,
+          title: document.getElementById("edTitle").value.trim(),
+          description: document.getElementById("edDesc").value.trim(),
+          locked_content: document.getElementById("edLocked").value.trim(),
+          visibility: document.getElementById("edVisibility").value,
+          categories: state.selectedEditorCats,
+          scheduled_start_at: document.getElementById("edStart").value.trim() || null,
+          scheduled_end_at: document.getElementById("edEnd").value.trim() || null,
+          requirements: {
+            require_channel: state.requireChannel,
+            channel_ref: channelVal || null,
+            require_group: Boolean(groupVal),
+            group_ref: groupVal || null,
+            require_visit_link: Boolean(urlVal),
+            visit_url: urlVal || null,
+            invite_friends_count: Number(document.getElementById("edFriends").value || 0),
+          },
+        };
+        const res = await apiFetch("/api/campaigns/save", {
+          method: "POST",
+          body: JSON.stringify({ action, draft }),
+        });
+        showToast(`Campaña #${res.campaign_id} guardada (${res.status})`);
+        resetEditor();
+        await initApp();
+        await loadMyCampaigns("all");
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    function toInputDateMinute(iso) {
+      if (!iso) return "";
+      const d = new Date(iso);
+      if (!Number.isFinite(d.getTime())) return String(iso).slice(0, 16);
+      const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
     }
 
     async function loadMyCampaigns(filter = "all") {
@@ -722,25 +780,29 @@
         box.innerHTML = `<div class="muted">Sin campañas en este filtro.</div>`;
         return;
       }
-      box.innerHTML = data.campaigns.map((c) => `
-        <div class="card" style="margin-bottom:8px;">
-          <div class="row-between">
-            <strong class="font-mono">#${c.id} · ${c.title}</strong>
-            <span class="badge">${c.status}</span>
+      box.innerHTML = data.campaigns.map((c) => {
+        const cid = Number(c.id);
+        return `
+          <div class="card" style="margin-bottom:8px;">
+            <div class="row-between">
+              <strong class="font-mono">#${cid} · ${escapeHtml(c.title)}</strong>
+              <span class="badge">${escapeHtml(c.status)}</span>
+            </div>
+            <div class="muted">${escapeHtml(c.category_labels)} · ${escapeHtml(c.visibility)}</div>
+            ${c.rejection_reason ? `<div class="muted" style="color:#ff5c8a;">Motivo: ${escapeHtml(c.rejection_reason)}</div>` : ""}
+            <div style="margin-top:6px;">
+              <button class="small secondary" onclick="editExistingById(${cid})">Editar</button>
+            </div>
           </div>
-          <div class="muted">${c.category_labels} · ${c.visibility}</div>
-          ${c.rejection_reason ? `<div class="muted" style="color:#ff5c8a;">Motivo: ${c.rejection_reason}</div>` : ""}
-          <div style="margin-top:6px;">
-            <button class="small secondary" onclick="editExistingById(${c.id})">Editar</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function editExistingById(id) {
       const c = state.myCampaignsMap[id];
       if (!c) return;
       state.editingId = c.id;
+      state.requireChannel = c.requirements?.require_channel !== false;
       state.selectedEditorCats = c.categories || [];
       document.getElementById("edTitle").value = c.title || "";
       document.getElementById("edDesc").value = c.description || "";
@@ -750,6 +812,9 @@
       document.getElementById("edGroup").value = c.requirements?.group_ref || "";
       document.getElementById("edUrl").value = c.requirements?.visit_url || "";
       document.getElementById("edFriends").value = c.requirements?.invite_friends_count || 0;
+      document.getElementById("edStart").value = toInputDateMinute(c.scheduled_start_at);
+      document.getElementById("edEnd").value = toInputDateMinute(c.scheduled_end_at);
+      syncReqChannelButton();
       renderEditorCategories();
       showToast(`Editando campaña #${c.id}`);
     }
@@ -758,7 +823,7 @@
       const b = state.bootstrap;
       if (!b) return;
       const caps = b.capabilities || {};
-      const coin = b.coin_symbol || "GLD";
+      const coin = escapeHtml(b.coin_symbol || "GLD");
       document.getElementById("addonStockInfo").textContent =
         `Stock: Contador=${caps.availableCountdownUnits ?? 0} · Privada=${caps.availablePrivateUnits ?? 0} · ModoPRO=${caps.availableProModeUnits ?? 0}`;
 
@@ -767,7 +832,7 @@
         const countInCart = state.cart.items
           .filter((i) => i.addonCode === a.code)
           .reduce((s, i) => s + i.quantity, 0);
-        return `<button class="chip ${state.cart.activeAddon === a.code ? "selected" : ""}" onclick="pickAddon('${a.code}')">${a.shortTitle} (${countInCart})</button>`;
+        return `<button class="chip ${state.cart.activeAddon === a.code ? "selected" : ""}" onclick="pickAddon('${escapeHtml(a.code)}')">${escapeHtml(a.shortTitle)} (${countInCart})</button>`;
       }).join("");
 
       const isProMode = state.cart.activeAddon === "addon_1_pro_mode";
@@ -776,7 +841,7 @@
         const modes = b.pricing?.premium_modes || {};
         document.getElementById("proModesChips").innerHTML = Object.values(modes).map((m) => {
           const active = state.cart.selectedModes.includes(m.key);
-          return `<button class="chip ${active ? "selected" : ""}" onclick="toggleProMode('${m.key}')">${m.label} (+${m.baseGld})</button>`;
+          return `<button class="chip ${active ? "selected" : ""}" onclick="toggleProMode('${escapeHtml(m.key)}')">${escapeHtml(m.label)} (+${Number(m.baseGld)})</button>`;
         }).join("");
       }
 
@@ -784,7 +849,7 @@
 
       const durs = b.pricing?.addon_durations || {};
       document.getElementById("durationChips").innerHTML = Object.values(durs).map((d) =>
-        `<button class="chip ${state.cart.duration === d.code ? "selected" : ""}" onclick="pickDuration('${d.code}')">${d.label}</button>`
+        `<button class="chip ${state.cart.duration === d.code ? "selected" : ""}" onclick="pickDuration('${escapeHtml(d.code)}')">${escapeHtml(d.label)}</button>`
       ).join("");
 
       const durObj = durs[state.cart.duration] || { multiplier: 1 };
@@ -799,7 +864,7 @@
             const sub = Math.max(10, Math.round(unitBase * it.quantity * durObj.multiplier));
             total += sub;
             return `<div class="row-between muted font-mono" style="margin:4px 0; font-size:11px;">
-              <span>${it.quantity}x ${def?.shortTitle} ${it.addonCode === "addon_1_pro_mode" ? "[" + it.selectedModes.join(", ") + "]" : ""}</span>
+              <span>${Number(it.quantity)}x ${escapeHtml(def?.shortTitle)} ${it.addonCode === "addon_1_pro_mode" ? "[" + escapeHtml(it.selectedModes.join(", ")) + "]" : ""}</span>
               <span>${sub} ${coin} <button class="small secondary" onclick="removeCartItem(${idx})">x</button></span>
             </div>`;
           }).join("")
@@ -809,12 +874,12 @@
 
       const plans = b.pricing?.vip_plans || {};
       document.getElementById("proPlansBox").innerHTML = Object.values(plans).map((p) =>
-        `<button class="small magenta" onclick="buyPro('${p.code}')">PRO ${p.code} (${p.gld} ${coin})</button>`
+        `<button class="small magenta" onclick="buyPro('${escapeHtml(p.code)}')">PRO ${escapeHtml(p.code)} (${Number(p.gld)} ${coin})</button>`
       ).join("");
 
       const packs = b.pricing?.coin_packages || {};
       document.getElementById("starsPacksBox").innerHTML = Object.values(packs).map((pk) =>
-        `<button class="small secondary" onclick="requestStars('${pk.code}')">${pk.stars} ⭐ → ${pk.baseCoins + pk.bonusCoins} ${coin}</button>`
+        `<button class="small secondary" onclick="requestStars('${escapeHtml(pk.code)}')">${Number(pk.stars)} ⭐ → ${Number(pk.baseCoins) + Number(pk.bonusCoins)} ${coin}</button>`
       ).join("");
     }
 
@@ -836,61 +901,77 @@
     function clearCart() { state.cart.items = []; renderShop(); }
 
     async function checkoutCart() {
-      const r = await apiFetch("/api/addons/checkout", {
-        method: "POST",
-        body: JSON.stringify({ cart: state.cart }),
-      });
-      state.cart.items = [];
-      showToast(`Compra completada. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
-      await initApp();
+      try {
+        const r = await apiFetch("/api/addons/checkout", {
+          method: "POST",
+          body: JSON.stringify({ cart: state.cart }),
+        });
+        state.cart.items = [];
+        showToast(`Compra completada. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
+        await initApp();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function buyPro(planCode) {
-      const r = await apiFetch("/api/pro/buy", {
-        method: "POST",
-        body: JSON.stringify({ plan_code: planCode }),
-      });
-      showToast(`Plan PRO activado. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
-      await initApp();
+      try {
+        const r = await apiFetch("/api/pro/buy", {
+          method: "POST",
+          body: JSON.stringify({ plan_code: planCode }),
+        });
+        showToast(`Plan PRO activado. Saldo: ${r.balance} ${state.bootstrap.coin_symbol}`);
+        await initApp();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function requestStars(packCode) {
-      await apiFetch("/api/stars/request-invoice", {
-        method: "POST",
-        body: JSON.stringify({ pack_code: packCode }),
-      });
-      showToast("Factura de Estrellas enviada al chat del bot.");
+      try {
+        await apiFetch("/api/stars/request-invoice", {
+          method: "POST",
+          body: JSON.stringify({ pack_code: packCode }),
+        });
+        showToast("Factura de Estrellas enviada al chat del bot.");
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     function renderMore() {
       const b = state.bootstrap;
       if (!b) return;
-      const coin = b.coin_symbol || "GLD";
+      const coin = escapeHtml(b.coin_symbol || "GLD");
       const chs = b.channels || [];
       document.getElementById("channelsLimitInfo").textContent =
         `Vinculados: ${chs.length} / ${b.capabilities?.maxLinkedChannels ?? 1}. También puedes reenviar un post al bot o usar /conectar en el canal.`;
       document.getElementById("channelsList").innerHTML = chs.length
-        ? chs.map((c) => `<div class="muted font-mono">• ${c.channel_title || c.channel_username || c.chat_id}</div>`).join("")
+        ? chs.map((c) => `<div class="muted font-mono">• ${escapeHtml(c.channel_title || c.channel_username || c.chat_id)}</div>`).join("")
         : `<div class="muted">Sin canales vinculados</div>`;
 
       const ref = b.referrals || {};
       document.getElementById("referralStatsBox").innerHTML = `
-        <div class="muted">Saldo ganado por referidos: <strong class="font-mono" style="color:var(--neon-lime);">${ref.earnedGld ?? 0} ${coin}</strong></div>
-        <div class="muted">Invitados conseguidos hoy: <strong class="font-mono">${ref.todayInvites ?? 0}</strong></div>
-        <div class="muted">Invitados totales: <strong class="font-mono">${ref.totalInvites ?? 0}</strong> (Cualificados: ${ref.qualifiedInvites ?? 0})</div>
+        <div class="muted">Saldo ganado por referidos: <strong class="font-mono" style="color:var(--neon-lime);">${Number(ref.earnedGld ?? 0)} ${coin}</strong></div>
+        <div class="muted">Invitados conseguidos hoy: <strong class="font-mono">${Number(ref.todayInvites ?? 0)}</strong></div>
+        <div class="muted">Invitados totales: <strong class="font-mono">${Number(ref.totalInvites ?? 0)}</strong> (Cualificados: ${Number(ref.qualifiedInvites ?? 0)})</div>
       `;
     }
 
     async function linkChannel() {
-      const ref = document.getElementById("channelRefInput").value.trim();
-      if (!ref) return;
-      await apiFetch("/api/channels/link", {
-        method: "POST",
-        body: JSON.stringify({ channel_ref: ref }),
-      });
-      document.getElementById("channelRefInput").value = "";
-      showToast("Canal verificado y vinculado");
-      await initApp();
+      try {
+        const ref = document.getElementById("channelRefInput").value.trim();
+        if (!ref) return;
+        await apiFetch("/api/channels/link", {
+          method: "POST",
+          body: JSON.stringify({ channel_ref: ref }),
+        });
+        document.getElementById("channelRefInput").value = "";
+        showToast("Canal verificado y vinculado");
+        await initApp();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     function copyReferralLink() {
@@ -904,7 +985,7 @@
       const data = await apiFetch("/api/notifications");
       const box = document.getElementById("notificationsList");
       box.innerHTML = (data.notifications || []).length
-        ? data.notifications.map((n) => `<div style="margin-bottom:6px;"><strong>${n.title}</strong><div class="muted">${n.body}</div></div>`).join("")
+        ? data.notifications.map((n) => `<div style="margin-bottom:6px;"><strong>${escapeHtml(n.title)}</strong><div class="muted">${escapeHtml(n.body)}</div></div>`).join("")
         : `<div class="muted">Sin notificaciones</div>`;
     }
 
@@ -916,21 +997,24 @@
 
       const campBox = document.getElementById("adminPendingCampaigns");
       campBox.innerHTML = (data.pending_campaigns || []).length
-        ? data.pending_campaigns.map((c) => `
-            <div class="card" style="margin-bottom:8px;">
-              <strong>#${c.id} · ${c.title}</strong>
-              <div class="muted">Autor ID: ${c.owner_telegram_id} · ${c.visibility}</div>
-              <div class="muted">${c.description || ""}</div>
-              <div class="row" style="margin-top:6px;">
-                <button class="small" onclick="moderateCampaign(${c.id}, 'approve')">Aprobar</button>
-                <button class="small secondary" onclick="moderateCampaign(${c.id}, 'reject')">Rechazar</button>
+        ? data.pending_campaigns.map((c) => {
+            const cid = Number(c.id);
+            return `
+              <div class="card" style="margin-bottom:8px;">
+                <strong>#${cid} · ${escapeHtml(c.title)}</strong>
+                <div class="muted">Autor ID: ${Number(c.owner_telegram_id)} · ${escapeHtml(c.visibility)}</div>
+                <div class="muted">${escapeHtml(c.description || "")}</div>
+                <div class="row" style="margin-top:6px;">
+                  <button class="small" onclick="moderateCampaign(${cid}, 'approve')">Aprobar</button>
+                  <button class="small secondary" onclick="moderateCampaign(${cid}, 'reject')">Rechazar</button>
+                </div>
               </div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="muted">No hay campañas pendientes de revisión.</div>`;
 
       const reqBox = document.getElementById("adminPendingRequests");
-      const coin = state.bootstrap?.coin_symbol || "GLD";
+      const coin = escapeHtml(state.bootstrap?.coin_symbol || "GLD");
       const boosts = data.pending_boosts || [];
       state.pendingBoostsMap = {};
       for (const r of boosts) {
@@ -938,66 +1022,85 @@
       }
 
       reqBox.innerHTML = boosts.length
-        ? boosts.map((r) => `
-            <div class="card" style="margin-bottom:8px;">
-              <strong>Solicitud #${r.id} · ${r.request_type} (${r.tier_code || "7d"})</strong>
-              <div class="muted font-mono">Campaña #${r.campaign_id} · UID ${r.owner_telegram_id} · ${r.gld_amount} ${coin}</div>
-              <div class="row" style="margin-top:6px;">
-                <button class="small" onclick="resolveRequest('${r.request_type}', ${r.id}, 'approve')">Aprobar</button>
-                <button class="small secondary" onclick="resolveRequest('${r.request_type}', ${r.id}, 'reject')">Rechazar + Reembolso</button>
+        ? boosts.map((r) => {
+            const reqId = Number(r.id);
+            const rType = String(r.request_type) === "sponsor" ? "sponsor" : "feature";
+            return `
+              <div class="card" style="margin-bottom:8px;">
+                <strong>Solicitud #${reqId} · ${escapeHtml(rType)} (${escapeHtml(r.tier_code || "7d")})</strong>
+                <div class="muted font-mono">Campaña #${Number(r.campaign_id)} · UID ${Number(r.owner_telegram_id)} · ${Number(r.gld_amount)} ${coin}</div>
+                <div class="row" style="margin-top:6px;">
+                  <button class="small" onclick="resolveRequest('${rType}', ${reqId}, 'approve')">Aprobar</button>
+                  <button class="small secondary" onclick="resolveRequest('${rType}', ${reqId}, 'reject')">Rechazar + Reembolso</button>
+                </div>
               </div>
-            </div>
-          `).join("")
+            `;
+          }).join("")
         : `<div class="muted">No hay solicitudes pendientes.</div>`;
 
       const usersBox = document.getElementById("adminUsersList");
-      usersBox.innerHTML = (data.users || []).slice(0, 10).map((u) => `
-        <div class="row-between muted font-mono" style="padding:5px 0; border-bottom:1px solid var(--border-soft); font-size:11px;">
-          <span onclick="document.getElementById('adminTargetUid').value='${u.telegram_id}'" style="cursor:pointer; color:var(--text-main);">
-            <strong>${u.username ? "@" + u.username : u.telegram_id}</strong> · ${u.coins_balance ?? 0} ${coin} ${u.is_vip ? "· ⭐PRO" : ""} ${u.is_banned ? "· 🚫BAN" : ""}
-          </span>
-          <span>ID:${u.telegram_id}</span>
-        </div>
-      `).join("");
+      usersBox.innerHTML = (data.users || []).slice(0, 10).map((u) => {
+        const uid = Number(u.telegram_id);
+        return `
+          <div class="row-between muted font-mono" style="padding:5px 0; border-bottom:1px solid var(--border-soft); font-size:11px;">
+            <span onclick="document.getElementById('adminTargetUid').value='${uid}'" style="cursor:pointer; color:var(--text-main);">
+              <strong>${escapeHtml(u.username ? "@" + u.username : uid)}</strong> · ${Number(u.coins_balance ?? 0)} ${coin} ${u.is_vip ? "· ⭐PRO" : ""} ${u.is_banned ? "· 🚫BAN" : ""}
+            </span>
+            <span>ID:${uid}</span>
+          </div>
+        `;
+      }).join("");
     }
 
     async function moderateCampaign(campaignId, decision) {
-      const reason = document.getElementById("adminRejectReason").value.trim();
-      await apiFetch("/api/admin/campaign-review", {
-        method: "POST",
-        body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
-      });
-      showToast(decision === "approve" ? `Campaña #${campaignId} aprobada` : `Campaña #${campaignId} rechazada`);
-      await loadAdminOverview();
+      try {
+        const reason = document.getElementById("adminRejectReason").value.trim();
+        await apiFetch("/api/admin/campaign-review", {
+          method: "POST",
+          body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
+        });
+        showToast(decision === "approve" ? `Campaña #${campaignId} aprobada` : `Campaña #${campaignId} rechazada`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function resolveRequest(requestType, requestId, decision) {
-      const reason = document.getElementById("adminRejectReason").value.trim();
-      await apiFetch("/api/admin/boost-review", {
-        method: "POST",
-        body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
-      });
-      showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
-      await loadAdminOverview();
+      try {
+        const reason = document.getElementById("adminRejectReason").value.trim();
+        await apiFetch("/api/admin/boost-review", {
+          method: "POST",
+          body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
+        });
+        showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     async function adminUserAction(action) {
-      const targetId = Number(document.getElementById("adminTargetUid").value || 0);
-      const rawAmt = Number(document.getElementById("adminAmount").value || 0);
-      const message = document.getElementById("adminDmText").value.trim();
-      if (!targetId) return showToast("Indica el Telegram ID del usuario");
+      try {
+        const targetId = Number(document.getElementById("adminTargetUid").value || 0);
+        const rawAmt = Number(document.getElementById("adminAmount").value || 0);
+        const message = document.getElementById("adminDmText").value.trim();
+        if (!targetId) return showToast("Indica el Telegram ID del usuario");
 
-      const payload = { target_telegram_id: targetId, action };
-      if (action === "adjust_gld") payload.amount = rawAmt;
-      if (action === "grant_vip") payload.days = rawAmt || 30;
-      if (action === "dm") payload.message = message;
+        const payload = { target_telegram_id: targetId, action };
+        if (action === "adjust_gld") payload.amount = rawAmt;
+        if (action === "grant_vip") payload.days = rawAmt || 30;
+        if (action === "dm") payload.message = message;
 
-      await apiFetch("/api/admin/user-action", {
-        method: "POST",
-        body: JSON.stringify(payload),
-      });
-      showToast(`Acción '${action}' aplicada a ${targetId}`);
-      await loadAdminOverview();
+        await apiFetch("/api/admin/user-action", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        showToast(`Acción '${action}' aplicada a ${targetId}`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     initApp();
