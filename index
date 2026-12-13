@@ -454,10 +454,10 @@
       </div>
       <input id="adminDmText" placeholder="Mensaje directo opcional (DM)" />
       <div class="row">
-        <button class="small" onclick="adminUserAction('add_gld')">Ajustar GLD</button>
-        <button class="small secondary" onclick="adminUserAction('add_pro_days')">+Días PRO</button>
+        <button class="small" onclick="adminUserAction('adjust_gld')">Ajustar GLD</button>
+        <button class="small secondary" onclick="adminUserAction('grant_vip')">+Días PRO</button>
         <button class="small secondary" onclick="adminUserAction('toggle_ban')">Ban/Unban</button>
-        <button class="small secondary" onclick="adminUserAction('send_dm')">Enviar DM</button>
+        <button class="small secondary" onclick="adminUserAction('dm')">Enviar DM</button>
       </div>
       <div id="adminUsersList" style="margin-top:8px;"></div>
     </div>
@@ -476,8 +476,10 @@
       } catch (_) {}
     }
 
-    // Ajusta API_BASE si sirves la Mini App desde un dominio distinto a la Edge Function
+    // Pon aquí la URL base de tu Edge Function de Supabase, ej.:
+    // const API_BASE = "https://abcdefghij.supabase.co/functions/v1/viral-boom-bot";
     const API_BASE = "";
+
     const state = {
       initData: tg?.initData || "",
       bootstrap: null,
@@ -485,6 +487,8 @@
       dirPage: 0,
       editingId: null,
       selectedEditorCats: [],
+      myCampaignsMap: {},
+      pendingBoostsMap: {},
       cart: {
         activeAddon: "addon_extra_campaign_slot",
         pendingQty: 1,
@@ -709,6 +713,10 @@
 
     async function loadMyCampaigns(filter = "all") {
       const data = await apiFetch(`/api/campaigns/mine?filter=${filter}`);
+      state.myCampaignsMap = {};
+      for (const c of data.campaigns || []) {
+        state.myCampaignsMap[c.id] = c;
+      }
       const box = document.getElementById("myCampaignsList");
       if (!data.campaigns.length) {
         box.innerHTML = `<div class="muted">Sin campañas en este filtro.</div>`;
@@ -723,13 +731,15 @@
           <div class="muted">${c.category_labels} · ${c.visibility}</div>
           ${c.rejection_reason ? `<div class="muted" style="color:#ff5c8a;">Motivo: ${c.rejection_reason}</div>` : ""}
           <div style="margin-top:6px;">
-            <button class="small secondary" onclick='editExisting(${JSON.stringify(c)})'>Editar</button>
+            <button class="small secondary" onclick="editExistingById(${c.id})">Editar</button>
           </div>
         </div>
       `).join("");
     }
 
-    function editExisting(c) {
+    function editExistingById(id) {
+      const c = state.myCampaignsMap[id];
+      if (!c) return;
       state.editingId = c.id;
       state.selectedEditorCats = c.categories || [];
       document.getElementById("edTitle").value = c.title || "";
@@ -900,9 +910,9 @@
 
     async function loadAdminOverview() {
       const data = await apiFetch("/api/admin/overview");
-      const s = data.stats || {};
+      const m = data.metrics || {};
       document.getElementById("adminStatsBox").textContent =
-        `Campañas: ${s.active_campaigns}/${s.total_campaigns} activas · Revisión: ${s.pending_campaigns} · Solicitudes: ${s.pending_requests}`;
+        `Campañas: ${m.active_campaigns ?? 0}/${m.total_campaigns ?? 0} activas · Revisión: ${m.pending_review_count ?? 0} · Solicitudes: ${m.pending_boosts_count ?? 0}`;
 
       const campBox = document.getElementById("adminPendingCampaigns");
       campBox.innerHTML = (data.pending_campaigns || []).length
@@ -921,14 +931,20 @@
 
       const reqBox = document.getElementById("adminPendingRequests");
       const coin = state.bootstrap?.coin_symbol || "GLD";
-      reqBox.innerHTML = (data.pending_requests || []).length
-        ? data.pending_requests.map((r) => `
+      const boosts = data.pending_boosts || [];
+      state.pendingBoostsMap = {};
+      for (const r of boosts) {
+        state.pendingBoostsMap[`${r.request_type}:${r.id}`] = r;
+      }
+
+      reqBox.innerHTML = boosts.length
+        ? boosts.map((r) => `
             <div class="card" style="margin-bottom:8px;">
-              <strong>Solicitud #${r.id} · ${r.request_type} (${r.tier_code || "-"})</strong>
-              <div class="muted font-mono">Campaña #${r.campaign_id} · UID ${r.requester_telegram_id} · ${r.gld_amount} ${coin}</div>
+              <strong>Solicitud #${r.id} · ${r.request_type} (${r.tier_code || "7d"})</strong>
+              <div class="muted font-mono">Campaña #${r.campaign_id} · UID ${r.owner_telegram_id} · ${r.gld_amount} ${coin}</div>
               <div class="row" style="margin-top:6px;">
-                <button class="small" onclick="resolveRequest(${r.id}, 'approve')">Aprobar</button>
-                <button class="small secondary" onclick="resolveRequest(${r.id}, 'reject')">Rechazar + Reembolso</button>
+                <button class="small" onclick="resolveRequest('${r.request_type}', ${r.id}, 'approve')">Aprobar</button>
+                <button class="small secondary" onclick="resolveRequest('${r.request_type}', ${r.id}, 'reject')">Rechazar + Reembolso</button>
               </div>
             </div>
           `).join("")
@@ -947,7 +963,7 @@
 
     async function moderateCampaign(campaignId, decision) {
       const reason = document.getElementById("adminRejectReason").value.trim();
-      await apiFetch("/api/admin/campaigns/moderate", {
+      await apiFetch("/api/admin/campaign-review", {
         method: "POST",
         body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
       });
@@ -955,11 +971,11 @@
       await loadAdminOverview();
     }
 
-    async function resolveRequest(requestId, decision) {
+    async function resolveRequest(requestType, requestId, decision) {
       const reason = document.getElementById("adminRejectReason").value.trim();
-      await apiFetch("/api/admin/requests/resolve", {
+      await apiFetch("/api/admin/boost-review", {
         method: "POST",
-        body: JSON.stringify({ request_id: requestId, decision, reason }),
+        body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
       });
       showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
       await loadAdminOverview();
@@ -967,12 +983,18 @@
 
     async function adminUserAction(action) {
       const targetId = Number(document.getElementById("adminTargetUid").value || 0);
-      const amount = Number(document.getElementById("adminAmount").value || 0);
+      const rawAmt = Number(document.getElementById("adminAmount").value || 0);
       const message = document.getElementById("adminDmText").value.trim();
       if (!targetId) return showToast("Indica el Telegram ID del usuario");
-      await apiFetch("/api/admin/users/update", {
+
+      const payload = { target_telegram_id: targetId, action };
+      if (action === "adjust_gld") payload.amount = rawAmt;
+      if (action === "grant_vip") payload.days = rawAmt || 30;
+      if (action === "dm") payload.message = message;
+
+      await apiFetch("/api/admin/user-action", {
         method: "POST",
-        body: JSON.stringify({ target_telegram_id: targetId, action, amount, message }),
+        body: JSON.stringify(payload),
       });
       showToast(`Acción '${action}' aplicada a ${targetId}`);
       await loadAdminOverview();
