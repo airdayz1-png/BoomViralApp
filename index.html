@@ -439,10 +439,30 @@
     </div>
 
     <div class="card">
-      <div class="card-title">ACCIONES RÁPIDAS DESDE EL BOT</div>
-      <div class="muted" style="margin-top:6px;">
-        Para moderar revisiones, destacar/patrocinar o ajustar usuarios con botones interactivos, usa <code>/admin</code> en el chat del bot o refresca métricas aquí.
+      <div class="card-title">CAMPAÑAS EN REVISIÓN</div>
+      <input id="adminRejectReason" placeholder="Motivo de rechazo (si rechazas campaña o solicitud)" />
+      <div id="adminPendingCampaigns" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">SOLICITUDES DE DESTACAR / PATROCINAR</div>
+      <div id="adminPendingRequests" style="margin-top:6px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">GESTIÓN DE USUARIOS</div>
+      <div class="row" style="margin-top:6px;">
+        <input id="adminTargetUid" type="number" placeholder="Telegram ID" style="margin:0; flex:1;" />
+        <input id="adminAmount" type="number" placeholder="GLD o Días" style="margin:0; width:108px;" />
       </div>
+      <input id="adminDmText" placeholder="Mensaje directo opcional (DM)" />
+      <div class="row">
+        <button class="small" onclick="adminUserAction('adjust_gld')">Ajustar GLD</button>
+        <button class="small secondary" onclick="adminUserAction('grant_vip')">+Días PRO</button>
+        <button class="small secondary" onclick="adminUserAction('toggle_ban')">Ban/Unban</button>
+        <button class="small secondary" onclick="adminUserAction('dm')">Enviar DM</button>
+      </div>
+      <div id="adminUsersList" style="margin-top:8px;"></div>
     </div>
   </section>
 
@@ -472,6 +492,7 @@
       requireChannel: true,
       selectedEditorCats: [],
       myCampaignsMap: {},
+      pendingBoostsMap: {},
       cart: {
         activeAddon: "addon_extra_campaign_slot",
         pendingQty: 1,
@@ -1017,6 +1038,113 @@
         `• Destacadas: <strong>${m.featured_campaigns ?? 0}</strong> · Patrocinadas: <strong>${m.sponsored_campaigns ?? 0}</strong> · Solicitudes pendientes: <strong>${m.pending_requests ?? 0}</strong>`,
         `• Usuarios: <strong>${m.total_users ?? 0}</strong> totales · <strong>${m.pro_users ?? 0}</strong> PRO`,
       ].join("<br>");
+
+      const campBox = document.getElementById("adminPendingCampaigns");
+      campBox.innerHTML = (data.pending_campaigns || []).length
+        ? data.pending_campaigns.map((c) => {
+            const cid = Number(c.id);
+            return `
+              <div class="card" style="margin-bottom:8px;">
+                <strong>#${cid} · ${escapeHtml(c.title)}</strong>
+                <div class="muted">Autor ID: ${Number(c.owner_telegram_id)} · ${escapeHtml(c.visibility)}</div>
+                <div class="muted">${escapeHtml(c.description || "")}</div>
+                <div class="row" style="margin-top:6px;">
+                  <button class="small" onclick="moderateCampaign(${cid}, 'approve')">Aprobar</button>
+                  <button class="small secondary" onclick="moderateCampaign(${cid}, 'reject')">Rechazar</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="muted">No hay campañas pendientes de revisión.</div>`;
+
+      const reqBox = document.getElementById("adminPendingRequests");
+      const coin = escapeHtml(state.bootstrap?.coin_symbol || "GLD");
+      const boosts = data.pending_boosts || [];
+      state.pendingBoostsMap = {};
+      for (const r of boosts) {
+        state.pendingBoostsMap[`${r.request_type}:${r.id}`] = r;
+      }
+
+      reqBox.innerHTML = boosts.length
+        ? boosts.map((r) => {
+            const reqId = Number(r.id);
+            const rType = String(r.request_type) === "sponsor" ? "sponsor" : "feature";
+            return `
+              <div class="card" style="margin-bottom:8px;">
+                <strong>Solicitud #${reqId} · ${escapeHtml(rType)} (${escapeHtml(r.tier_code || "7d")})</strong>
+                <div class="muted font-mono">Campaña #${Number(r.campaign_id)} · UID ${Number(r.owner_telegram_id)} · ${Number(r.gld_amount)} ${coin}</div>
+                <div class="row" style="margin-top:6px;">
+                  <button class="small" onclick="resolveRequest('${rType}', ${reqId}, 'approve')">Aprobar</button>
+                  <button class="small secondary" onclick="resolveRequest('${rType}', ${reqId}, 'reject')">Rechazar + Reembolso</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div class="muted">No hay solicitudes pendientes.</div>`;
+
+      const usersBox = document.getElementById("adminUsersList");
+      usersBox.innerHTML = (data.users || []).slice(0, 10).map((u) => {
+        const uid = Number(u.telegram_id);
+        return `
+          <div class="row-between muted font-mono" style="padding:5px 0; border-bottom:1px solid var(--border-soft); font-size:11px;">
+            <span onclick="document.getElementById('adminTargetUid').value='${uid}'" style="cursor:pointer; color:var(--text-main);">
+              <strong>${escapeHtml(u.username ? "@" + u.username : uid)}</strong> · ${Number(u.coins_balance ?? 0)} ${coin} ${u.is_vip ? "· ⭐PRO" : ""} ${u.is_banned ? "· 🚫BAN" : ""}
+            </span>
+            <span>ID:${uid}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function moderateCampaign(campaignId, decision) {
+      try {
+        const reason = document.getElementById("adminRejectReason").value.trim();
+        await apiFetch("/api/admin/campaign-review", {
+          method: "POST",
+          body: JSON.stringify({ campaign_id: campaignId, decision, reason }),
+        });
+        showToast(decision === "approve" ? `Campaña #${campaignId} aprobada` : `Campaña #${campaignId} rechazada`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function resolveRequest(requestType, requestId, decision) {
+      try {
+        const reason = document.getElementById("adminRejectReason").value.trim();
+        await apiFetch("/api/admin/boost-review", {
+          method: "POST",
+          body: JSON.stringify({ request_id: requestId, request_type: requestType, decision, reason }),
+        });
+        showToast(decision === "approve" ? `Solicitud #${requestId} aprobada` : `Solicitud #${requestId} rechazada y reembolsada`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+
+    async function adminUserAction(action) {
+      try {
+        const targetId = Number(document.getElementById("adminTargetUid").value || 0);
+        const rawAmt = Number(document.getElementById("adminAmount").value || 0);
+        const message = document.getElementById("adminDmText").value.trim();
+        if (!targetId) return showToast("Indica el Telegram ID del usuario");
+
+        const payload = { target_telegram_id: targetId, action };
+        if (action === "adjust_gld") payload.amount = rawAmt;
+        if (action === "grant_vip") payload.days = rawAmt || 30;
+        if (action === "dm") payload.message = message;
+
+        await apiFetch("/api/admin/user-action", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+        showToast(`Acción '${action}' aplicada a ${targetId}`);
+        await loadAdminOverview();
+      } catch (err) {
+        showToast(err.message);
+      }
     }
 
     initApp();
