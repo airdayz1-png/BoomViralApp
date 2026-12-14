@@ -3,23 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>NEON GRID // Directorio de Canales</title>
+  <title>ListaGolden — Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg-0: #06070d;
-      --bg-1: #0c0f1d;
-      --bg-2: #12172b;
-      --cyan: #00f5ff;
-      --magenta: #ff2a85;
-      --violet: #9d4edd;
-      --lime: #39ff14;
-      --amber: #ffb703;
-      --text: #eef6ff;
-      --muted: #8b9bb8;
-      --border: rgba(0, 245, 255, 0.22);
-      --glow-cyan: 0 0 14px rgba(0, 245, 255, 0.35);
-      --glow-magenta: 0 0 14px rgba(255, 42, 133, 0.35);
+      --bg: var(--tg-theme-bg-color, #0f131a);
+      --surface: var(--tg-theme-secondary-bg-color, #181f2c);
+      --text: var(--tg-theme-text-color, #f3f6fb);
+      --hint: var(--tg-theme-hint-color, #93a1b5);
+      --accent: var(--tg-theme-button-color, #eab308);
+      --accent-text: var(--tg-theme-button-text-color, #111827);
+      --border: rgba(255, 255, 255, 0.08);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --radius: 14px;
     }
 
     * {
@@ -30,365 +28,517 @@
     body {
       margin: 0;
       padding: 0 0 84px 0;
-      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background:
-        radial-gradient(circle at 15% 0%, rgba(157, 78, 221, 0.18), transparent 45%),
-        radial-gradient(circle at 85% 10%, rgba(0, 245, 255, 0.14), transparent 45%),
-        linear-gradient(180deg, var(--bg-0) 0%, var(--bg-1) 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px;
     }
 
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(6, 7, 13, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px 12px;
-    }
-
-    .brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      margin-bottom: 14px;
     }
 
     .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #facc15, #ca8a04);
+      color: #111827;
       font-weight: 800;
-      letter-spacing: 0.12em;
-      font-size: 0.95rem;
-      text-transform: uppercase;
-      color: var(--cyan);
-      text-shadow: var(--glow-cyan);
+      display: grid;
+      place-items: center;
+      font-size: 18px;
     }
 
-    .brand span {
-      color: var(--magenta);
-      text-shadow: var(--glow-magenta);
+    .brand-title {
+      font-weight: 700;
+      font-size: 17px;
     }
 
-    .user-chip {
-      font-size: 0.75rem;
-      padding: 4px 10px;
+    .brand-sub {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
       border-radius: 999px;
-      background: rgba(0, 245, 255, 0.08);
-      border: 1px solid rgba(0, 245, 255, 0.3);
-      color: var(--cyan);
-      white-space: nowrap;
-    }
-
-    .search-box {
-      margin-top: 10px;
-      position: relative;
-    }
-
-    .search-input {
-      width: 100%;
-      padding: 10px 14px;
-      border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      background: var(--bg-2);
-      color: var(--text);
-      font-size: 0.9rem;
-      outline: none;
-    }
-
-    .search-input:focus {
-      border-color: var(--cyan);
-      box-shadow: var(--glow-cyan);
-    }
-
-    .cats {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 16px 4px;
-      scrollbar-width: none;
-    }
-
-    .cats::-webkit-scrollbar {
-      display: none;
-    }
-
-    .cat-pill {
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--bg-2);
-      color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 12px;
       font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: 0.15s ease;
+      background: var(--surface);
+      border: 1px solid var(--border);
     }
 
-    .cat-pill.active {
-      color: #05060b;
-      background: var(--cyan);
-      border-color: var(--cyan);
-      box-shadow: var(--glow-cyan);
-    }
-
-    .container {
-      padding: 12px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .pill-gold {
+      background: rgba(234, 179, 8, 0.16);
+      border-color: rgba(234, 179, 8, 0.4);
+      color: #fde047;
     }
 
     .card {
-      background: linear-gradient(145deg, rgba(18, 23, 43, 0.95), rgba(10, 13, 26, 0.95));
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: var(--radius);
       padding: 14px;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .card.featured {
-      border-color: rgba(255, 42, 133, 0.55);
-      box-shadow: 0 0 20px rgba(255, 42, 133, 0.14);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-
-    .channel-title {
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-      margin: 0;
-    }
-
-    .badges {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .badge {
-      font-size: 0.7rem;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .badge-cat {
-      background: rgba(0, 245, 255, 0.12);
-      color: var(--cyan);
-      border: 1px solid rgba(0, 245, 255, 0.28);
-    }
-
-    .badge-vip {
-      background: rgba(255, 42, 133, 0.15);
-      color: var(--magenta);
-      border: 1px solid rgba(255, 42, 133, 0.35);
-    }
-
-    .desc {
-      margin: 10px 0 12px;
-      font-size: 0.86rem;
-      color: var(--muted);
-      line-height: 1.42;
-    }
-
-    .actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.04);
-      color: var(--text);
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-    }
-
-    .btn-vote.active {
-      background: rgba(57, 255, 20, 0.16);
-      border-color: var(--lime);
-      color: var(--lime);
-    }
-
-    .btn-fav.active {
-      background: rgba(255, 183, 3, 0.16);
-      border-color: var(--amber);
-      color: var(--amber);
-    }
-
-    .btn-open {
-      margin-left: auto;
-      background: rgba(0, 245, 255, 0.12);
-      border-color: rgba(0, 245, 255, 0.45);
-      color: var(--cyan);
-    }
-
-    .btn-primary {
-      width: 100%;
-      justify-content: center;
-      padding: 12px;
-      background: linear-gradient(90deg, var(--cyan), var(--violet));
-      color: #05060b;
-      border: none;
-      font-size: 0.9rem;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
       margin-bottom: 12px;
     }
 
-    .field label {
-      font-size: 0.78rem;
-      color: var(--cyan);
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--hint);
+    }
+
+    .stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: var(--accent);
+      color: var(--accent-text);
+      transition: opacity 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+      opacity: 0.9;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 10px;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--hint);
+      margin: 10px 0 4px 0;
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(0, 0, 0, 0.22);
+      color: var(--text);
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .chips {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .chips::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface);
+      color: var(--hint);
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+    }
+
+    .channel-item {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      margin-top: 10px;
+    }
+
+    .channel-item:first-child {
+      border-top: none;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .channel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       font-weight: 700;
     }
 
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: var(--bg-0);
-      color: var(--text);
-      font-size: 0.88rem;
+    .channel-meta {
+      font-size: 12px;
+      color: var(--hint);
+      margin-top: 3px;
     }
 
-    .banner-err {
-      margin: 10px 16px 0;
-      padding: 10px 12px;
+    .channel-desc {
+      font-size: 13px;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    .toast {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 92%;
+      z-index: 999;
+      padding: 10px 14px;
       border-radius: 12px;
-      background: rgba(255, 42, 133, 0.14);
-      border: 1px solid var(--magenta);
-      color: #ffd6e7;
-      font-size: 0.8rem;
+      font-size: 13px;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
       display: none;
     }
+
+    .toast.show {
+      display: block;
+    }
+
+    .toast.ok { border-color: rgba(34, 197, 94, 0.5); }
+    .toast.err { border-color: rgba(239, 68, 68, 0.5); }
 
     .bottom-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      z-index: 30;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      background: rgba(6, 7, 13, 0.94);
-      backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border);
-      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 50;
     }
 
     .nav-btn {
-      background: transparent;
+      background: none;
       border: none;
-      color: var(--muted);
-      font-size: 0.72rem;
-      font-weight: 700;
+      color: var(--hint);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 6px 2px;
+      cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
-      cursor: pointer;
+      gap: 2px;
     }
 
     .nav-btn.active {
-      color: var(--cyan);
-      text-shadow: var(--glow-cyan);
+      color: var(--accent);
     }
 
-    .empty {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      font-size: 0.88rem;
+    .nav-icon {
+      font-size: 17px;
+    }
+
+    .view {
+      display: none;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    .muted {
+      color: var(--hint);
+      font-size: 13px;
+    }
+
+    .api-bar {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .api-bar input {
+      font-size: 12px;
+      padding: 7px 10px;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand-row">
-      <div class="brand">NEON<span>GRID</span> // HUB</div>
-      <div class="user-chip" id="userChip">@operador</div>
-    </div>
-    <div class="search-box">
-      <input id="searchInput" class="search-input" type="search" placeholder="Buscar canal, @usuario o categoría..." />
-    </div>
-  </header>
+  <div id="toast" class="toast"></div>
 
-  <div class="cats" id="categoryBar"></div>
-  <div class="banner-err" id="errorBanner"></div>
-  <main class="container" id="appContent"></main>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-logo">LG</div>
+        <div>
+          <div class="brand-title">ListaGolden</div>
+          <div id="user-subtitle" class="brand-sub">Conectando con Telegram...</div>
+        </div>
+      </div>
+      <div id="plan-pill" class="pill pill-gold">⚪ Free</div>
+    </div>
+
+    <!-- VISTA 1: INICIO -->
+    <section id="view-home" class="view active">
+      <div class="card">
+        <div class="card-title">
+          <span>💰 Tu cuenta y saldo</span>
+          <button class="btn btn-secondary btn-sm" onclick="refreshAll()">🔄 Actualizar</button>
+        </div>
+        <div id="gld-x2-banner" class="pill pill-gold" style="display:none; margin-bottom: 8px;">
+          🚀 ¡Campaña GLD x2 activa!
+        </div>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Saldo disponible</div>
+            <div id="stat-balance" class="stat-val">0 GLD</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Racha diaria</div>
+            <div id="stat-streak" class="stat-val">0 días</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Posts LOOP</div>
+            <div id="stat-posts" class="stat-val">0 / 1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Canales LOOP</div>
+            <div id="stat-channels" class="stat-val">0 / 1</div>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button id="btn-daily-bonus" class="btn" onclick="claimDailyBonus()">
+            🎁 Reclamar bono diario
+          </button>
+        </div>
+        <div id="bonus-status-text" class="muted" style="margin-top: 6px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🔗 Conexión Edge Function</div>
+        <div class="muted">URL de tu función Supabase (`.../functions/v1/telegram-bot` o similar):</div>
+        <div class="api-bar">
+          <input id="api-url-input" type="url" placeholder="https://<proyecto>.supabase.co/functions/v1/..." />
+          <button class="btn btn-secondary btn-sm" onclick="saveApiUrl()">Guardar</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: DIRECTORIO -->
+    <section id="view-directory" class="view">
+      <div class="card">
+        <div class="card-title">📚 Directorio de canales</div>
+        <input id="dir-search-input" type="search" placeholder="Buscar por nombre, @usuario o categoría..." oninput="debouncedLoadDirectory()" />
+        <div id="dir-categories" class="chips" style="margin-top: 10px;"></div>
+        <div id="dir-list">
+          <p class="muted">Cargando canales del directorio...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: ENVIAR CANAL -->
+    <section id="view-submit" class="view">
+      <div class="card">
+        <div class="card-title">📥 Enviar canal al directorio</div>
+        <p class="muted">Tu solicitud quedará pendiente de revisión del administrador.</p>
+        <form onsubmit="submitChannel(event)">
+          <label for="sub-channel-ref">@usuario o enlace/ID del canal *</label>
+          <input id="sub-channel-ref" type="text" placeholder="@MiCanalOficial" required />
+
+          <label for="sub-category">Categoría</label>
+          <select id="sub-category">
+            <option value="General">General</option>
+          </select>
+
+          <label for="sub-description">Descripción corta</label>
+          <textarea id="sub-description" placeholder="Describe de qué trata tu canal y qué encontrará la audiencia..."></textarea>
+
+          <div class="row-actions">
+            <button id="btn-submit-channel" type="submit" class="btn">📨 Enviar solicitud</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VISTA 4: POST LOOP -->
+    <section id="view-loop" class="view">
+      <div class="card">
+        <div class="card-title">➕ Nuevo Post LOOP</div>
+        <form onsubmit="createPostLoop(event)">
+          <label for="loop-body">Texto de la publicación *</label>
+          <textarea id="loop-body" placeholder="Escribe el mensaje que se repetirá en tus canales..." required></textarea>
+
+          <label for="loop-mode">Frecuencia</label>
+          <select id="loop-mode" onchange="toggleLoopFreqInputs()">
+            <option value="daily_count">Veces al día (daily_count)</option>
+            <option value="every_hours">Cada X horas (every_hours)</option>
+          </select>
+
+          <div id="loop-daily-wrap">
+            <label for="loop-daily-repeats">Repeticiones por día (1–12)</label>
+            <input id="loop-daily-repeats" type="number" min="1" max="12" value="1" />
+          </div>
+
+          <div id="loop-hours-wrap" style="display:none;">
+            <label for="loop-interval-hours">Intervalo en horas (1–168)</label>
+            <input id="loop-interval-hours" type="number" min="1" max="168" value="12" />
+          </div>
+
+          <label for="loop-btn-text">Botón inline opcional (texto)</label>
+          <input id="loop-btn-text" type="text" placeholder="Ej. Ver más" />
+
+          <label for="loop-btn-url">Botón inline opcional (URL https://)</label>
+          <input id="loop-btn-url" type="url" placeholder="https://..." />
+
+          <div class="row-actions">
+            <button id="btn-create-loop" type="submit" class="btn">🚀 Crear y activar Post LOOP</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🗂️ Mis Posts LOOP</div>
+        <div id="loop-posts-list">
+          <p class="muted">Cargando tus posts LOOP...</p>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="directory" onclick="switchTab('directory')">
-      <span>📡</span><span>Directorio</span>
+    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <span class="nav-icon">🏠</span>
+      <span>Inicio</span>
     </button>
-    <button class="nav-btn" data-tab="favorites" onclick="switchTab('favorites')">
-      <span>⭐</span><span>Favoritos</span>
-    </button>
-    <button class="nav-btn" data-tab="sponsors" onclick="switchTab('sponsors')">
-      <span>⚡</span><span>Patrocinar</span>
+    <button class="nav-btn" data-tab="directory" onclick="switchTab('directory')">
+      <span class="nav-icon">📚</span>
+      <span>Directorio</span>
     </button>
     <button class="nav-btn" data-tab="submit" onclick="switchTab('submit')">
-      <span>➕</span><span>Enviar</span>
+      <span class="nav-icon">➕</span>
+      <span>Enviar</span>
+    </button>
+    <button class="nav-btn" data-tab="loop" onclick="switchTab('loop')">
+      <span class="nav-icon">🔁</span>
+      <span>Post LOOP</span>
     </button>
   </nav>
 
   <script>
-    // Sustituye por la URL real de tu Edge Function en Supabase
-    const API_BASE_URL = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
-
     const tg = window.Telegram?.WebApp;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const initData = tg?.initData || "";
-    const tgUser = tg?.initDataUnsafe?.user;
+    const STORAGE_API_KEY = "listagolden_api_url";
+    let apiUrl =
+      window.LISTAGOLDEN_API_URL ||
+      localStorage.getItem(STORAGE_API_KEY) ||
+      "";
 
-    const state = {
-      tab: "directory",
-      category: "Todas",
-      search: "",
-      channels: [],
-      catalog: [],
-      loading: true,
-    };
+    let currentCategory = "__ALL__";
+    let bootstrapData = null;
+    let searchTimer = null;
 
-    function showError(msg) {
-      const el = document.getElementById("errorBanner");
-      if (!msg) {
-        el.style.display = "none";
-        el.textContent = "";
-        return;
-      }
-      el.style.display = "block";
+    function showToast(msg, type = "info") {
+      const el = document.getElementById("toast");
       el.textContent = msg;
+      el.className = `toast show ${type}`;
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        el.className = "toast";
+      }, 3000);
     }
 
     function escapeHtml(str) {
@@ -399,310 +549,329 @@
         .replace(/"/g, "&quot;");
     }
 
-    function normalizeChannelLink(ref) {
-      const clean = String(ref ?? "").trim();
-      if (!clean) return "https://t.me";
-      if (clean.startsWith("http://") || clean.startsWith("https://")) return clean;
-      if (clean.startsWith("@")) return `https://t.me/${clean.slice(1)}`;
-      return `https://t.me/${clean.replace(/^@/, "")}`;
+    function getInitData() {
+      return tg?.initData || "";
     }
 
-    async function callApi(action, payload = null) {
+    function saveApiUrl() {
+      const val = document.getElementById("api-url-input").value.trim();
+      if (!val || !/^https?:\/\//i.test(val)) {
+        showToast("Introduce una URL válida (https://...)", "err");
+        return;
+      }
+      apiUrl = val;
+      localStorage.setItem(STORAGE_API_KEY, apiUrl);
+      showToast("URL guardada. Cargando datos...", "ok");
+      refreshAll();
+    }
+
+    async function callMiniAppApi(action, extraPayload = {}) {
+      const endpoint = apiUrl || document.getElementById("api-url-input").value.trim();
+      if (!endpoint) {
+        throw new Error("Configura primero la URL de la Edge Function en Inicio.");
+      }
+      const initData = getInitData();
       if (!initData) {
-        // Modo vista previa local sin initData
-        return {
-          ok: true,
-          demo: true,
-          channels: [
-            {
-              id: 1,
-              channel_ref: "@ListaGolden",
-              category: "VIP",
-              description: "Selección destacada de canales activos en la red.",
-              is_featured: true,
-              is_vip_sender: true,
-              votes_count: 24,
-              has_voted: false,
-              is_favorite: true,
-            },
-            {
-              id: 2,
-              channel_ref: "@IATLG",
-              category: "IA & Tech",
-              description: "Herramientas, prompts y novedades de inteligencia artificial.",
-              is_featured: false,
-              is_vip_sender: false,
-              votes_count: 15,
-              has_voted: true,
-              is_favorite: false,
-            },
-          ],
-          catalog: [
-            {
-              id: 1,
-              chat_id: -1002342870527,
-              channel_username: "@ListaGolden",
-              channel_title: "Lista Golden",
-              price_stars: 50,
-              price_gld: 150,
-              is_active: true,
-            },
-          ],
-        };
+        throw new Error("Abre esta Mini App desde Telegram para autenticar initData.");
       }
 
-      const res = await fetch(`${API_BASE_URL}?action=${encodeURIComponent(action)}`, {
-        method: payload ? "POST" : "GET",
-        headers: {
-          "Content-Type": "application/json",
-          "X-Telegram-Init-Data": initData,
-        },
-        body: payload ? JSON.stringify(payload) : undefined,
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          initData,
+          ...extraPayload,
+        }),
       });
 
       const data = await res.json();
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || `HTTP ${res.status}`);
+      if (!res.ok || data.ok === false) {
+        throw new Error(data.error || `Error HTTP ${res.status}`);
       }
       return data;
     }
 
-    async function loadData() {
-      state.loading = true;
-      showError("");
-      render();
-      try {
-        const data = await callApi("bootstrap");
-        state.channels = Array.isArray(data.channels) ? data.channels : [];
-        state.catalog = Array.isArray(data.catalog) ? data.catalog : [];
-      } catch (err) {
-        showError(`Error cargando datos: ${err.message}`);
-      } finally {
-        state.loading = false;
-        render();
-      }
-    }
-
-    async function handleVote(id) {
-      try {
-        if (!initData) {
-          const item = state.channels.find((c) => c.id === id);
-          if (item) {
-            item.has_voted = !item.has_voted;
-            item.votes_count += item.has_voted ? 1 : -1;
-          }
-          render();
-          return;
-        }
-        const res = await callApi("toggle_vote", { submission_id: id });
-        const item = state.channels.find((c) => Number(c.id) === Number(id));
-        if (item) {
-          item.has_voted = Boolean(res.voted);
-          item.votes_count = Number(res.votes_count ?? item.votes_count);
-        }
-        render();
-      } catch (err) {
-        showError(`No se pudo registrar el voto: ${err.message}`);
-      }
-    }
-
-    async function handleFavorite(id) {
-      try {
-        if (!initData) {
-          const item = state.channels.find((c) => c.id === id);
-          if (item) item.is_favorite = !item.is_favorite;
-          render();
-          return;
-        }
-        const res = await callApi("toggle_favorite", { submission_id: id });
-        const item = state.channels.find((c) => Number(c.id) === Number(id));
-        if (item) item.is_favorite = Boolean(res.is_favorite);
-        render();
-      } catch (err) {
-        showError(`No se pudo actualizar favoritos: ${err.message}`);
-      }
-    }
-
-    async function handleSubmitChannel(e) {
-      e.preventDefault();
-      const ref = document.getElementById("subRef").value.trim();
-      const cat = document.getElementById("subCat").value;
-      const desc = document.getElementById("subDesc").value.trim();
-      if (!ref) return;
-
-      try {
-        await callApi("submit_channel", {
-          channel_ref: ref,
-          category: cat,
-          description: desc,
-        });
-        if (tg?.showAlert) {
-          tg.showAlert("Canal enviado a revisión.");
-        } else {
-          alert("Canal enviado a revisión.");
-        }
-        state.tab = "directory";
-        await loadData();
-      } catch (err) {
-        showError(`Error al enviar canal: ${err.message}`);
-      }
-    }
-
     function switchTab(tab) {
-      state.tab = tab;
-      document.querySelectorAll(".nav-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      render();
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+      document.getElementById(`view-${tab}`).classList.add("active");
+      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+
+      if (tab === "directory") {
+        loadDirectory();
+      } else if (tab === "loop") {
+        renderLoopPosts();
+      }
     }
 
-    function renderCategories() {
-      const set = new Set(["Todas"]);
-      state.channels.forEach((c) => {
-        if (c.category) set.add(String(c.category));
-      });
-      const bar = document.getElementById("categoryBar");
-      bar.innerHTML = Array.from(set)
-        .map(
-          (cat) =>
-            `<button class="cat-pill ${state.category === cat ? "active" : ""}" onclick="setCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`
-        )
+    function toggleLoopFreqInputs() {
+      const mode = document.getElementById("loop-mode").value;
+      document.getElementById("loop-daily-wrap").style.display =
+        mode === "daily_count" ? "block" : "none";
+      document.getElementById("loop-hours-wrap").style.display =
+        mode === "every_hours" ? "block" : "none";
+    }
+
+    function renderBootstrap() {
+      if (!bootstrapData) return;
+      const { user, daily_bonus: bonus, gld_x2: x2, categories } = bootstrapData;
+      const sym = user.coin_symbol || "GLD";
+
+      const name = user.first_name || user.username || `ID ${user.telegram_id}`;
+      document.getElementById("user-subtitle").textContent = `${name} · ID ${user.telegram_id}`;
+
+      const pill = document.getElementById("plan-pill");
+      pill.textContent = user.is_vip ? "⭐ PRO VIP" : "⚪ Free";
+
+      document.getElementById("gld-x2-banner").style.display = x2?.active ? "inline-flex" : "none";
+      document.getElementById("stat-balance").textContent = `${user.coin_balance} ${sym}`;
+      document.getElementById("stat-streak").textContent = `${user.daily_streak_count} días`;
+      document.getElementById("stat-posts").textContent = `${(bootstrapData.posts || []).length} / ${user.max_posts}`;
+      document.getElementById("stat-channels").textContent = `${(bootstrapData.linked_channels || []).length} / ${user.max_channels}`;
+
+      const bonusBtn = document.getElementById("btn-daily-bonus");
+      const bonusTxt = document.getElementById("bonus-status-text");
+      if (bonus?.canClaim) {
+        bonusBtn.disabled = false;
+        bonusBtn.textContent = `🎁 Reclamar bono de 5 ${sym}`;
+        bonusTxt.textContent = "Disponible ahora mismo.";
+      } else {
+        bonusBtn.disabled = true;
+        bonusBtn.textContent = `🔒 Bono reclamado (${bonus?.remainingText || "24h"})`;
+        bonusTxt.textContent = `Próximo bono disponible en ${bonus?.remainingText || "24h"}.`;
+      }
+
+      // Poblar categorías en formulario de envío
+      const sel = document.getElementById("sub-category");
+      if (Array.isArray(categories) && categories.length > 0) {
+        sel.innerHTML = categories
+          .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon || "📁")} ${escapeHtml(c.name)}</option>`)
+          .join("");
+      }
+
+      // Poblar chips en directorio
+      const chipsEl = document.getElementById("dir-categories");
+      const catChips = [
+        `<button class="chip ${currentCategory === "__ALL__" ? "active" : ""}" onclick="selectCategory('__ALL__')">📂 Todas</button>`,
+        ...(categories || []).map(
+          (c) =>
+            `<button class="chip ${currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""}" onclick="selectCategory('${escapeHtml(c.name)}')">${escapeHtml(c.icon || "📁")} ${escapeHtml(c.name)}</button>`
+        ),
+      ];
+      chipsEl.innerHTML = catChips.join("");
+
+      renderLoopPosts();
+    }
+
+    async function refreshAll() {
+      try {
+        bootstrapData = await callMiniAppApi("miniapp_bootstrap");
+        renderBootstrap();
+      } catch (err) {
+        showToast(err.message || "Error al conectar", "err");
+      }
+    }
+
+    async function claimDailyBonus() {
+      try {
+        const res = await callMiniAppApi("miniapp_claim_daily_bonus");
+        showToast(res.message || "¡Bono reclamado!", res.ok ? "ok" : "err");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message || "No se pudo reclamar el bono", "err");
+      }
+    }
+
+    function selectCategory(cat) {
+      currentCategory = cat;
+      renderBootstrap();
+      loadDirectory();
+    }
+
+    function debouncedLoadDirectory() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(loadDirectory, 250);
+    }
+
+    async function loadDirectory() {
+      const listEl = document.getElementById("dir-list");
+      const query = document.getElementById("dir-search-input").value.trim();
+      try {
+        const res = await callMiniAppApi("miniapp_directory", {
+          category: currentCategory,
+          query,
+        });
+        const channels = res.channels || [];
+        if (channels.length === 0) {
+          listEl.innerHTML = `<p class="muted">No se encontraron canales con ese filtro.</p>`;
+          return;
+        }
+
+        listEl.innerHTML = channels
+          .map((ch) => {
+            const urlBtn = ch.usernameClean
+              ? `<a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="https://t.me/${escapeHtml(ch.usernameClean)}" target="_blank">📢 @${escapeHtml(ch.usernameClean)}</a>`
+              : "";
+            return `
+              <div class="channel-item">
+                <div class="channel-head">
+                  <span>${ch.isFeatured ? "⭐ " : ""}${escapeHtml(ch.title)}</span>
+                  <span class="pill">Nv.${ch.voteLevel} · ${ch.votePoints} pts</span>
+                </div>
+                <div class="channel-meta">
+                  ${escapeHtml(ch.category)} · ${ch.subscribersCount !== null && ch.subscribersCount !== undefined ? Number(ch.subscribersCount).toLocaleString("es-ES") + " subs" : "Subs N/D"}
+                </div>
+                <div class="channel-desc">${escapeHtml(ch.description)}</div>
+                <div class="row-actions">
+                  <button class="btn btn-secondary btn-sm" onclick="toggleVote(${ch.submissionId})">👍 Votar</button>
+                  <button class="btn btn-secondary btn-sm" onclick="toggleFavorite(${ch.submissionId})">${ch.is_favorite ? "💛 Favorito" : "⭐ Guardar"}</button>
+                  ${urlBtn}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+      } catch (err) {
+        listEl.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
+      }
+    }
+
+    async function toggleVote(submissionId) {
+      try {
+        const res = await callMiniAppApi("miniapp_toggle_vote", { submission_id: submissionId });
+        showToast(res.message || "Voto actualizado", res.ok ? "ok" : "err");
+        await loadDirectory();
+      } catch (err) {
+        showToast(err.message || "Error al votar", "err");
+      }
+    }
+
+    async function toggleFavorite(submissionId) {
+      try {
+        const res = await callMiniAppApi("miniapp_toggle_favorite", { submission_id: submissionId });
+        showToast(res.is_favorite ? "⭐ Guardado en favoritos" : "Eliminado de favoritos", "ok");
+        await loadDirectory();
+      } catch (err) {
+        showToast(err.message || "Error en favoritos", "err");
+      }
+    }
+
+    async function submitChannel(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-submit-channel");
+      const channelRef = document.getElementById("sub-channel-ref").value.trim();
+      const category = document.getElementById("sub-category").value;
+      const description = document.getElementById("sub-description").value.trim();
+
+      btn.disabled = true;
+      try {
+        await callMiniAppApi("miniapp_submit_channel", {
+          channel_ref: channelRef,
+          category,
+          description,
+        });
+        showToast("✅ Canal enviado a revisión", "ok");
+        e.target.reset();
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message || "No se pudo enviar el canal", "err");
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderLoopPosts() {
+      const container = document.getElementById("loop-posts-list");
+      const posts = bootstrapData?.posts || [];
+      if (posts.length === 0) {
+        container.innerHTML = `<p class="muted">No tienes posts LOOP creados todavía.</p>`;
+        return;
+      }
+
+      container.innerHTML = posts
+        .map((p) => {
+          const active = Boolean(p.is_active);
+          const freq =
+            p.loop_mode === "every_hours"
+              ? `Cada ${p.interval_hours || 12}h`
+              : `${p.daily_repeats || 1}x/día`;
+          return `
+            <div class="channel-item">
+              <div class="channel-head">
+                <span>${active ? "🟢" : "⏸️"} #${p.id} · ${escapeHtml(p.title || "Post LOOP")}</span>
+                <span class="pill">${escapeHtml(freq)}</span>
+              </div>
+              <div class="channel-desc">${escapeHtml(String(p.body_text || "").slice(0, 160))}</div>
+              <div class="row-actions">
+                <button class="btn btn-secondary btn-sm" onclick="togglePostLoop(${p.id})">
+                  ${active ? "⏸️ Pausar" : "▶️ Activar"}
+                </button>
+              </div>
+            </div>
+          `;
+        })
         .join("");
     }
 
-    function setCategory(cat) {
-      state.category = cat;
-      render();
-    }
+    async function createPostLoop(e) {
+      e.preventDefault();
+      const btn = document.getElementById("btn-create-loop");
+      const bodyText = document.getElementById("loop-body").value.trim();
+      const loopMode = document.getElementById("loop-mode").value;
+      const dailyRepeats = Number(document.getElementById("loop-daily-repeats").value || 1);
+      const intervalHours = Number(document.getElementById("loop-interval-hours").value || 12);
+      const buttonText = document.getElementById("loop-btn-text").value.trim();
+      const buttonUrl = document.getElementById("loop-btn-url").value.trim();
 
-    function renderChannelCard(c) {
-      const link = normalizeChannelLink(c.channel_ref);
-      return `
-        <article class="card ${c.is_featured ? "featured" : ""}">
-          <div class="card-top">
-            <div>
-              <h3 class="channel-title">${escapeHtml(c.channel_ref)}</h3>
-              <div class="badges">
-                <span class="badge badge-cat">${escapeHtml(c.category || "General")}</span>
-                ${c.is_featured ? `<span class="badge badge-vip">DESTACADO</span>` : ""}
-                ${c.is_vip_sender ? `<span class="badge badge-vip">VIP</span>` : ""}
-              </div>
-            </div>
-          </div>
-          <p class="desc">${escapeHtml(c.description || "Sin descripción disponible.")}</p>
-          <div class="actions">
-            <button class="btn btn-vote ${c.has_voted ? "active" : ""}" onclick="handleVote(${c.id})">
-              ▲ ${Number(c.votes_count ?? 0)}
-            </button>
-            <button class="btn btn-fav ${c.is_favorite ? "active" : ""}" onclick="handleFavorite(${c.id})">
-              ${c.is_favorite ? "★ Guardado" : "☆ Guardar"}
-            </button>
-            <a class="btn btn-open" href="${escapeHtml(link)}" target="_blank" rel="noopener">Abrir</a>
-          </div>
-        </article>
-      `;
-    }
-
-    function render() {
-      const chip = document.getElementById("userChip");
-      chip.textContent = tgUser?.username ? `@${tgUser.username}` : tgUser?.first_name || "INVITADO";
-
-      renderCategories();
-      const root = document.getElementById("appContent");
-
-      if (state.loading) {
-        root.innerHTML = `<div class="empty">Sincronizando red de canales...</div>`;
-        return;
-      }
-
-      const q = state.search.trim().toLowerCase();
-      const filtered = state.channels.filter((c) => {
-        const matchCat = state.category === "Todas" || String(c.category) === state.category;
-        const matchText =
-          !q ||
-          String(c.channel_ref ?? "").toLowerCase().includes(q) ||
-          String(c.category ?? "").toLowerCase().includes(q) ||
-          String(c.description ?? "").toLowerCase().includes(q);
-        return matchCat && matchText;
-      });
-
-      if (state.tab === "directory") {
-        root.innerHTML = filtered.length
-          ? filtered.map(renderChannelCard).join("")
-          : `<div class="empty">No hay canales que coincidan con el filtro.</div>`;
-        return;
-      }
-
-      if (state.tab === "favorites") {
-        const favs = filtered.filter((c) => c.is_favorite);
-        root.innerHTML = favs.length
-          ? favs.map(renderChannelCard).join("")
-          : `<div class="empty">Aún no has guardado canales en Favoritos.</div>`;
-        return;
-      }
-
-      if (state.tab === "sponsors") {
-        if (!state.catalog.length) {
-          root.innerHTML = `<div class="empty">No hay canales activos en el catálogo de patrocinio.</div>`;
-          return;
-        }
-        root.innerHTML = state.catalog
-          .map(
-            (item) => `
-              <article class="card">
-                <h3 class="channel-title">${escapeHtml(item.channel_title || item.channel_username)}</h3>
-                <div class="badges">
-                  <span class="badge badge-cat">${escapeHtml(item.channel_username || String(item.chat_id))}</span>
-                </div>
-                <p class="desc">
-                  Tarifa: <strong>${Number(item.price_stars ?? 0)} ⭐</strong> · <strong>${Number(item.price_gld ?? 0)} GLD</strong>
-                </p>
-                <div class="actions">
-                  <button class="btn btn-open" onclick="tg?.sendData?.(JSON.stringify({ action: 'sponsor_select', catalog_id: ${item.id} }))">
-                    Seleccionar para patrocinar
-                  </button>
-                </div>
-              </article>
-            `
-          )
-          .join("");
-        return;
-      }
-
-      if (state.tab === "submit") {
-        root.innerHTML = `
-          <form class="card" onsubmit="handleSubmitChannel(event)">
-            <h3 class="channel-title" style="margin-bottom:12px;">Registrar canal en el directorio</h3>
-            <div class="field">
-              <label for="subRef">@usuario o enlace t.me</label>
-              <input id="subRef" type="text" required placeholder="@MiCanal" />
-            </div>
-            <div class="field">
-              <label for="subCat">Categoría</label>
-              <select id="subCat">
-                <option value="General">General</option>
-                <option value="IA & Tech">IA & Tech</option>
-                <option value="VIP">VIP</option>
-                <option value="Memes">Memes</option>
-                <option value="Diseño">Diseño</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="subDesc">Descripción breve</label>
-              <textarea id="subDesc" rows="3" placeholder="¿De qué trata tu canal?"></textarea>
-            </div>
-            <button class="btn btn-primary" type="submit">Enviar a revisión</button>
-          </form>
-        `;
+      btn.disabled = true;
+      try {
+        await callMiniAppApi("miniapp_create_post_loop", {
+          body_text: bodyText,
+          loop_mode: loopMode,
+          daily_repeats: dailyRepeats,
+          interval_hours: intervalHours,
+          button_text: buttonText,
+          button_url: buttonUrl,
+        });
+        showToast("✅ Post LOOP creado y activado", "ok");
+        e.target.reset();
+        toggleLoopFreqInputs();
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message || "Error al crear Post LOOP", "err");
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    document.getElementById("searchInput").addEventListener("input", (e) => {
-      state.search = e.target.value;
-      render();
-    });
+    async function togglePostLoop(postId) {
+      try {
+        const res = await callMiniAppApi("miniapp_toggle_post_loop", { post_id: postId });
+        showToast(res.is_active ? "▶️ Post LOOP activado" : "⏸️ Post LOOP pausado", "ok");
+        await refreshAll();
+      } catch (err) {
+        showToast(err.message || "Error al cambiar estado", "err");
+      }
+    }
 
-    loadData();
+    // Inicialización
+    const inputEl = document.getElementById("api-url-input");
+    if (apiUrl) {
+      inputEl.value = apiUrl;
+    }
+
+    if (tg?.WebApp?.initDataUnsafe?.user) {
+      const u = tg.WebApp.initDataUnsafe.user;
+      document.getElementById("user-subtitle").textContent =
+        `${u.first_name || u.username || "Usuario"} · ID ${u.id}`;
+    } else if (!getInitData()) {
+      document.getElementById("user-subtitle").textContent = "Modo vista previa (sin initData)";
+    }
+
+    if (apiUrl && getInitData()) {
+      refreshAll();
+    }
   </script>
 </body>
 </html>
