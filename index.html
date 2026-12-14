@@ -3,21 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>ListaGolden — Mini App</title>
+  <title>ListaGolden // CYBER-CORE MINI APP</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #0f131a);
-      --surface: var(--tg-theme-secondary-bg-color, #181f2c);
-      --text: var(--tg-theme-text-color, #f3f6fb);
-      --hint: var(--tg-theme-hint-color, #93a1b5);
-      --accent: var(--tg-theme-button-color, #eab308);
-      --accent-text: var(--tg-theme-button-text-color, #111827);
-      --border: rgba(255, 255, 255, 0.08);
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --err: #ef4444;
-      --radius: 14px;
+      --bg-void: #05070d;
+      --bg-panel: rgba(11, 16, 30, 0.78);
+      --bg-panel-solid: #0b101e;
+      --neon-cyan: #00f5ff;
+      --neon-pink: #ff007f;
+      --neon-gold: #ffd000;
+      --neon-purple: #9d4edd;
+      --neon-green: #00ff9d;
+      --text-main: #eef7ff;
+      --text-dim: #7b8fb2;
+      --border-cyber: rgba(0, 245, 255, 0.24);
+      --glass-blur: blur(14px);
     }
 
     * {
@@ -25,853 +30,1119 @@
       -webkit-tap-highlight-color: transparent;
     }
 
-    body {
+    html, body {
       margin: 0;
-      padding: 0 0 84px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
+      padding: 0 0 92px 0;
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    .container {
-      max-width: 640px;
+    /* Fondo cyber: grid + scanlines + canvas partículas */
+    #cyber-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cyber-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(0, 245, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 0, 127, 0.04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(circle at 50% 25%, black 30%, transparent 90%);
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+      opacity: 0.45;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 5;
+      max-width: 680px;
       margin: 0 auto;
       padding: 14px;
     }
 
-    .topbar {
+    /* Cabecera futurista */
+    .cyber-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-cyber);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.1), inset 0 0 18px rgba(255, 0, 127, 0.05);
       margin-bottom: 14px;
+      position: relative;
+      overflow: hidden;
     }
 
-    .brand {
+    .cyber-header::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(0, 245, 255, 0.12), transparent);
+      animation: sheen 5.5s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0% { left: -120%; }
+      55%, 100% { left: 160%; }
+    }
+
+    .brand-box {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #facc15, #ca8a04);
-      color: #111827;
-      font-weight: 800;
+    .brand-sigil {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
-      font-size: 18px;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      color: #05070d;
+      background: linear-gradient(135deg, var(--neon-cyan), var(--neon-gold), var(--neon-pink));
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.55);
+      animation: pulseSigil 3s ease-in-out infinite;
     }
 
-    .brand-title {
-      font-weight: 700;
-      font-size: 17px;
+    @keyframes pulseSigil {
+      0%, 100% { box-shadow: 0 0 16px rgba(0, 245, 255, 0.5), 0 0 28px rgba(255, 0, 127, 0.25); }
+      50% { box-shadow: 0 0 24px rgba(255, 208, 0, 0.75), 0 0 36px rgba(0, 245, 255, 0.45); }
     }
 
-    .brand-sub {
-      font-size: 12px;
-      color: var(--hint);
+    .glitch-title {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 1.4px;
+      color: var(--text-main);
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.65);
+      position: relative;
     }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 5px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .glitch-title:hover {
+      animation: glitchJitter 0.28s infinite;
     }
 
-    .pill-gold {
-      background: rgba(234, 179, 8, 0.16);
-      border-color: rgba(234, 179, 8, 0.4);
-      color: #fde047;
+    @keyframes glitchJitter {
+      0% { text-shadow: -2px 0 var(--neon-pink), 2px 0 var(--neon-cyan); }
+      50% { text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
+      100% { text-shadow: -1px 0 var(--neon-gold), 1px 0 var(--neon-cyan); }
     }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .card-title {
-      font-size: 15px;
-      font-weight: 700;
-      margin: 0 0 8px 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 10px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 10px;
-    }
-
-    .stat-label {
-      font-size: 12px;
-      color: var(--hint);
-    }
-
-    .stat-val {
-      font-size: 18px;
-      font-weight: 800;
+    .user-meta {
+      font-size: 11px;
+      color: var(--text-dim);
       margin-top: 2px;
     }
 
-    .btn {
-      width: 100%;
-      border: none;
-      border-radius: 12px;
-      padding: 11px 14px;
-      font-size: 14px;
+    .cyber-badge {
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
       font-weight: 700;
-      cursor: pointer;
-      background: var(--accent);
-      color: var(--accent-text);
-      transition: opacity 0.15s ease, transform 0.08s ease;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      border: 1px solid rgba(255, 208, 0, 0.55);
+      background: rgba(255, 208, 0, 0.12);
+      color: var(--neon-gold);
+      box-shadow: 0 0 14px rgba(255, 208, 0, 0.22);
+      white-space: nowrap;
     }
 
-    .btn:active {
-      transform: scale(0.99);
-      opacity: 0.9;
+    .cyber-badge.vip {
+      border-color: rgba(255, 0, 127, 0.75);
+      background: linear-gradient(90deg, rgba(255, 0, 127, 0.22), rgba(0, 245, 255, 0.18));
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.45);
     }
 
-    .btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
+    /* Paneles neón */
+    .cyber-card {
+      background: var(--bg-panel);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--border-cyber);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 24px rgba(0, 245, 255, 0.03);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .btn-secondary {
-      background: rgba(255, 255, 255, 0.08);
-      color: var(--text);
-      border: 1px solid var(--border);
+    .cyber-card:hover {
+      border-color: rgba(0, 245, 255, 0.45);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55), 0 0 18px rgba(0, 245, 255, 0.12);
     }
 
-    .btn-sm {
-      width: auto;
-      padding: 7px 11px;
-      font-size: 12px;
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .card-heading {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.9px;
+      text-transform: uppercase;
+      color: var(--neon-cyan);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .x2-banner {
+      display: none;
+      margin-bottom: 12px;
+      padding: 8px 12px;
       border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #05070d;
+      background: linear-gradient(90deg, var(--neon-gold), var(--neon-pink), var(--neon-cyan));
+      box-shadow: 0 0 20px rgba(255, 208, 0, 0.45);
+      animation: pulseGold 1.8s infinite alternate;
     }
 
-    .row-actions {
+    @keyframes pulseGold {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.22); }
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .hud-cell {
+      background: rgba(5, 7, 13, 0.72);
+      border: 1px solid rgba(0, 245, 255, 0.16);
+      border-radius: 12px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hud-cell::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
+      opacity: 0.7;
+    }
+
+    .hud-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+
+    .hud-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 19px;
+      font-weight: 900;
+      margin-top: 4px;
+      color: var(--neon-gold);
+      text-shadow: 0 0 12px rgba(255, 208, 0, 0.35);
+    }
+
+    .hud-value.cyan {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.4);
+    }
+
+    /* Botones neón */
+    .cyber-btn {
+      width: 100%;
+      border: 1px solid rgba(0, 245, 255, 0.7);
+      border-radius: 12px;
+      padding: 12px 15px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      cursor: pointer;
+      color: #05070d;
+      background: linear-gradient(90deg, var(--neon-cyan), #6efaff);
+      box-shadow: 0 0 18px rgba(0, 245, 255, 0.38);
+      transition: transform 0.12s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .cyber-btn:hover:not(:disabled) {
+      box-shadow: 0 0 26px rgba(0, 245, 255, 0.68), 0 0 14px rgba(255, 0, 127, 0.35);
+      transform: translateY(-1px);
+    }
+
+    .cyber-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .cyber-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .cyber-btn-pink {
+      background: linear-gradient(90deg, var(--neon-pink), #ff5ca8);
+      border-color: rgba(255, 0, 127, 0.8);
+      color: #fff;
+      box-shadow: 0 0 18px rgba(255, 0, 127, 0.38);
+    }
+
+    .cyber-btn-ghost {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 11px;
+      background: rgba(0, 245, 255, 0.08);
+      color: var(--neon-cyan);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      box-shadow: none;
+    }
+
+    .btn-row {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
-      margin-top: 10px;
+      margin-top: 12px;
     }
 
+    /* Formularios */
     label {
       display: block;
-      font-size: 12px;
-      color: var(--hint);
-      margin: 10px 0 4px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--neon-cyan);
+      margin: 12px 0 5px 0;
       font-weight: 600;
     }
 
     input, select, textarea {
       width: 100%;
-      padding: 10px 12px;
+      padding: 11px 13px;
       border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(0, 0, 0, 0.22);
-      color: var(--text);
-      font-size: 14px;
-      font-family: inherit;
+      border: 1px solid rgba(0, 245, 255, 0.25);
+      background: rgba(4, 7, 14, 0.85);
+      color: var(--text-main);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--neon-cyan);
+      box-shadow: 0 0 14px rgba(0, 245, 255, 0.28);
     }
 
     textarea {
-      min-height: 84px;
+      min-height: 92px;
       resize: vertical;
     }
 
-    .chips {
+    /* Chips de categoría */
+    .chip-bar {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
-      padding-bottom: 6px;
-      margin-bottom: 10px;
+      padding: 4px 0 8px 0;
+      margin-bottom: 8px;
       scrollbar-width: none;
     }
 
-    .chips::-webkit-scrollbar {
+    .chip-bar::-webkit-scrollbar {
       display: none;
     }
 
-    .chip {
+    .cyber-chip {
       flex: 0 0 auto;
-      padding: 6px 12px;
+      padding: 7px 13px;
       border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      background: var(--surface);
-      color: var(--hint);
-      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 700;
       cursor: pointer;
+      background: rgba(11, 16, 30, 0.85);
+      color: var(--text-dim);
+      border: 1px solid rgba(0, 245, 255, 0.2);
+      transition: all 0.18s ease;
     }
 
-    .chip.active {
-      background: var(--accent);
-      color: var(--accent-text);
+    .cyber-chip.active {
+      color: #05070d;
+      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold));
       border-color: transparent;
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.45);
     }
 
-    .channel-item {
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-      margin-top: 10px;
+    /* Listado de canales / posts */
+    .cyber-item {
+      border-top: 1px solid rgba(0, 245, 255, 0.14);
+      padding-top: 12px;
+      margin-top: 12px;
+      animation: fadeSlideIn 0.28s ease both;
     }
 
-    .channel-item:first-child {
+    .cyber-item:first-child {
       border-top: none;
       padding-top: 0;
       margin-top: 0;
     }
 
-    .channel-head {
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .item-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       font-weight: 700;
+      font-size: 14px;
     }
 
-    .channel-meta {
+    .tag-pill {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(157, 78, 221, 0.2);
+      border: 1px solid rgba(157, 78, 221, 0.5);
+      color: #e0b3ff;
+      white-space: nowrap;
+    }
+
+    .item-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 4px;
+    }
+
+    .item-desc {
       font-size: 12px;
-      color: var(--hint);
-      margin-top: 3px;
+      color: var(--text-main);
+      margin-top: 7px;
+      opacity: 0.92;
+      white-space: pre-line;
     }
 
-    .channel-desc {
-      font-size: 13px;
-      margin-top: 6px;
-      color: var(--text);
+    .dim-note {
+      font-size: 12px;
+      color: var(--text-dim);
     }
 
-    .toast {
+    /* Toast neón */
+    .cyber-toast {
       position: fixed;
-      top: 12px;
+      top: 14px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translateX(-50%) translateY(-16px);
       max-width: 92%;
       z-index: 999;
-      padding: 10px 14px;
+      padding: 11px 16px;
       border-radius: 12px;
-      font-size: 13px;
-      font-weight: 600;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      background: rgba(8, 12, 24, 0.95);
+      color: var(--neon-cyan);
+      border: 1px solid var(--neon-cyan);
+      box-shadow: 0 0 24px rgba(0, 245, 255, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    .toast.show {
-      display: block;
+    .cyber-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    .toast.ok { border-color: rgba(34, 197, 94, 0.5); }
-    .toast.err { border-color: rgba(239, 68, 68, 0.5); }
+    .cyber-toast.ok {
+      color: var(--neon-green);
+      border-color: var(--neon-green);
+      box-shadow: 0 0 24px rgba(0, 255, 157, 0.35);
+    }
 
-    .bottom-nav {
+    .cyber-toast.err {
+      color: #ff6b9d;
+      border-color: var(--neon-pink);
+      box-shadow: 0 0 24px rgba(255, 0, 127, 0.4);
+    }
+
+    /* Navegación inferior */
+    .cyber-nav {
       position: fixed;
       bottom: 0;
       left: 0;
       right: 0;
-      background: var(--surface);
-      border-top: 1px solid var(--border);
+      z-index: 50;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-      z-index: 50;
+      padding: 7px 6px calc(7px + env(safe-area-inset-bottom));
+      background: rgba(6, 9, 18, 0.9);
+      backdrop-filter: var(--glass-blur);
+      border-top: 1px solid rgba(0, 245, 255, 0.28);
+      box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.65);
     }
 
-    .nav-btn {
+    .nav-item {
       background: none;
       border: none;
-      color: var(--hint);
-      font-size: 11px;
-      font-weight: 600;
+      color: var(--text-dim);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 9px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
       padding: 6px 2px;
       cursor: pointer;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
+      transition: color 0.18s ease, text-shadow 0.18s ease;
     }
 
-    .nav-btn.active {
-      color: var(--accent);
-    }
-
-    .nav-icon {
+    .nav-item .ico {
       font-size: 17px;
     }
 
-    .view {
+    .nav-item.active {
+      color: var(--neon-cyan);
+      text-shadow: 0 0 12px rgba(0, 245, 255, 0.75);
+    }
+
+    .view-pane {
       display: none;
     }
 
-    .view.active {
+    .view-pane.active {
       display: block;
-    }
-
-    .muted {
-      color: var(--hint);
-      font-size: 13px;
-    }
-
-    .api-bar {
-      display: flex;
-      gap: 6px;
-      margin-top: 8px;
-    }
-
-    .api-bar input {
-      font-size: 12px;
-      padding: 7px 10px;
+      animation: fadeSlideIn 0.24s ease;
     }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <canvas id="cyber-canvas"></canvas>
+  <div class="cyber-grid"></div>
+  <div class="scanlines"></div>
 
-  <div class="container">
-    <div class="topbar">
-      <div class="brand">
-        <div class="brand-logo">LG</div>
+  <div id="cyber-toast" class="cyber-toast"></div>
+
+  <div class="app-shell">
+    <header class="cyber-header">
+      <div class="brand-box">
+        <div class="brand-sigil">LG</div>
         <div>
-          <div class="brand-title">ListaGolden</div>
-          <div id="user-subtitle" class="brand-sub">Conectando con Telegram...</div>
+          <div class="glitch-title">LISTAGOLDEN // OS</div>
+          <div id="user-line" class="user-meta">INICIALIZANDO ENLACE TELEGRAM...</div>
         </div>
       </div>
-      <div id="plan-pill" class="pill pill-gold">⚪ Free</div>
-    </div>
+      <div id="tier-badge" class="cyber-badge">FREE NODE</div>
+    </header>
 
-    <!-- VISTA 1: INICIO -->
-    <section id="view-home" class="view active">
-      <div class="card">
-        <div class="card-title">
-          <span>💰 Tu cuenta y saldo</span>
-          <button class="btn btn-secondary btn-sm" onclick="refreshAll()">🔄 Actualizar</button>
-        </div>
-        <div id="gld-x2-banner" class="pill pill-gold" style="display:none; margin-bottom: 8px;">
-          🚀 ¡Campaña GLD x2 activa!
-        </div>
-        <div class="stats-grid">
-          <div class="stat-box">
-            <div class="stat-label">Saldo disponible</div>
-            <div id="stat-balance" class="stat-val">0 GLD</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Racha diaria</div>
-            <div id="stat-streak" class="stat-val">0 días</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Posts LOOP</div>
-            <div id="stat-posts" class="stat-val">0 / 1</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Canales LOOP</div>
-            <div id="stat-channels" class="stat-val">0 / 1</div>
-          </div>
+    <!-- 1. INICIO -->
+    <section id="pane-home" class="view-pane active">
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">⚡ Núcleo de Saldo</div>
+          <button id="btn-sync" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
         </div>
 
-        <div class="row-actions">
-          <button id="btn-daily-bonus" class="btn" onclick="claimDailyBonus()">
-            🎁 Reclamar bono diario
-          </button>
+        <div id="x2-banner" class="x2-banner">🚀 OVERDRIVE ACTIVO: RECOMPENSAS GLD X2</div>
+
+        <div class="hud-grid">
+          <div class="hud-cell">
+            <div class="hud-label">Balance GLD</div>
+            <div id="hud-balance" class="hud-value">0 GLD</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Racha Activa</div>
+            <div id="hud-streak" class="hud-value cyan">0 DÍAS</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Posts LOOP</div>
+            <div id="hud-posts" class="hud-value cyan">0 / 1</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Canales LOOP</div>
+            <div id="hud-channels" class="hud-value">0 / 1</div>
+          </div>
         </div>
-        <div id="bonus-status-text" class="muted" style="margin-top: 6px;"></div>
+
+        <div class="btn-row">
+          <button id="btn-claim-bonus" class="cyber-btn">🎁 RECLAMAR BONO DIARIO</button>
+        </div>
+        <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
+    </section>
 
-      <div class="card">
-        <div class="card-title">🔗 Conexión Edge Function</div>
-        <div class="muted">URL de tu función Supabase (`.../functions/v1/telegram-bot` o similar):</div>
-        <div class="api-bar">
-          <input id="api-url-input" type="url" placeholder="https://<proyecto>.supabase.co/functions/v1/..." />
-          <button class="btn btn-secondary btn-sm" onclick="saveApiUrl()">Guardar</button>
+    <!-- 2. DIRECTORIO -->
+    <section id="pane-directory" class="view-pane">
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">🛰️ Red de Canales</div>
+        </div>
+        <input id="dir-search" type="search" placeholder="Buscar canal, @usuario o categoría..." />
+        <div id="dir-chips" class="chip-bar"></div>
+        <div id="dir-results">
+          <p class="dim-note">Escaneando directorio...</p>
         </div>
       </div>
     </section>
 
-    <!-- VISTA 2: DIRECTORIO -->
-    <section id="view-directory" class="view">
-      <div class="card">
-        <div class="card-title">📚 Directorio de canales</div>
-        <input id="dir-search-input" type="search" placeholder="Buscar por nombre, @usuario o categoría..." oninput="debouncedLoadDirectory()" />
-        <div id="dir-categories" class="chips" style="margin-top: 10px;"></div>
-        <div id="dir-list">
-          <p class="muted">Cargando canales del directorio...</p>
+    <!-- 3. ENVIAR CANAL -->
+    <section id="pane-submit" class="view-pane">
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">📡 Inyectar Canal</div>
         </div>
-      </div>
-    </section>
+        <p class="dim-note">Envía tu canal a validación en el directorio de ListaGolden.</p>
+        <form id="form-submit-channel">
+          <label for="sub-ref">@Usuario o ID del canal *</label>
+          <input id="sub-ref" type="text" placeholder="@MiCanalCyber" required />
 
-    <!-- VISTA 3: ENVIAR CANAL -->
-    <section id="view-submit" class="view">
-      <div class="card">
-        <div class="card-title">📥 Enviar canal al directorio</div>
-        <p class="muted">Tu solicitud quedará pendiente de revisión del administrador.</p>
-        <form onsubmit="submitChannel(event)">
-          <label for="sub-channel-ref">@usuario o enlace/ID del canal *</label>
-          <input id="sub-channel-ref" type="text" placeholder="@MiCanalOficial" required />
-
-          <label for="sub-category">Categoría</label>
-          <select id="sub-category">
+          <label for="sub-cat">Categoría</label>
+          <select id="sub-cat">
             <option value="General">General</option>
           </select>
 
-          <label for="sub-description">Descripción corta</label>
-          <textarea id="sub-description" placeholder="Describe de qué trata tu canal y qué encontrará la audiencia..."></textarea>
+          <label for="sub-desc">Descripción</label>
+          <textarea id="sub-desc" placeholder="Describe el contenido y temática del canal..."></textarea>
 
-          <div class="row-actions">
-            <button id="btn-submit-channel" type="submit" class="btn">📨 Enviar solicitud</button>
+          <div class="btn-row">
+            <button id="btn-submit-channel" type="submit" class="cyber-btn">⚡ ENVIAR A REVISIÓN</button>
           </div>
         </form>
       </div>
     </section>
 
-    <!-- VISTA 4: POST LOOP -->
-    <section id="view-loop" class="view">
-      <div class="card">
-        <div class="card-title">➕ Nuevo Post LOOP</div>
-        <form onsubmit="createPostLoop(event)">
-          <label for="loop-body">Texto de la publicación *</label>
-          <textarea id="loop-body" placeholder="Escribe el mensaje que se repetirá en tus canales..." required></textarea>
+    <!-- 4. POST LOOP -->
+    <section id="pane-loop" class="view-pane">
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">🔁 Programar Post LOOP</div>
+        </div>
+        <form id="form-create-loop">
+          <label for="loop-body">Mensaje del bucle *</label>
+          <textarea id="loop-body" placeholder="Escribe el contenido automático para tus canales..." required></textarea>
 
-          <label for="loop-mode">Frecuencia</label>
-          <select id="loop-mode" onchange="toggleLoopFreqInputs()">
-            <option value="daily_count">Veces al día (daily_count)</option>
-            <option value="every_hours">Cada X horas (every_hours)</option>
+          <label for="loop-mode">Modo de disparo</label>
+          <select id="loop-mode">
+            <option value="daily_count">Repeticiones diarias (daily_count)</option>
+            <option value="every_hours">Intervalo por horas (every_hours)</option>
           </select>
 
-          <div id="loop-daily-wrap">
-            <label for="loop-daily-repeats">Repeticiones por día (1–12)</label>
-            <input id="loop-daily-repeats" type="number" min="1" max="12" value="1" />
+          <div id="wrap-daily">
+            <label for="loop-daily">Veces al día (1–12)</label>
+            <input id="loop-daily" type="number" min="1" max="12" value="1" />
           </div>
 
-          <div id="loop-hours-wrap" style="display:none;">
-            <label for="loop-interval-hours">Intervalo en horas (1–168)</label>
-            <input id="loop-interval-hours" type="number" min="1" max="168" value="12" />
+          <div id="wrap-hours" style="display:none;">
+            <label for="loop-hours">Cada cuántas horas (1–168)</label>
+            <input id="loop-hours" type="number" min="1" max="168" value="12" />
           </div>
 
           <label for="loop-btn-text">Botón inline opcional (texto)</label>
-          <input id="loop-btn-text" type="text" placeholder="Ej. Ver más" />
+          <input id="loop-btn-text" type="text" placeholder="Ej. Entrar ahora" />
 
           <label for="loop-btn-url">Botón inline opcional (URL https://)</label>
           <input id="loop-btn-url" type="url" placeholder="https://..." />
 
-          <div class="row-actions">
-            <button id="btn-create-loop" type="submit" class="btn">🚀 Crear y activar Post LOOP</button>
+          <div class="btn-row">
+            <button id="btn-create-loop" type="submit" class="cyber-btn cyber-btn-pink">🚀 ACTIVAR POST LOOP</button>
           </div>
         </form>
       </div>
 
-      <div class="card">
-        <div class="card-title">🗂️ Mis Posts LOOP</div>
-        <div id="loop-posts-list">
-          <p class="muted">Cargando tus posts LOOP...</p>
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">🎛️ Bucles Activos</div>
+        </div>
+        <div id="loop-list">
+          <p class="dim-note">Cargando posts LOOP...</p>
         </div>
       </div>
     </section>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <span class="nav-icon">🏠</span>
+  <nav class="cyber-nav">
+    <button class="nav-item active" data-pane="home">
+      <span class="ico">⚡</span>
       <span>Inicio</span>
     </button>
-    <button class="nav-btn" data-tab="directory" onclick="switchTab('directory')">
-      <span class="nav-icon">📚</span>
+    <button class="nav-item" data-pane="directory">
+      <span class="ico">🛰️</span>
       <span>Directorio</span>
     </button>
-    <button class="nav-btn" data-tab="submit" onclick="switchTab('submit')">
-      <span class="nav-icon">➕</span>
+    <button class="nav-item" data-pane="submit">
+      <span class="ico">📡</span>
       <span>Enviar</span>
     </button>
-    <button class="nav-btn" data-tab="loop" onclick="switchTab('loop')">
-      <span class="nav-icon">🔁</span>
-      <span>Post LOOP</span>
+    <button class="nav-item" data-pane="loop">
+      <span class="ico">🔁</span>
+      <span>Loop</span>
     </button>
   </nav>
 
   <script>
-    const tg = window.Telegram?.WebApp;
+    const API_ENDPOINT = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
     if (tg) {
       tg.ready();
       tg.expand();
+      try {
+        tg.setHeaderColor("#05070d");
+        tg.setBackgroundColor("#05070d");
+      } catch (_) {}
     }
 
-    const STORAGE_API_KEY = "listagolden_api_url";
-    let apiUrl =
-      window.LISTAGOLDEN_API_URL ||
-      localStorage.getItem(STORAGE_API_KEY) ||
-      "";
+    // Fondo animado de partículas neón en Canvas
+    (function initCyberParticles() {
+      const canvas = document.getElementById("cyber-canvas");
+      const ctx = canvas.getContext("2d");
+      let w = (canvas.width = window.innerWidth);
+      let h = (canvas.height = window.innerHeight);
 
-    let currentCategory = "__ALL__";
-    let bootstrapData = null;
-    let searchTimer = null;
-
-    function showToast(msg, type = "info") {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.className = `toast show ${type}`;
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => {
-        el.className = "toast";
-      }, 3000);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function getInitData() {
-      return tg?.initData || "";
-    }
-
-    function saveApiUrl() {
-      const val = document.getElementById("api-url-input").value.trim();
-      if (!val || !/^https?:\/\//i.test(val)) {
-        showToast("Introduce una URL válida (https://...)", "err");
-        return;
-      }
-      apiUrl = val;
-      localStorage.setItem(STORAGE_API_KEY, apiUrl);
-      showToast("URL guardada. Cargando datos...", "ok");
-      refreshAll();
-    }
-
-    async function callMiniAppApi(action, extraPayload = {}) {
-      const endpoint = apiUrl || document.getElementById("api-url-input").value.trim();
-      if (!endpoint) {
-        throw new Error("Configura primero la URL de la Edge Function en Inicio.");
-      }
-      const initData = getInitData();
-      if (!initData) {
-        throw new Error("Abre esta Mini App desde Telegram para autenticar initData.");
-      }
-
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          action,
-          initData,
-          ...extraPayload,
-        }),
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
       });
 
-      const data = await res.json();
-      if (!res.ok || data.ok === false) {
-        throw new Error(data.error || `Error HTTP ${res.status}`);
+      const colors = ["#00f5ff", "#ff007f", "#ffd000"];
+      const particles = Array.from({ length: 38 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2 + 0.6,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        alpha: Math.random() * 0.6 + 0.2
+      }));
+
+      function step() {
+        ctx.clearRect(0, 0, w, h);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0) p.x = w;
+          if (p.x > w) p.x = 0;
+          if (p.y < 0) p.y = h;
+          if (p.y > h) p.y = 0;
+
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+        requestAnimationFrame(step);
       }
-      return data;
-    }
+      step();
+    })();
 
-    function switchTab(tab) {
-      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
-      document.getElementById(`view-${tab}`).classList.add("active");
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add("active");
+    // Lógica jQuery + Mini App actions
+    $(function () {
+      let currentCategory = "__ALL__";
+      let bootstrapState = null;
+      let searchDebounce = null;
 
-      if (tab === "directory") {
-        loadDirectory();
-      } else if (tab === "loop") {
-        renderLoopPosts();
-      }
-    }
-
-    function toggleLoopFreqInputs() {
-      const mode = document.getElementById("loop-mode").value;
-      document.getElementById("loop-daily-wrap").style.display =
-        mode === "daily_count" ? "block" : "none";
-      document.getElementById("loop-hours-wrap").style.display =
-        mode === "every_hours" ? "block" : "none";
-    }
-
-    function renderBootstrap() {
-      if (!bootstrapData) return;
-      const { user, daily_bonus: bonus, gld_x2: x2, categories } = bootstrapData;
-      const sym = user.coin_symbol || "GLD";
-
-      const name = user.first_name || user.username || `ID ${user.telegram_id}`;
-      document.getElementById("user-subtitle").textContent = `${name} · ID ${user.telegram_id}`;
-
-      const pill = document.getElementById("plan-pill");
-      pill.textContent = user.is_vip ? "⭐ PRO VIP" : "⚪ Free";
-
-      document.getElementById("gld-x2-banner").style.display = x2?.active ? "inline-flex" : "none";
-      document.getElementById("stat-balance").textContent = `${user.coin_balance} ${sym}`;
-      document.getElementById("stat-streak").textContent = `${user.daily_streak_count} días`;
-      document.getElementById("stat-posts").textContent = `${(bootstrapData.posts || []).length} / ${user.max_posts}`;
-      document.getElementById("stat-channels").textContent = `${(bootstrapData.linked_channels || []).length} / ${user.max_channels}`;
-
-      const bonusBtn = document.getElementById("btn-daily-bonus");
-      const bonusTxt = document.getElementById("bonus-status-text");
-      if (bonus?.canClaim) {
-        bonusBtn.disabled = false;
-        bonusBtn.textContent = `🎁 Reclamar bono de 5 ${sym}`;
-        bonusTxt.textContent = "Disponible ahora mismo.";
-      } else {
-        bonusBtn.disabled = true;
-        bonusBtn.textContent = `🔒 Bono reclamado (${bonus?.remainingText || "24h"})`;
-        bonusTxt.textContent = `Próximo bono disponible en ${bonus?.remainingText || "24h"}.`;
+      function escapeText(val) {
+        return $("<div>").text(String(val ?? "")).html();
       }
 
-      // Poblar categorías en formulario de envío
-      const sel = document.getElementById("sub-category");
-      if (Array.isArray(categories) && categories.length > 0) {
-        sel.innerHTML = categories
-          .map((c) => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.icon || "📁")} ${escapeHtml(c.name)}</option>`)
-          .join("");
+      function toast(message, type = "info") {
+        const $t = $("#cyber-toast");
+        $t.removeClass("ok err").text(message).addClass("show");
+        if (type === "ok") $t.addClass("ok");
+        if (type === "err") $t.addClass("err");
+        clearTimeout(window.__cyberToastTimer);
+        window.__cyberToastTimer = setTimeout(() => {
+          $t.removeClass("show");
+        }, 3000);
       }
 
-      // Poblar chips en directorio
-      const chipsEl = document.getElementById("dir-categories");
-      const catChips = [
-        `<button class="chip ${currentCategory === "__ALL__" ? "active" : ""}" onclick="selectCategory('__ALL__')">📂 Todas</button>`,
-        ...(categories || []).map(
-          (c) =>
-            `<button class="chip ${currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""}" onclick="selectCategory('${escapeHtml(c.name)}')">${escapeHtml(c.icon || "📁")} ${escapeHtml(c.name)}</button>`
-        ),
-      ];
-      chipsEl.innerHTML = catChips.join("");
-
-      renderLoopPosts();
-    }
-
-    async function refreshAll() {
-      try {
-        bootstrapData = await callMiniAppApi("miniapp_bootstrap");
-        renderBootstrap();
-      } catch (err) {
-        showToast(err.message || "Error al conectar", "err");
+      function getInitData() {
+        return tg && tg.initData ? tg.initData : "";
       }
-    }
 
-    async function claimDailyBonus() {
-      try {
-        const res = await callMiniAppApi("miniapp_claim_daily_bonus");
-        showToast(res.message || "¡Bono reclamado!", res.ok ? "ok" : "err");
-        await refreshAll();
-      } catch (err) {
-        showToast(err.message || "No se pudo reclamar el bono", "err");
-      }
-    }
-
-    function selectCategory(cat) {
-      currentCategory = cat;
-      renderBootstrap();
-      loadDirectory();
-    }
-
-    function debouncedLoadDirectory() {
-      clearTimeout(searchTimer);
-      searchTimer = setTimeout(loadDirectory, 250);
-    }
-
-    async function loadDirectory() {
-      const listEl = document.getElementById("dir-list");
-      const query = document.getElementById("dir-search-input").value.trim();
-      try {
-        const res = await callMiniAppApi("miniapp_directory", {
-          category: currentCategory,
-          query,
+      function apiCall(action, payload = {}) {
+        const initData = getInitData();
+        return new Promise((resolve, reject) => {
+          if (!initData) {
+            reject(new Error("Abre esta Mini App desde Telegram para autenticar initData."));
+            return;
+          }
+          $.ajax({
+            url: API_ENDPOINT,
+            method: "POST",
+            contentType: "application/json",
+            dataType: "json",
+            data: JSON.stringify(Object.assign({ action, initData }, payload)),
+            success: function (res) {
+              if (!res || res.ok === false) {
+                reject(new Error((res && res.error) || "Error en la respuesta del servidor"));
+                return;
+              }
+              resolve(res);
+            },
+            error: function (xhr) {
+              const msg =
+                (xhr.responseJSON && xhr.responseJSON.error) ||
+                `Fallo de red (${xhr.status || "sin conexión"})`;
+              reject(new Error(msg));
+            }
+          });
         });
-        const channels = res.channels || [];
-        if (channels.length === 0) {
-          listEl.innerHTML = `<p class="muted">No se encontraron canales con ese filtro.</p>`;
+      }
+
+      function switchPane(pane) {
+        $(".view-pane").removeClass("active");
+        $(".nav-item").removeClass("active");
+        $("#pane-" + pane).addClass("active");
+        $('.nav-item[data-pane="' + pane + '"]').addClass("active");
+
+        if (pane === "directory") {
+          loadDirectory();
+        } else if (pane === "loop") {
+          renderLoopItems();
+        }
+      }
+
+      $(".nav-item").on("click", function () {
+        switchPane($(this).data("pane"));
+      });
+
+      $("#loop-mode").on("change", function () {
+        const mode = $(this).val();
+        $("#wrap-daily").toggle(mode === "daily_count");
+        $("#wrap-hours").toggle(mode === "every_hours");
+      });
+
+      function renderBootstrap() {
+        if (!bootstrapState) return;
+        const user = bootstrapState.user || {};
+        const bonus = bootstrapState.daily_bonus || {};
+        const x2 = bootstrapState.gld_x2 || {};
+        const categories = bootstrapState.categories || [];
+        const sym = user.coin_symbol || "GLD";
+
+        const labelName = user.first_name || user.username || ("ID " + user.telegram_id);
+        $("#user-line").text(`${labelName} // UID:${user.telegram_id}`);
+
+        const $badge = $("#tier-badge");
+        if (user.is_vip) {
+          $badge.addClass("vip").text("★ PRO VIP");
+        } else {
+          $badge.removeClass("vip").text("FREE NODE");
+        }
+
+        $("#x2-banner").toggle(Boolean(x2.active));
+        $("#hud-balance").text(`${user.coin_balance ?? 0} ${sym}`);
+        $("#hud-streak").text(`${user.daily_streak_count ?? 0} DÍAS`);
+        $("#hud-posts").text(`${(bootstrapState.posts || []).length} / ${user.max_posts ?? 1}`);
+        $("#hud-channels").text(`${(bootstrapState.linked_channels || []).length} / ${user.max_channels ?? 1}`);
+
+        const $bonusBtn = $("#btn-claim-bonus");
+        if (bonus.canClaim) {
+          $bonusBtn.prop("disabled", false).text(`🎁 RECLAMAR BONO DE 5 ${sym}`);
+          $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
+        } else {
+          const rem = bonus.remainingText || "24h";
+          $bonusBtn.prop("disabled", true).text(`🔒 ENfriamiento (${rem})`);
+          $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
+        }
+
+        const $catSelect = $("#sub-cat");
+        if (categories.length) {
+          $catSelect.html(
+            categories
+              .map(
+                (c) =>
+                  `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</option>`
+              )
+              .join("")
+          );
+        }
+
+        const chipsHtml = [
+          `<button type="button" class="cyber-chip ${currentCategory === "__ALL__" ? "active" : ""}" data-cat="__ALL__">◈ TODOS</button>`,
+          ...categories.map(
+            (c) =>
+              `<button type="button" class="cyber-chip ${
+                currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
+              }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</button>`
+          )
+        ].join("");
+        $("#dir-chips").html(chipsHtml);
+
+        renderLoopItems();
+      }
+
+      async function syncAll() {
+        try {
+          bootstrapState = await apiCall("miniapp_bootstrap");
+          renderBootstrap();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      }
+
+      $("#btn-sync").on("click", function () {
+        toast("Sincronizando núcleo...", "info");
+        syncAll();
+      });
+
+      $("#btn-claim-bonus").on("click", async function () {
+        try {
+          const res = await apiCall("miniapp_claim_daily_bonus");
+          toast(res.message || "¡Bono acreditado!", "ok");
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      });
+
+      $("#dir-chips").on("click", ".cyber-chip", function () {
+        currentCategory = String($(this).data("cat") || "__ALL__");
+        renderBootstrap();
+        loadDirectory();
+      });
+
+      $("#dir-search").on("input", function () {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(loadDirectory, 250);
+      });
+
+      async function loadDirectory() {
+        const $list = $("#dir-results");
+        const query = ($("#dir-search").val() || "").trim();
+        try {
+          const res = await apiCall("miniapp_directory", {
+            category: currentCategory,
+            query
+          });
+          const channels = res.channels || [];
+          if (!channels.length) {
+            $list.html('<p class="dim-note">Sin canales coincidentes en el sector.</p>');
+            return;
+          }
+
+          const html = channels
+            .map((ch) => {
+              const tgLink = ch.usernameClean
+                ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
+                    ch.usernameClean
+                  )}" target="_blank">@${escapeText(ch.usernameClean)}</a>`
+                : "";
+              const subsLabel =
+                ch.subscribersCount !== null && ch.subscribersCount !== undefined
+                  ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+                  : "Subs N/D";
+              return `
+                <div class="cyber-item">
+                  <div class="item-top">
+                    <span>${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</span>
+                    <span class="tag-pill">LVL ${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} PTS</span>
+                  </div>
+                  <div class="item-sub">${escapeText(ch.category)} // ${escapeText(subsLabel)}</div>
+                  <div class="item-desc">${escapeText(ch.description)}</div>
+                  <div class="btn-row">
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${escapeText(
+                      ch.submissionId
+                    )}">▲ VOTAR</button>
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${escapeText(
+                      ch.submissionId
+                    )}">${ch.is_favorite ? "★ GUARDADO" : "☆ FAVORITO"}</button>
+                    ${tgLink}
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          $list.html(html);
+        } catch (err) {
+          $list.html(`<p class="dim-note">${escapeText(err.message)}</p>`);
+        }
+      }
+
+      $("#dir-results").on("click", ".btn-vote", async function () {
+        const id = $(this).data("id");
+        try {
+          const res = await apiCall("miniapp_toggle_vote", { submission_id: id });
+          toast(res.message || "Voto actualizado", "ok");
+          await loadDirectory();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      });
+
+      $("#dir-results").on("click", ".btn-fav", async function () {
+        const id = $(this).data("id");
+        try {
+          const res = await apiCall("miniapp_toggle_favorite", { submission_id: id });
+          toast(res.is_favorite ? "Añadido a favoritos" : "Quitado de favoritos", "ok");
+          await loadDirectory();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      });
+
+      $("#form-submit-channel").on("submit", async function (e) {
+        e.preventDefault();
+        const $btn = $("#btn-submit-channel").prop("disabled", true);
+        try {
+          await apiCall("miniapp_submit_channel", {
+            channel_ref: ($("#sub-ref").val() || "").trim(),
+            category: $("#sub-cat").val(),
+            description: ($("#sub-desc").val() || "").trim()
+          });
+          toast("Canal enviado a validación", "ok");
+          this.reset();
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+        } finally {
+          $btn.prop("disabled", false);
+        }
+      });
+
+      function renderLoopItems() {
+        const $container = $("#loop-list");
+        const posts = (bootstrapState && bootstrapState.posts) || [];
+        if (!posts.length) {
+          $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
           return;
         }
 
-        listEl.innerHTML = channels
-          .map((ch) => {
-            const urlBtn = ch.usernameClean
-              ? `<a class="btn btn-secondary btn-sm" style="text-decoration:none;" href="https://t.me/${escapeHtml(ch.usernameClean)}" target="_blank">📢 @${escapeHtml(ch.usernameClean)}</a>`
-              : "";
+        const html = posts
+          .map((p) => {
+            const isActive = Boolean(p.is_active);
+            const freq =
+              p.loop_mode === "every_hours"
+                ? `CADA ${p.interval_hours || 12}H`
+                : `${p.daily_repeats || 1}X / DÍA`;
             return `
-              <div class="channel-item">
-                <div class="channel-head">
-                  <span>${ch.isFeatured ? "⭐ " : ""}${escapeHtml(ch.title)}</span>
-                  <span class="pill">Nv.${ch.voteLevel} · ${ch.votePoints} pts</span>
+              <div class="cyber-item">
+                <div class="item-top">
+                  <span>${isActive ? "🟢" : "⏸️"} #${escapeText(p.id)} // ${escapeText(
+              p.title || "POST LOOP"
+            )}</span>
+                  <span class="tag-pill">${escapeText(freq)}</span>
                 </div>
-                <div class="channel-meta">
-                  ${escapeHtml(ch.category)} · ${ch.subscribersCount !== null && ch.subscribersCount !== undefined ? Number(ch.subscribersCount).toLocaleString("es-ES") + " subs" : "Subs N/D"}
-                </div>
-                <div class="channel-desc">${escapeHtml(ch.description)}</div>
-                <div class="row-actions">
-                  <button class="btn btn-secondary btn-sm" onclick="toggleVote(${ch.submissionId})">👍 Votar</button>
-                  <button class="btn btn-secondary btn-sm" onclick="toggleFavorite(${ch.submissionId})">${ch.is_favorite ? "💛 Favorito" : "⭐ Guardar"}</button>
-                  ${urlBtn}
+                <div class="item-desc">${escapeText(String(p.body_text || "").slice(0, 180))}</div>
+                <div class="btn-row">
+                  <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-toggle" data-id="${escapeText(
+                    p.id
+                  )}">${isActive ? "⏸ PAUSAR" : "▶ ACTIVAR"}</button>
                 </div>
               </div>
             `;
           })
           .join("");
-      } catch (err) {
-        listEl.innerHTML = `<p class="muted">${escapeHtml(err.message)}</p>`;
-      }
-    }
 
-    async function toggleVote(submissionId) {
-      try {
-        const res = await callMiniAppApi("miniapp_toggle_vote", { submission_id: submissionId });
-        showToast(res.message || "Voto actualizado", res.ok ? "ok" : "err");
-        await loadDirectory();
-      } catch (err) {
-        showToast(err.message || "Error al votar", "err");
-      }
-    }
-
-    async function toggleFavorite(submissionId) {
-      try {
-        const res = await callMiniAppApi("miniapp_toggle_favorite", { submission_id: submissionId });
-        showToast(res.is_favorite ? "⭐ Guardado en favoritos" : "Eliminado de favoritos", "ok");
-        await loadDirectory();
-      } catch (err) {
-        showToast(err.message || "Error en favoritos", "err");
-      }
-    }
-
-    async function submitChannel(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btn-submit-channel");
-      const channelRef = document.getElementById("sub-channel-ref").value.trim();
-      const category = document.getElementById("sub-category").value;
-      const description = document.getElementById("sub-description").value.trim();
-
-      btn.disabled = true;
-      try {
-        await callMiniAppApi("miniapp_submit_channel", {
-          channel_ref: channelRef,
-          category,
-          description,
-        });
-        showToast("✅ Canal enviado a revisión", "ok");
-        e.target.reset();
-        await refreshAll();
-      } catch (err) {
-        showToast(err.message || "No se pudo enviar el canal", "err");
-      } finally {
-        btn.disabled = false;
-      }
-    }
-
-    function renderLoopPosts() {
-      const container = document.getElementById("loop-posts-list");
-      const posts = bootstrapData?.posts || [];
-      if (posts.length === 0) {
-        container.innerHTML = `<p class="muted">No tienes posts LOOP creados todavía.</p>`;
-        return;
+        $container.html(html);
       }
 
-      container.innerHTML = posts
-        .map((p) => {
-          const active = Boolean(p.is_active);
-          const freq =
-            p.loop_mode === "every_hours"
-              ? `Cada ${p.interval_hours || 12}h`
-              : `${p.daily_repeats || 1}x/día`;
-          return `
-            <div class="channel-item">
-              <div class="channel-head">
-                <span>${active ? "🟢" : "⏸️"} #${p.id} · ${escapeHtml(p.title || "Post LOOP")}</span>
-                <span class="pill">${escapeHtml(freq)}</span>
-              </div>
-              <div class="channel-desc">${escapeHtml(String(p.body_text || "").slice(0, 160))}</div>
-              <div class="row-actions">
-                <button class="btn btn-secondary btn-sm" onclick="togglePostLoop(${p.id})">
-                  ${active ? "⏸️ Pausar" : "▶️ Activar"}
-                </button>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
+      $("#form-create-loop").on("submit", async function (e) {
+        e.preventDefault();
+        const $btn = $("#btn-create-loop").prop("disabled", true);
+        try {
+          await apiCall("miniapp_create_post_loop", {
+            body_text: ($("#loop-body").val() || "").trim(),
+            loop_mode: $("#loop-mode").val(),
+            daily_repeats: Number($("#loop-daily").val() || 1),
+            interval_hours: Number($("#loop-hours").val() || 12),
+            button_text: ($("#loop-btn-text").val() || "").trim(),
+            button_url: ($("#loop-btn-url").val() || "").trim()
+          });
+          toast("Post LOOP desplegado", "ok");
+          this.reset();
+          $("#wrap-daily").show();
+          $("#wrap-hours").hide();
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+        } finally {
+          $btn.prop("disabled", false);
+        }
+      });
 
-    async function createPostLoop(e) {
-      e.preventDefault();
-      const btn = document.getElementById("btn-create-loop");
-      const bodyText = document.getElementById("loop-body").value.trim();
-      const loopMode = document.getElementById("loop-mode").value;
-      const dailyRepeats = Number(document.getElementById("loop-daily-repeats").value || 1);
-      const intervalHours = Number(document.getElementById("loop-interval-hours").value || 12);
-      const buttonText = document.getElementById("loop-btn-text").value.trim();
-      const buttonUrl = document.getElementById("loop-btn-url").value.trim();
+      $("#loop-list").on("click", ".btn-loop-toggle", async function () {
+        const id = $(this).data("id");
+        try {
+          const res = await apiCall("miniapp_toggle_post_loop", { post_id: id });
+          toast(res.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      });
 
-      btn.disabled = true;
-      try {
-        await callMiniAppApi("miniapp_create_post_loop", {
-          body_text: bodyText,
-          loop_mode: loopMode,
-          daily_repeats: dailyRepeats,
-          interval_hours: intervalHours,
-          button_text: buttonText,
-          button_url: buttonUrl,
-        });
-        showToast("✅ Post LOOP creado y activado", "ok");
-        e.target.reset();
-        toggleLoopFreqInputs();
-        await refreshAll();
-      } catch (err) {
-        showToast(err.message || "Error al crear Post LOOP", "err");
-      } finally {
-        btn.disabled = false;
+      // Arranque inicial
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        $("#user-line").text(`${u.first_name || u.username || "USER"} // UID:${u.id}`);
+      } else if (!getInitData()) {
+        $("#user-line").text("PREVIEW MODE // SIN INITDATA DE TELEGRAM");
       }
-    }
 
-    async function togglePostLoop(postId) {
-      try {
-        const res = await callMiniAppApi("miniapp_toggle_post_loop", { post_id: postId });
-        showToast(res.is_active ? "▶️ Post LOOP activado" : "⏸️ Post LOOP pausado", "ok");
-        await refreshAll();
-      } catch (err) {
-        showToast(err.message || "Error al cambiar estado", "err");
+      if (getInitData()) {
+        syncAll();
       }
-    }
-
-    // Inicialización
-    const inputEl = document.getElementById("api-url-input");
-    if (apiUrl) {
-      inputEl.value = apiUrl;
-    }
-
-    if (tg?.WebApp?.initDataUnsafe?.user) {
-      const u = tg.WebApp.initDataUnsafe.user;
-      document.getElementById("user-subtitle").textContent =
-        `${u.first_name || u.username || "Usuario"} · ID ${u.id}`;
-    } else if (!getInitData()) {
-      document.getElementById("user-subtitle").textContent = "Modo vista previa (sin initData)";
-    }
-
-    if (apiUrl && getInitData()) {
-      refreshAll();
-    }
+    });
   </script>
 </body>
 </html>
