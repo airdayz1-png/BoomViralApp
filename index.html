@@ -965,17 +965,50 @@
         searchDebounce = setTimeout(loadDirectory, 250);
       });
 
+      function normalizeChannel(ch) {
+        const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
+        const usernameClean = String(rawUser).replace(/^@/, "").trim();
+        const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
+
+        return {
+          submissionId: ch.submissionId ?? ch.submission_id ?? ch.id ?? "",
+          title: ch.title ?? ch.channel_title ?? ch.name ?? (usernameClean ? `@${usernameClean}` : "Canal sin título"),
+          category: ch.category ?? ch.category_name ?? "General",
+          description: ch.description ?? ch.bio ?? "",
+          usernameClean,
+          subscribersCount: subs,
+          voteLevel: ch.voteLevel ?? ch.vote_level ?? 1,
+          votePoints: ch.votePoints ?? ch.vote_points ?? ch.votes ?? 0,
+          isFeatured: Boolean(ch.isFeatured ?? ch.is_featured ?? ch.featured),
+          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite)
+        };
+      }
+
       async function loadDirectory() {
         const $list = $("#dir-results");
         const query = ($("#dir-search").val() || "").trim();
+        $list.html('<p class="dim-note">Escaneando directorio...</p>');
+
         try {
           const res = await apiCall("miniapp_directory", {
-            category: currentCategory,
+            category: currentCategory === "__ALL__" ? "all" : currentCategory,
             query
           });
-          const channels = res.channels || [];
+
+          const rawList = Array.isArray(res.channels)
+            ? res.channels
+            : Array.isArray(res.items)
+            ? res.items
+            : Array.isArray(res.data)
+            ? res.data
+            : [];
+
+          const channels = rawList.map(normalizeChannel);
+
           if (!channels.length) {
-            $list.html('<p class="dim-note">Sin canales coincidentes en el sector.</p>');
+            $list.html(
+              '<p class="dim-note">Sin canales coincidentes en el sector. Comprueba en <code>miniapp_directory</code> el filtro de estado (aprobado/activo) y la clave devuelta.</p>'
+            );
             return;
           }
 
@@ -1014,7 +1047,7 @@
 
           $list.html(html);
         } catch (err) {
-          $list.html(`<p class="dim-note">${escapeText(err.message)}</p>`);
+          $list.html(`<p class="dim-note">Error al escanear directorio: ${escapeText(err.message)}</p>`);
         }
       }
 
