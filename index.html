@@ -932,7 +932,7 @@
 
       async function syncAll() {
         try {
-          bootstrapState = await apiCall("miniapp_bootstrap");
+          bootstrapState = await apiCall("bootstrap");
           renderBootstrap();
         } catch (err) {
           toast(err.message, "err");
