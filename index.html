@@ -1051,24 +1051,24 @@
                   ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
                   : "Subs N/D";
               return `
-                <div class="cyber-item">
-                  <div class="item-top">
-                    <span>${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</span>
-                    <span class="tag-pill">LVL ${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} PTS</span>
+                  <div class="cyber-item">
+                    <div class="item-top">
+                      <span>${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</span>
+                      <span class="tag-pill">LVL ${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} PTS</span>
+                    </div>
+                    <div class="item-sub">${escapeText(ch.category)} // ${escapeText(subsLabel)}</div>
+                    <div class="item-desc">${escapeText(ch.description)}</div>
+                    <div class="btn-row">
+                      <button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${escapeText(
+                        rawId
+                      )}">▲ VOTAR</button>
+                      <button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${escapeText(
+                        rawId
+                      )}">${isFav ? "★ GUARDADO" : "☆ FAVORITO"}</button>
+                      ${tgLink}
+                    </div>
                   </div>
-                  <div class="item-sub">${escapeText(ch.category)} // ${escapeText(subsLabel)}</div>
-                  <div class="item-desc">${escapeText(ch.description)}</div>
-                  <div class="btn-row">
-                    <button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${escapeText(
-                      ch.submissionId
-                    )}">▲ VOTAR</button>
-                    <button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${escapeText(
-                      ch.submissionId
-                    )}">${ch.is_favorite ? "★ GUARDADO" : "☆ FAVORITO"}</button>
-                    ${tgLink}
-                  </div>
-                </div>
-              `;
+                `;
             })
             .join("");
 
