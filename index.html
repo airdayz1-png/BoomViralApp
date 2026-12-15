@@ -1081,7 +1081,7 @@
       $("#dir-results").on("click", ".btn-vote", async function () {
         const id = $(this).data("id");
         try {
-          const res = await apiCall("miniapp_toggle_vote", { submission_id: id });
+          const res = await apiCall("vote_directory_channel", { submission_id: id });
           toast(res.message || "Voto actualizado", "ok");
           await loadDirectory();
         } catch (err) {
@@ -1092,7 +1092,7 @@
       $("#dir-results").on("click", ".btn-fav", async function () {
         const id = $(this).data("id");
         try {
-          const res = await apiCall("miniapp_toggle_favorite", { submission_id: id });
+          const res = await apiCall("toggle_favorite", { submission_id: id });
           toast(res.is_favorite ? "Añadido a favoritos" : "Quitado de favoritos", "ok");
           await loadDirectory();
         } catch (err) {
