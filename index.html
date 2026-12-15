@@ -889,9 +889,9 @@
 
   const $badge = $("#tier-badge");
   if (user.is_vip) {
-    $badge.addClass("vip").text("★ PRO VIP");
+    $badge.addClass("vip").text("★ Plan PRO");
   } else {
-    $badge.removeClass("vip").text("FREE NODE");
+    $badge.removeClass("vip").text("Plan Gratis");
   }
 
   const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
