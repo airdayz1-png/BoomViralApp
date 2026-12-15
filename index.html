@@ -580,18 +580,18 @@
       <div class="brand-box">
         <div class="brand-sigil">LG</div>
         <div>
-          <div class="glitch-title">LISTAGOLDEN // OS</div>
-          <div id="user-line" class="user-meta">INICIALIZANDO ENLACE TELEGRAM...</div>
+          <div class="glitch-title">LISTAGOLDEN</div>
+          <div id="user-line" class="user-meta">INICIALIZANDO TELEGRAM...</div>
         </div>
       </div>
-      <div id="tier-badge" class="cyber-badge">FREE NODE</div>
+      <div id="tier-badge" class="cyber-badge">Plan Gratis</div>
     </header>
 
     <!-- 1. INICIO -->
     <section id="pane-home" class="view-pane active">
       <div class="cyber-card">
         <div class="card-head">
-          <div class="card-heading">⚡ Núcleo de Saldo</div>
+          <div class="card-heading">⚡ Núcleo</div>
           <button id="btn-sync" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
         </div>
 
@@ -599,7 +599,7 @@
 
         <div class="hud-grid">
           <div class="hud-cell">
-            <div class="hud-label">Balance GLD</div>
+            <div class="hud-label">Saldo</div>
             <div id="hud-balance" class="hud-value">0 GLD</div>
           </div>
           <div class="hud-cell">
@@ -924,7 +924,7 @@
     $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
   } else {
     const rem = bonus.remainingText || "24h";
-    $bonusBtn.prop("disabled", true).text(`🔒 ENfriamiento (${rem})`);
+    $bonusBtn.prop("disabled", true).text(`🔒 Enfriamiento (${rem})`);
     $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
   }
 
@@ -1032,7 +1032,7 @@
 
           if (!channels.length) {
             $list.html(
-              '<p class="dim-note">Sin canales coincidentes en el sector. Comprueba en <code>miniapp_directory</code> el filtro de estado (aprobado/activo) y la clave devuelta.</p>'
+              '<p class="dim-note">Sin canales coincidentes en el sector.</p>'
             );
             return;
           }
