@@ -1039,6 +1039,8 @@
 
           const html = channels
             .map((ch) => {
+              const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+              const isFav = Boolean(ch.is_favorite ?? ch.isFavorite);
               const tgLink = ch.usernameClean
                 ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
                     ch.usernameClean
