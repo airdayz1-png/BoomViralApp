@@ -1346,7 +1346,7 @@
         JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]")
           .map(Number)
           .filter((n) => Number.isFinite(n) && n > 0)
-      );
+      );      
 
       function saveVotedTodayIds() {
         sessionStorage.setItem(TODAY_KEY, JSON.stringify(Array.from(votedTodayIds)));
@@ -1401,6 +1401,86 @@
           $t.removeClass("show");
         }, 3000);
       }
+
+            // --- 1. Persistencia del tema (#333333 vs oscuro) ---
+      const THEME_STORAGE_KEY = "listagolden_theme_pref";
+
+      function applyThemePref(isAlt333) {
+        $("body").toggleClass("theme-alt-333333", Boolean(isAlt333));
+        $("#theme-toggle-input").prop("checked", Boolean(isAlt333));
+      }
+
+      // Al cargar la página: restaura el tema guardado
+      applyThemePref(localStorage.getItem(THEME_STORAGE_KEY) === "alt_333333");
+
+      // Al cambiar el switch: aplica y guarda en localStorage
+      $("#theme-toggle-input").on("change", function () {
+        const isAlt333 = $(this).is(":checked");
+        applyThemePref(isAlt333);
+        try {
+          localStorage.setItem(THEME_STORAGE_KEY, isAlt333 ? "alt_333333" : "dark");
+        } catch (_) {}
+      });
+
+      // --- 2. Carrusel táctil de Destacados (máx. 10, sin botones) ---
+      function renderFeaturedCarousel() {
+        const $track = $("#featured-carousel");
+        if (!$track.length) return;
+
+        const pool = []
+          .concat(Array.isArray(cachedDirectory) ? cachedDirectory : [])
+          .concat(Array.isArray(dirAllItems) ? dirAllItems : []);
+
+        const seen = new Set();
+        const featured = [];
+
+        pool.forEach((ch) => {
+          if (!ch || typeof ch !== "object") return;
+          const isFeat = Boolean(
+            ch.is_featured === true ||
+              ch.isFeatured === true ||
+              String(ch.is_featured || "").toLowerCase() === "true"
+          );
+          if (!isFeat) return;
+
+          const key = String(
+            ch.submission_id ?? ch.submissionId ?? ch.id ?? ch.channel_ref ?? ch.title ?? ""
+          );
+          if (seen.has(key)) return;
+          seen.add(key);
+          featured.push(ch);
+        });
+
+        const topTen = featured.slice(0, 10);
+        if (!topTen.length) {
+          $track.html('<p class="dim-note">Sin canales destacados por ahora.</p>');
+          return;
+        }
+
+        const html = topTen
+          .map((ch, idx) => {
+            const title = String(
+              ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
+            );
+            const cat = String(ch.category ?? ch.category_name ?? "General");
+            const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
+            const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+
+            return `
+              <article class="featured-slide-card">
+                <span class="badge-featured">★ DESTACADO</span>
+                <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
+                <div class="item-sub">${escapeText(cat)} · ⚡ ${pts} pts (Nv.${lvl})</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        $track.html(html);
+      }
+
+      // Pintado inicial del carrusel
+      renderFeaturedCarousel();
 
             $("#user-line").css("cursor", "pointer").on("click", function () {
         const textoActual = $(this).text().trim();
