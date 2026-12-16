@@ -863,6 +863,125 @@
       text-align: center;
     }
 
+        .core-head-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-switch {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+    }
+
+    .theme-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .theme-slider {
+      position: absolute;
+      inset: 0;
+      cursor: pointer;
+      background-color: rgba(0, 245, 255, 0.22);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 999px;
+      transition: 0.25s;
+    }
+
+    .theme-slider::before {
+      content: "";
+      position: absolute;
+      height: 18px;
+      width: 18px;
+      left: 2px;
+      bottom: 2px;
+      background-color: var(--neon-cyan);
+      border-radius: 50%;
+      transition: 0.25s;
+    }
+
+    .theme-switch input:checked + .theme-slider {
+      background-color: rgba(255, 208, 0, 0.28);
+      border-color: var(--neon-gold);
+    }
+
+    .theme-switch input:checked + .theme-slider::before {
+      transform: translateX(20px);
+      background-color: var(--neon-gold);
+    }
+
+    /* Fondo alterno #333333 cuando se activa el switch */
+    body.theme-alt-333333 {
+      background-color: #333333 !important;
+      background-image: none !important;
+    }
+
+    body.theme-alt-333333 .cyber-card,
+    body.theme-alt-333333 .channel-card-2col,
+    body.theme-alt-333333 .hud-cell {
+      background-color: rgba(34, 34, 34, 0.94);
+      border-color: rgba(255, 255, 255, 0.18);
+    }
+
+    .user-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .user-meta-item {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(5, 7, 13, 0.65);
+      border: 1px solid rgba(0, 245, 255, 0.16);
+      word-break: break-word;
+    }
+
+    .h-scroll-track {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 4px;
+    }
+
+    .h-scroll-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .featured-slide-card,
+    .news-slide {
+      flex: 0 0 76%;
+      max-width: 280px;
+      scroll-snap-align: start;
+      background: rgba(5, 7, 13, 0.82);
+      border: 1px solid rgba(0, 245, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .news-slide-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon-cyan);
+      margin-bottom: 4px;
+    }
+
+    .news-slide-text {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-dim);
+      line-height: 1.35;
+    }
+
   </style>
 </head>
 <body>
@@ -889,6 +1008,17 @@
       <div class="cyber-card">
         <div class="card-head">
           <div class="card-heading">⚡ Núcleo</div>
+          <div class="card-head">
+  <div class="card-heading">⚡ Núcleo</div>
+  <div class="core-head-actions">
+    <label class="theme-switch" title="Cambiar fondo (#333333 / oscuro)">
+      <input id="theme-toggle-input" type="checkbox" />
+      <span class="theme-slider"></span>
+    </label>
+    <button id="btn-sync" type="button" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
+  </div>
+</div>
+
           <button id="btn-sync" type="button" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
         </div>
 
@@ -918,6 +1048,13 @@
         </div>
         <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
+      <section id="user-profile-card" class="cyber-card">
+  <div class="card-head">
+    <div class="card-heading">🪪 Datos de Usuario</div>
+  </div>
+  <div id="user-profile-details" class="user-meta-grid"></div>
+</section>
+
       <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
     <section id="my-channels-section" class="cyber-card" style="display: none;">
       <div class="card-head">
@@ -959,6 +1096,30 @@
         <span id="dir-page-info" class="dir-page-label">Página 1 de 1</span>
         <button id="dir-next-page" type="button" class="cyber-btn cyber-btn-ghost">Siguiente ▶</button>
       </div>
+      <section id="featured-carousel-section" class="cyber-card">
+  <div class="card-head">
+    <div class="card-heading">★ Destacados</div>
+  </div>
+  <div id="featured-carousel" class="h-scroll-track"></div>
+</section>
+
+<!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
+<section id="news-slider-section" class="cyber-card">
+  <div class="card-head">
+    <div class="card-heading">📰 Noticias</div>
+  </div>
+  <div id="news-slider" class="h-scroll-track">
+    <article class="news-slide">
+      <div class="news-slide-title">Noticia 1 · Novedad ListaGolden</div>
+      <p class="news-slide-text">Edita este texto para publicar tu primer aviso o novedad.</p>
+    </article>
+    <article class="news-slide">
+      <div class="news-slide-title">Noticia 2 · Cuadrícula y paginación</div>
+      <p class="news-slide-text">Explora canales en bloques de 6 y despliega su descripción al tocar el título.</p>
+    </article>
+  </div>
+</section>
+
     </section>
 
     <!-- 3. FAVORITOS -->
