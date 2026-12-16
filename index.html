@@ -893,6 +893,22 @@
       color: var(--text-dim);
       line-height: 1.35;
     }
+
+    .news-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-news-read-more {
+  align-self: flex-start;
+  width: auto;
+  padding: 6px 10px;
+  font-size: 10px;
+  margin-top: 2px;
+}
+
   </style>
 </head>
 <body>
@@ -1012,21 +1028,37 @@
       </section>
 
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
-      <section id="news-slider-section" class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">📰 Noticias</div>
-        </div>
-        <div id="news-slider" class="h-scroll-track">
-          <article class="news-slide">
-            <div class="news-slide-title">Noticia 1 · Novedad ListaGolden</div>
-            <p class="news-slide-text">Edita este texto para publicar tu primer aviso o novedad.</p>
-          </article>
-          <article class="news-slide">
-            <div class="news-slide-title">Noticia 2 · Cuadrícula y paginación</div>
-            <p class="news-slide-text">Explora canales en bloques de 6 y despliega su descripción al tocar el título.</p>
-          </article>
-        </div>
-      </section>
+<section id="news-slider-section" class="cyber-card">
+  <div class="card-head">
+    <div class="card-heading">📰 Noticias</div>
+  </div>
+  <div id="news-slider" class="h-scroll-track">
+    <article
+      class="news-slide"
+      data-title="Noticia 1 · Novedad ListaGolden"
+      data-full-text="Edita este texto para publicar tu primer aviso o novedad. Aquí puedes escribir todos los detalles, instrucciones o anuncios largos para los usuarios."
+    >
+      <div>
+        <div class="news-slide-title">Noticia 1 · Novedad ListaGolden</div>
+        <p class="news-slide-text">Edita este texto para publicar tu primer aviso o novedad.</p>
+      </div>
+      <button type="button" class="cyber-btn cyber-btn-ghost btn-news-read-more">Seguir leyendo</button>
+    </article>
+
+    <article
+      class="news-slide"
+      data-title="Noticia 2 · Cuadrícula y paginación"
+      data-full-text="Explora canales en bloques de 6 y despliega su descripción al tocar el título. Usa la paginación para avanzar o retroceder y pulsa en el enlace del canal para contar vistas."
+    >
+      <div>
+        <div class="news-slide-title">Noticia 2 · Cuadrícula y paginación</div>
+        <p class="news-slide-text">Explora canales en bloques de 6 y despliega su descripción al tocar el título.</p>
+      </div>
+      <button type="button" class="cyber-btn cyber-btn-ghost btn-news-read-more">Seguir leyendo</button>
+    </article>
+  </div>
+</section>
+
     </section>
 
     <!-- 3. FAVORITOS -->
