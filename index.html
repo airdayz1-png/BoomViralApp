@@ -1467,52 +1467,7 @@
         $track.html(html);
       }
 
-      function renderChannelCard2Col(rawCh, idx) {
-        const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
-        const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
-        const title = String(ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`);
-        const category = String(ch.category ?? ch.category_name ?? "General");
-        const desc = String(ch.description ?? "").trim() || "Sin descripción disponible.";
-        const subs = Number(ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? 0);
-        const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
-        const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
-        const voted = subId > 0 && isChannelVoted(subId);
-        const isFav = Boolean(ch.is_favorite ?? (subId > 0 && favoriteIds.has(String(subId))));
-
-        const featuredBadge = isChannelFeatured(ch)
-          ? '<span class="badge-featured">★ DESTACADO</span>'
-          : "";
-        const sponsoredBadge = isChannelSponsored(ch)
-          ? '<span class="badge-sponsored">📢 PATROCINADO</span>'
-          : "";
-
-        const descId = `ch-desc-${subId || idx}-${Math.random().toString(36).slice(2, 7)}`;
-
-        return `
-          <article class="channel-card-2col">
-            <div class="channel-badges-row">
-              ${featuredBadge}
-              ${sponsoredBadge}
-              <span class="tag-pill">${escapeText(category)}</span>
-            </div>
-
-            <button
-              type="button"
-              class="channel-title-btn"
-              data-target="${escapeText(descId)}"
-              aria-expanded="false"
-            >${escapeText(title)}</button>
-
-            <div id="${escapeText(descId)}" class="channel-desc-collapse">${escapeText(desc)}</div>
-
-            <div class="item-sub">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts (Nv.${lvl})</div>
-
-            <div class="mc-card-actions">
-              ${
-                subId > 0
-                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
-                      voted ? "is-voted" : ""
-                    }" data-id="${subId}" ${voted ? "disabled" : ""}>${
+}" data-id="${subId}" ${voted ? "disabled" : ""}>${
                       voted ? "✓ VOTADO" : "▲ VOTAR"
                     }</button>`
                   : ""
@@ -1528,7 +1483,7 @@
           </article>
         `;
       }
-
+      
       function renderDirectoryPage() {
         const totalItems = dirAllItems.length;
         const totalPages = Math.max(1, Math.ceil(totalItems / DIR_PAGE_SIZE));
@@ -1557,6 +1512,70 @@
           $("#dir-pagination").hide();
         }
       }
+
+      function bumpLocalChannelViews(subId, channelId) {
+  const targetId = Number(subId || 0);
+
+  if (Array.isArray(window.dirAllItems)) {
+    window.dirAllItems.forEach((item) => {
+      const itemSubId = Number(item.submission_id ?? item.submissionId ?? item.id ?? 0);
+      const itemChId = String(item.channel_id ?? item.channelId ?? "");
+      if ((targetId > 0 && itemSubId === targetId) || (channelId && itemChId === String(channelId))) {
+        const nextViews = Number(item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? 0) + 1;
+        item.directory_views = nextViews;
+        item.directoryViews = nextViews;
+        item.views_count = nextViews;
+      }
+    });
+  }
+
+  if (typeof myChannelsCache === "object" && myChannelsCache) {
+    ["linked", "published", "rejected"].forEach((bucket) => {
+      if (!Array.isArray(myChannelsCache[bucket])) return;
+      myChannelsCache[bucket].forEach((ch) => {
+        const chSubId = Number(ch.submissionId ?? ch.submission_id ?? ch.id ?? 0);
+        const chId = String(ch.channelId ?? ch.channel_id ?? "");
+        if ((targetId > 0 && chSubId === targetId) || (channelId && chId === String(channelId))) {
+          ch.directoryViews = Number(ch.directoryViews ?? ch.directory_views ?? 0) + 1;
+          ch.directory_views = ch.directoryViews;
+        }
+      });
+    });
+  }
+
+  if (targetId > 0) {
+    const $span = $(`.dir-card-views[data-views-id="${targetId}"]`);
+    if ($span.length) {
+      const current = parseInt(String($span.first().text()).replace(/[^\d]/g, ""), 10) || 0;
+      $span.text((current + 1).toLocaleString("es-ES"));
+    }
+  }
+}
+
+$(document).on("click", ".btn-open-channel", async function () {
+  const $btn = $(this);
+  const subId = Number($btn.data("id") || 0);
+  const channelId = String($btn.data("channel-id") || "");
+  const ref = String($btn.data("ref") || "");
+
+  bumpLocalChannelViews(subId, channelId);
+
+  try {
+    // Ajusta esta ruta o llamada RPC a tu backend real (el mismo que alimenta las stats del bot)
+    await fetch("/api/channels/view", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        submission_id: subId || null,
+        channel_id: channelId || null,
+        ref: ref || null,
+        source: "miniapp",
+      }),
+    });
+  } catch (err) {
+    console.warn("No se pudo registrar la vista en backend:", err);
+  }
+});
 
       function normalizeChannel(ch) {
         const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
@@ -1758,7 +1777,7 @@
             ref,
             usernameClean,
             url: normalizeChannelUrl(ref, usernameClean),
-            category: ch.category ?? ch.category_name ?? "Humor",
+            category: ch.category ?? ch.category_name ?? "General",
             subscribersCount: ch.subscribers_count ?? ch.subscribersCount ?? null,
             isFeatured: Boolean(ch.is_featured ?? ch.isFeatured),
             sponsoredStatus: ch.sponsored_status ?? (ch.is_sponsored ? "active" : "no"),
