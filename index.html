@@ -1241,6 +1241,22 @@
         }, 3000);
       }
 
+            $("#user-line").css("cursor", "pointer").on("click", function () {
+        const textoActual = $(this).text().trim();
+        const coincidencia = textoActual.match(/UID:\s*(\S+)|(\d{5,})/);
+        const valorCopiar = coincidencia ? (coincidencia[1] || coincidencia[2]) : textoActual;
+
+        if (!valorCopiar || valorCopiar === "desconocido") {
+          toast("ID no disponible para copiar", "err");
+          return;
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(valorCopiar).catch(function () {});
+        }
+        toast("ID copiado: " + valorCopiar, "ok");
+      });
+
       function getInitData() {
         return tg && tg.initData ? tg.initData : "";
       }
