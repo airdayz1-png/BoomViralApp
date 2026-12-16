@@ -323,9 +323,18 @@
     }
 
     .cyber-btn:disabled {
-      opacity: 0.45;
+      opacity: 0.55;
       cursor: not-allowed;
       box-shadow: none;
+    }
+
+    .cyber-btn.btn-vote.is-voted,
+    .cyber-btn.btn-vote:disabled {
+      opacity: 0.92;
+      color: var(--neon-green);
+      background: rgba(0, 255, 157, 0.14);
+      border-color: rgba(0, 255, 157, 0.6);
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.2);
     }
 
     .cyber-btn-pink {
@@ -567,101 +576,94 @@
       animation: fadeSlideIn 0.24s ease;
     }
 
-    /* Contenedor de tarjetas del directorio */
+    /* Contenedor de tarjetas del directorio y favoritos */
     #dir-results,
-#fav-results {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
-}
-    
-#dir-results {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 10px;
-}
+    #fav-results {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
 
-.dir-card {
-  background: rgba(6, 10, 20, 0.86);
-  border: 1px solid rgba(0, 245, 255, 0.24);
-  border-radius: 14px;
-  padding: 14px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 245, 255, 0.03);
-  transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-  animation: fadeSlideIn 0.24s ease both;
-}
+    .dir-card {
+      background: rgba(6, 10, 20, 0.86);
+      border: 1px solid rgba(0, 245, 255, 0.24);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 245, 255, 0.03);
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      animation: fadeSlideIn 0.24s ease both;
+    }
 
-.dir-card:hover {
-  transform: translateY(-2px);
-  border-color: rgba(0, 245, 255, 0.55);
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 245, 255, 0.14);
-}
+    .dir-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(0, 245, 255, 0.55);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 245, 255, 0.14);
+    }
 
-.dir-card.featured {
-  border-color: rgba(255, 208, 0, 0.65);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 208, 0, 0.16);
-}
+    .dir-card.featured {
+      border-color: rgba(255, 208, 0, 0.65);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 208, 0, 0.16);
+    }
 
-.dir-card-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
+    .dir-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
 
-.dir-card-title {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 1.35;
-  color: var(--text-main);
-  word-break: break-word;
-}
+    .dir-card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--text-main);
+      word-break: break-word;
+    }
 
-.dir-card-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-  font-size: 11px;
-  color: var(--text-dim);
-}
+    .dir-card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
 
-.dir-stat {
-  padding: 3px 8px;
-  border-radius: 7px;
-  background: rgba(0, 245, 255, 0.06);
-  border: 1px solid rgba(0, 245, 255, 0.14);
-  color: var(--text-main);
-}
+    .dir-stat {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(0, 245, 255, 0.06);
+      border: 1px solid rgba(0, 245, 255, 0.14);
+      color: var(--text-main);
+    }
 
-.dir-card-desc {
-  margin-top: 9px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--text-main);
-  opacity: 0.92;
-  white-space: pre-line;
-}
+    .dir-card-desc {
+      margin-top: 9px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-main);
+      opacity: 0.92;
+      white-space: pre-line;
+    }
 
-.dir-card-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(0, 245, 255, 0.12);
-}
+    .dir-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(0, 245, 255, 0.12);
+    }
 
-.dir-card-actions .cyber-btn,
-.dir-card-actions a.cyber-btn {
-  width: auto;
-  padding: 8px 12px;
-  font-size: 11px;
-}
+    .dir-card-actions .cyber-btn,
+    .dir-card-actions a.cyber-btn {
+      width: auto;
+      padding: 8px 12px;
+      font-size: 11px;
+    }
   </style>
 </head>
 <body>
@@ -688,7 +690,7 @@
       <div class="cyber-card">
         <div class="card-head">
           <div class="card-heading">⚡ Núcleo</div>
-          <button id="btn-sync" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
+          <button id="btn-sync" type="button" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
         </div>
 
         <div id="x2-banner" class="x2-banner">🚀 OVERDRIVE ACTIVO: RECOMPENSAS GLD X2</div>
@@ -713,7 +715,7 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-claim-bonus" class="cyber-btn">🎁 RECLAMAR BONO DIARIO</button>
+          <button id="btn-claim-bonus" type="button" class="cyber-btn">🎁 RECLAMAR BONO DIARIO</button>
         </div>
         <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
@@ -733,21 +735,21 @@
       </div>
     </section>
 
-    <!-- Dentro de <div class="app-shell"> -->
-<section id="pane-favorites" class="view-pane">
-  <div class="cyber-card">
-    <div class="card-head">
-      <div class="card-heading">★ Canales Favoritos</div>
-      <button id="btn-refresh-favs" type="button" class="cyber-btn cyber-btn-ghost">↻ ACTUALIZAR</button>
-    </div>
-    <input id="fav-search" type="search" placeholder="Filtrar favoritos por nombre, @usuario o categoría..." />
-    <div id="fav-results" style="margin-top: 12px;">
-      <p class="dim-note">Cargando canales favoritos...</p>
-    </div>
-  </div>
-</section>
-    
-    <!-- 3. ENVIAR CANAL -->
+    <!-- 3. FAVORITOS -->
+    <section id="pane-favorites" class="view-pane">
+      <div class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">★ Canales Favoritos</div>
+          <button id="btn-refresh-favs" type="button" class="cyber-btn cyber-btn-ghost">↻ ACTUALIZAR</button>
+        </div>
+        <input id="fav-search" type="search" placeholder="Filtrar favoritos por nombre, @usuario o categoría..." />
+        <div id="fav-results" style="margin-top: 12px;">
+          <p class="dim-note">Cargando canales favoritos...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ENVIAR CANAL -->
     <section id="pane-submit" class="view-pane">
       <div class="cyber-card">
         <div class="card-head">
@@ -773,7 +775,7 @@
       </div>
     </section>
 
-    <!-- 4. POST LOOP -->
+    <!-- 5. POST LOOP -->
     <section id="pane-loop" class="view-pane">
       <div class="cyber-card">
         <div class="card-head">
@@ -831,11 +833,10 @@
       <span class="ico">🛰️</span>
       <span>Directorio</span>
     </button>
-    <!-- Dentro de <nav class="cyber-nav"> -->
-<button class="nav-item" data-pane="favorites">
-  <span class="ico">★</span>
-  <span>Favs</span>
-</button>
+    <button class="nav-item" data-pane="favorites">
+      <span class="ico">★</span>
+      <span>Favs</span>
+    </button>
     <button class="nav-item" data-pane="submit">
       <span class="ico">📡</span>
       <span>Enviar</span>
@@ -912,6 +913,55 @@
       let currentCategory = "__ALL__";
       let bootstrapState = null;
       let searchDebounce = null;
+      let favoriteIds = new Set();
+      let cachedFavorites = [];
+      let cachedDirectory = [];
+
+      const TODAY_KEY = "listagolden_voted_ids_" + new Date().toISOString().slice(0, 10);
+      const votedTodayIds = new Set(
+        JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]")
+          .map(Number)
+          .filter((n) => Number.isFinite(n) && n > 0)
+      );
+
+      function saveVotedTodayIds() {
+        sessionStorage.setItem(TODAY_KEY, JSON.stringify(Array.from(votedTodayIds)));
+      }
+
+      function markChannelVoted(submissionId) {
+        const idNum = Number(submissionId);
+        if (!Number.isFinite(idNum) || idNum <= 0) return;
+        votedTodayIds.add(idNum);
+        saveVotedTodayIds();
+      }
+
+      function isChannelVoted(submissionId) {
+        return votedTodayIds.has(Number(submissionId));
+      }
+
+      function updateChannelVoteInCaches(submissionId, votePoints, voteLevel) {
+        const idStr = String(submissionId);
+        [cachedDirectory, cachedFavorites].forEach((list) => {
+          if (!Array.isArray(list)) return;
+          list.forEach((ch) => {
+            if (String(ch.submissionId) === idStr) {
+              ch.votedToday = true;
+              if (votePoints !== undefined && votePoints !== null) ch.votePoints = votePoints;
+              if (voteLevel !== undefined && voteLevel !== null) ch.voteLevel = voteLevel;
+            }
+          });
+        });
+      }
+
+      function syncVoteButtonsDom(submissionId, voted = true) {
+        const idNum = Number(submissionId);
+        $(`.btn-vote[data-id="${idNum}"]`).each(function () {
+          $(this)
+            .prop("disabled", voted)
+            .toggleClass("is-voted", voted)
+            .text(voted ? "✓ VOTADO" : "▲ VOTAR");
+        });
+      }
 
       function escapeText(val) {
         return $("<div>").text(String(val ?? "")).html();
@@ -947,14 +997,25 @@
             data: JSON.stringify(Object.assign({ action, initData }, payload)),
             success: function (res) {
               if (!res || res.ok === false) {
-                reject(new Error((res && res.error) || "Error en la respuesta del servidor"));
+                const msg =
+                  (res && (res.error || res.message)) ||
+                  "Error en la respuesta del servidor";
+                reject(new Error(msg));
                 return;
               }
               resolve(res);
             },
             error: function (xhr) {
+              let parsed = xhr.responseJSON;
+              if (!parsed && xhr.responseText) {
+                try {
+                  parsed = JSON.parse(xhr.responseText);
+                } catch (_) {
+                  parsed = null;
+                }
+              }
               const msg =
-                (xhr.responseJSON && xhr.responseJSON.error) ||
+                (parsed && (parsed.error || parsed.message)) ||
                 `Fallo de red (${xhr.status || "sin conexión"})`;
               reject(new Error(msg));
             }
@@ -987,132 +1048,146 @@
         $("#wrap-hours").toggle(mode === "every_hours");
       });
 
-      async function voteChannel(submissionId) {
-  const cleanId = Number(submissionId);
-  if (!Number.isFinite(cleanId) || cleanId <= 0) {
-    toast("Canal no válido para votar", "err");
-    return;
-  }
+      async function handleVoteChannel(submissionId, $btn) {
+        const cleanId = Number(submissionId);
+        if (!Number.isFinite(cleanId) || cleanId <= 0) {
+          toast("Canal no válido para votar", "err");
+          return;
+        }
 
-  try {
-    const res = await apiCall("vote_directory_channel", { submission_id: cleanId });
-    toast(
-      res.message || `Voto registrado (Nv.${res.vote_level ?? 1} · ${res.vote_points ?? 0} pts)`,
-      "ok"
-    );
+        if ($btn && $btn.length) $btn.prop("disabled", true);
 
-    if ($("#pane-favorites").hasClass("active") && typeof loadFavorites === "function") {
-      await loadFavorites();
-    }
-    if ($("#pane-directory").hasClass("active") && typeof loadDirectory === "function") {
-      await loadDirectory();
-    }
-  } catch (err) {
-    toast(err.message, "err");
-  }
-}
+        try {
+          const res = await apiCall("vote_directory_channel", { submission_id: cleanId });
+          markChannelVoted(cleanId);
+          updateChannelVoteInCaches(cleanId, res.vote_points, res.vote_level);
+          syncVoteButtonsDom(cleanId, true);
 
-$("#fav-results").on("click", ".btn-vote", function () {
-  voteChannel($(this).data("id"));
-});
+          toast(
+            res.message || `Voto registrado (Nv.${res.vote_level ?? 1} · ${res.vote_points ?? 0} pts)`,
+            "ok"
+          );
 
-$("#dir-results").on("click", ".btn-vote", function () {
-  voteChannel($(this).data("id"));
-});
-      
+          if ($("#pane-favorites").hasClass("active")) {
+            await loadFavorites();
+          }
+          if ($("#pane-directory").hasClass("active")) {
+            await loadDirectory();
+          }
+        } catch (err) {
+          const msg = err && err.message ? err.message : "No se pudo registrar el voto";
+          if (/ya votaste/i.test(msg)) {
+            markChannelVoted(cleanId);
+            updateChannelVoteInCaches(cleanId);
+            syncVoteButtonsDom(cleanId, true);
+          } else if ($btn && $btn.length) {
+            $btn.prop("disabled", false);
+          }
+          toast(msg, "err");
+        }
+      }
+
+      $("#dir-results").on("click", ".btn-vote", function () {
+        handleVoteChannel($(this).data("id"), $(this));
+      });
+
+      $("#fav-results").on("click", ".btn-vote", function () {
+        handleVoteChannel($(this).data("id"), $(this));
+      });
+
       function renderBootstrap() {
-  if (!bootstrapState) return;
-  const user = bootstrapState.user || {};
-  const limits = user.limits || {};
-  const bonus = bootstrapState.daily_bonus || {};
-  const x2 = bootstrapState.gld_x2 || {};
-  const categories = bootstrapState.categories || [];
-  const sym = bootstrapState.coin_symbol || user.coin_symbol || "GLD";
+        if (!bootstrapState) return;
+        const user = bootstrapState.user || {};
+        const limits = user.limits || {};
+        const bonus = bootstrapState.daily_bonus || {};
+        const x2 = bootstrapState.gld_x2 || {};
+        const categories = bootstrapState.categories || [];
+        const sym = bootstrapState.coin_symbol || user.coin_symbol || "GLD";
 
-  const tgSdkUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-  const uid = user.telegram_id ?? user.id ?? tgSdkUser?.id ?? null;
-  const firstName = user.first_name ?? tgSdkUser?.first_name ?? null;
-  const username = user.username ?? tgSdkUser?.username ?? null;
+        const tgSdkUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
+        const uid = user.telegram_id ?? user.id ?? tgSdkUser?.id ?? null;
+        const firstName = user.first_name ?? tgSdkUser?.first_name ?? null;
+        const username = user.username ?? tgSdkUser?.username ?? null;
 
-  const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
-  $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
+        const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
+        $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
 
-  const $badge = $("#tier-badge");
-  if (user.is_vip) {
-    $badge.addClass("vip").text("★ Plan PRO");
-  } else {
-    $badge.removeClass("vip").text("Plan Gratis");
-  }
+        const $badge = $("#tier-badge");
+        if (user.is_vip) {
+          $badge.addClass("vip").text("★ Plan PRO");
+        } else {
+          $badge.removeClass("vip").text("Plan Gratis");
+        }
 
-  const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
-  const maxChannels = limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 1;
+        const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
+        const maxChannels = limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 1;
 
-  const postsList = Array.isArray(bootstrapState.posts)
-    ? bootstrapState.posts
-    : Array.isArray(window.currentPosts)
-      ? window.currentPosts
-      : [];
-  const channelsList = Array.isArray(bootstrapState.linked_channels)
-    ? bootstrapState.linked_channels
-    : Array.isArray(window.currentChannels)
-      ? window.currentChannels
-      : [];
+        const postsList = Array.isArray(bootstrapState.posts)
+          ? bootstrapState.posts
+          : Array.isArray(window.currentPosts)
+            ? window.currentPosts
+            : [];
+        const channelsList = Array.isArray(bootstrapState.linked_channels)
+          ? bootstrapState.linked_channels
+          : Array.isArray(window.currentChannels)
+            ? window.currentChannels
+            : [];
 
-  const postsCount = postsList.length || (limits.posts_count ?? bootstrapState.posts_count ?? 0);
-  const channelsCount =
-    channelsList.length || (limits.channels_count ?? bootstrapState.channels_count ?? 0);
+        const postsCount = postsList.length || (limits.posts_count ?? bootstrapState.posts_count ?? 0);
+        const channelsCount =
+          channelsList.length || (limits.channels_count ?? bootstrapState.channels_count ?? 0);
 
-  $("#x2-banner").toggle(Boolean(x2.active));
-  $("#hud-balance").text(`${user.coin_balance ?? 0} ${sym}`);
-  $("#hud-streak").text(`${user.daily_streak_count ?? 0} DÍAS`);
-  $("#hud-posts").text(`${postsCount} / ${maxPosts}`);
-  $("#hud-channels").text(`${channelsCount} / ${maxChannels}`);
+        $("#x2-banner").toggle(Boolean(x2.active));
+        $("#hud-balance").text(`${user.coin_balance ?? 0} ${sym}`);
+        $("#hud-streak").text(`${user.daily_streak_count ?? 0} DÍAS`);
+        $("#hud-posts").text(`${postsCount} / ${maxPosts}`);
+        $("#hud-channels").text(`${channelsCount} / ${maxChannels}`);
 
-  const $bonusBtn = $("#btn-claim-bonus");
-  if (bonus.canClaim) {
-    $bonusBtn.prop("disabled", false).text(`🎁 RECLAMAR BONO DE 5 ${sym}`);
-    $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
-  } else {
-    const rem = bonus.remainingText || "24h";
-    $bonusBtn.prop("disabled", true).text(`🔒 Enfriamiento (${rem})`);
-    $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
-  }
+        const $bonusBtn = $("#btn-claim-bonus");
+        if (bonus.canClaim) {
+          $bonusBtn.prop("disabled", false).text(`🎁 RECLAMAR BONO DE 5 ${sym}`);
+          $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
+        } else {
+          const rem = bonus.remainingText || "24h";
+          $bonusBtn.prop("disabled", true).text(`🔒 Enfriamiento (${rem})`);
+          $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
+        }
 
-  const $catSelect = $("#sub-cat");
-  if (categories.length) {
-    $catSelect.html(
-      categories
-        .map(
-          (c) =>
-            `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</option>`
-        )
-        .join("")
-    );
-  }
+        const $catSelect = $("#sub-cat");
+        if (categories.length) {
+          $catSelect.html(
+            categories
+              .map(
+                (c) =>
+                  `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</option>`
+              )
+              .join("")
+          );
+        }
 
-  const chipsHtml = [
-    `<button type="button" class="cyber-chip ${currentCategory === "__ALL__" ? "active" : ""}" data-cat="__ALL__">◈ TODOS</button>`,
-    ...categories.map(
-      (c) =>
-        `<button type="button" class="cyber-chip ${
-          currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
-        }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</button>`
-    ),
-  ].join("");
-  $("#dir-chips").html(chipsHtml);
+        const chipsHtml = [
+          `<button type="button" class="cyber-chip ${currentCategory === "__ALL__" ? "active" : ""}" data-cat="__ALL__">◈ TODOS</button>`,
+          ...categories.map(
+            (c) =>
+              `<button type="button" class="cyber-chip ${
+                currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
+              }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</button>`
+          ),
+        ].join("");
+        $("#dir-chips").html(chipsHtml);
 
-  if (typeof renderLoopItems === "function") {
-    renderLoopItems();
-  }
-}
-     async function syncAll() {
-  try {
-    bootstrapState = await apiCall("bootstrap");
-    renderBootstrap();
-  } catch (err) {
-    toast(err.message, "err");
-  }
-}
+        renderLoopItems();
+      }
+
+      async function syncAll() {
+        try {
+          bootstrapState = await apiCall("bootstrap");
+          renderBootstrap();
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      }
+
       $("#btn-sync").on("click", function () {
         toast("Sincronizando núcleo...", "info");
         syncAll();
@@ -1139,43 +1214,18 @@ $("#dir-results").on("click", ".btn-vote", function () {
         searchDebounce = setTimeout(loadDirectory, 250);
       });
 
-      async function handleVoteChannel(submissionId) {
-  const cleanId = Number(submissionId);
-  if (!Number.isFinite(cleanId) || cleanId <= 0) {
-    toast("Canal no válido para votar", "err");
-    return;
-  }
-
-  try {
-    const res = await apiCall("vote_directory_channel", { submission_id: cleanId });
-    toast(res.message || "Voto actualizado", "ok");
-
-    if ($("#pane-directory").hasClass("active")) {
-      await loadDirectory();
-    }
-    if ($("#pane-favorites").hasClass("active") && typeof loadFavorites === "function") {
-      await loadFavorites();
-    }
-  } catch (err) {
-    toast(err.message, "err");
-  }
-}
-
-$("#dir-results").on("click", ".btn-vote", function () {
-  handleVoteChannel($(this).data("id"));
-});
-
-$("#fav-results").on("click", ".btn-vote", function () {
-  handleVoteChannel($(this).data("id"));
-});
-      
       function normalizeChannel(ch) {
         const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
         const usernameClean = String(rawUser).replace(/^@/, "").trim();
         const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
+        const submissionId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+        const votedServer = Boolean(ch.voted_today ?? ch.has_voted_today ?? ch.votedToday);
+        if (votedServer && submissionId) {
+          markChannelVoted(submissionId);
+        }
 
         return {
-          submissionId: ch.submissionId ?? ch.submission_id ?? ch.id ?? "",
+          submissionId,
           title: ch.title ?? ch.channel_title ?? ch.name ?? (usernameClean ? `@${usernameClean}` : "Canal sin título"),
           category: ch.category ?? ch.category_name ?? "General",
           description: ch.description ?? ch.bio ?? "",
@@ -1184,12 +1234,10 @@ $("#fav-results").on("click", ".btn-vote", function () {
           voteLevel: ch.voteLevel ?? ch.vote_level ?? 1,
           votePoints: ch.votePoints ?? ch.vote_points ?? ch.votes ?? 0,
           isFeatured: Boolean(ch.isFeatured ?? ch.is_featured ?? ch.featured),
-          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite)
+          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite),
+          votedToday: votedServer || isChannelVoted(submissionId)
         };
       }
-
-      let favoriteIds = new Set();
-      let cachedFavorites = [];
 
       function renderFavoritesList() {
         const $list = $("#fav-results");
@@ -1211,10 +1259,13 @@ $("#fav-results").on("click", ".btn-vote", function () {
         const html = filtered
           .map((ch) => {
             const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+            const voted = isChannelVoted(rawId) || Boolean(ch.votedToday);
+            if (voted && rawId) markChannelVoted(rawId);
+
             const tgLink = ch.usernameClean
               ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
                   ch.usernameClean
-                )}" target="_blank">@${escapeText(ch.usernameClean)}</a>`
+                )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
               : "";
             const subsLabel =
               ch.subscribersCount !== null && ch.subscribersCount !== undefined
@@ -1242,9 +1293,10 @@ $("#fav-results").on("click", ".btn-vote", function () {
                 <div class="dir-card-actions">
                   <button
                     type="button"
-                    class="cyber-btn btn-vote"
+                    class="cyber-btn btn-vote ${voted ? "is-voted" : ""}"
                     data-id="${escapeText(rawId)}"
-                  >▲ VOTAR</button>
+                    ${voted ? "disabled" : ""}
+                  >${voted ? "✓ VOTADO" : "▲ VOTAR"}</button>
                   <button
                     type="button"
                     class="cyber-btn cyber-btn-pink btn-remove-fav"
@@ -1314,9 +1366,14 @@ $("#fav-results").on("click", ".btn-vote", function () {
             toast("Eliminado de favoritos", "info");
           }
 
-          renderFavoritesList();
-          if ($("#pane-directory").hasClass("active") && typeof loadDirectory === "function") {
-            loadDirectory();
+          if ($("#pane-favorites").hasClass("active")) {
+            await loadFavorites();
+          } else {
+            renderFavoritesList();
+          }
+
+          if ($("#pane-directory").hasClass("active")) {
+            await loadDirectory();
           }
         } catch (err) {
           toast(err.message, "err");
@@ -1332,123 +1389,104 @@ $("#fav-results").on("click", ".btn-vote", function () {
         toggleFavorite($(this).data("id"));
       });
 
-     async function loadDirectory() {
-  const $list = $("#dir-results");
-  $list.html('<p class="dim-note">Escaneando directorio...</p>');
+      async function loadDirectory() {
+        const $list = $("#dir-results");
+        $list.html('<p class="dim-note">Escaneando directorio...</p>');
 
-  const category =
-    currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
-  const query = String($("#dir-search").val() || "").trim();
+        const category =
+          currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
+        const query = String($("#dir-search").val() || "").trim();
 
-  try {
-    const res = await apiCall("miniapp_directory", {
-      category,
-      query,
-    });
-
-    const rawItems = Array.isArray(res.items)
-      ? res.items
-      : Array.isArray(res.channels)
-        ? res.channels
-        : [];
-
-    const channels = rawItems.map((item) => normalizeChannel(item));
-
-    if (!channels.length) {
-      $list.html(
-        '<p class="dim-note">No se encontraron canales con esos filtros.</p>'
-      );
-      return;
-    }
-
-    const html = channels
-      .map((ch) => {
-        const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-        const isFav =
-          Boolean(ch.is_favorite) ||
-          (typeof favoriteIds !== "undefined" && favoriteIds.has(String(rawId)));
-
-        const tgLink = ch.usernameClean
-          ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
-              ch.usernameClean
-            )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
-          : "";
-
-        const subsLabel =
-          ch.subscribersCount !== null && ch.subscribersCount !== undefined
-            ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-            : "Subs N/D";
-
-        const favBtnClass = isFav
-          ? "cyber-btn cyber-btn-pink btn-fav"
-          : "cyber-btn cyber-btn-ghost btn-fav";
-        const favBtnLabel = isFav ? "★ FAVORITO" : "☆ FAV";
-
-        return `
-          <article class="dir-card ${ch.isFeatured ? "featured" : ""}">
-            <div class="dir-card-head">
-              <div class="dir-card-title">${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</div>
-              <span class="tag-pill">${escapeText(ch.category)}</span>
-            </div>
-
-            <div class="dir-card-meta">
-              <span class="dir-stat">👥 ${escapeText(subsLabel)}</span>
-              <span class="dir-stat">⚡ Nv.${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} pts</span>
-            </div>
-
-            ${
-              ch.description
-                ? `<div class="dir-card-desc">${escapeText(ch.description)}</div>`
-                : ""
-            }
-
-            <div class="dir-card-actions">
-              <button
-                type="button"
-                class="cyber-btn btn-vote"
-                data-id="${escapeText(rawId)}"
-              >▲ VOTAR</button>
-              <button
-                type="button"
-                class="${favBtnClass}"
-                data-id="${escapeText(rawId)}"
-              >${favBtnLabel}</button>
-              ${tgLink}
-            </div>
-          </article>
-        `;
-      })
-      .join("");
-
-    $list.html(html);
-  } catch (err) {
-    $list.html(
-      `<p class="dim-note">Error cargando directorio: ${escapeText(err.message)}</p>`
-    );
-  }
-}
-
-      $("#dir-results").on("click", ".btn-vote", async function () {
-        const id = $(this).data("id");
         try {
-          const res = await apiCall("vote_directory_channel", { submission_id: id });
-          toast(res.message || "Voto actualizado", "ok");
-          await loadDirectory();
-        } catch (err) {
-          toast(err.message, "err");
-        }
-      });
+          const res = await apiCall("miniapp_directory", {
+            category,
+            query,
+          });
 
-      $("#dir-results").on("click", ".btn-fav", async function () {
-        const id = $(this).data("id");
-        try {
-          const res = await apiCall("toggle_favorite", { submission_id: id });
-          toast(res.is_favorite ? "Añadido a favoritos" : "Quitado de favoritos", "ok");
-          await loadDirectory();
+          const rawItems = Array.isArray(res.items)
+            ? res.items
+            : Array.isArray(res.channels)
+              ? res.channels
+              : [];
+
+          cachedDirectory = rawItems.map((item) => normalizeChannel(item));
+
+          if (!cachedDirectory.length) {
+            $list.html(
+              '<p class="dim-note">No se encontraron canales con esos filtros.</p>'
+            );
+            return;
+          }
+
+          const html = cachedDirectory
+            .map((ch) => {
+              const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+              const voted = isChannelVoted(rawId) || Boolean(ch.votedToday);
+              if (voted && rawId) markChannelVoted(rawId);
+
+              const isFav =
+                Boolean(ch.is_favorite) || favoriteIds.has(String(rawId));
+
+              const tgLink = ch.usernameClean
+                ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
+                    ch.usernameClean
+                  )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
+                : "";
+
+              const subsLabel =
+                ch.subscribersCount !== null && ch.subscribersCount !== undefined
+                  ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+                  : "Subs N/D";
+
+              const favBtnClass = isFav
+                ? "cyber-btn cyber-btn-pink btn-fav"
+                : "cyber-btn cyber-btn-ghost btn-fav";
+              const favBtnLabel = isFav ? "★ FAVORITO" : "☆ FAV";
+
+              return `
+                <article class="dir-card ${ch.isFeatured ? "featured" : ""}">
+                  <div class="dir-card-head">
+                    <div class="dir-card-title">${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</div>
+                    <span class="tag-pill">${escapeText(ch.category)}</span>
+                  </div>
+
+                  <div class="dir-card-meta">
+                    <span class="dir-stat">👥 ${escapeText(subsLabel)}</span>
+                    <span class="dir-stat">⚡ Nv.${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} pts</span>
+                  </div>
+
+                  ${
+                    ch.description
+                      ? `<div class="dir-card-desc">${escapeText(ch.description)}</div>`
+                      : ""
+                  }
+
+                  <div class="dir-card-actions">
+                    <button
+                      type="button"
+                      class="cyber-btn btn-vote ${voted ? "is-voted" : ""}"
+                      data-id="${escapeText(rawId)}"
+                      ${voted ? "disabled" : ""}
+                    >${voted ? "✓ VOTADO" : "▲ VOTAR"}</button>
+                    <button
+                      type="button"
+                      class="${favBtnClass}"
+                      data-id="${escapeText(rawId)}"
+                    >${favBtnLabel}</button>
+                    ${tgLink}
+                  </div>
+                </article>
+              `;
+            })
+            .join("");
+
+          $list.html(html);
         } catch (err) {
-          toast(err.message, "err");
+          $list.html(
+            `<p class="dim-note">Error cargando directorio: ${escapeText(err.message)}</p>`
+          );
         }
-      });
+      }
 
       $("#form-submit-channel").on("submit", async function (e) {
         e.preventDefault();
