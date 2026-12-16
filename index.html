@@ -1573,7 +1573,7 @@
         const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
         const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
         const voted = subId > 0 && isChannelVoted(subId);
-        const isFav = Boolean(ch.is_favorite ?? (subId > 0 && favoriteIds.has(subId)));
+        const isFav = Boolean(ch.is_favorite ?? (subId > 0 && favoriteIds.has(String(subId))));
 
         const featuredBadge = isChannelFeatured(ch)
           ? '<span class="badge-featured">★ DESTACADO</span>'
@@ -1657,6 +1657,8 @@
       async function loadDirectory(opts = {}) {
         const keepPage = Boolean(opts && opts.keepPage);
         const prevPage = dirCurrentPage;
+        const category =
+          currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
         const query = String($("#dir-search").val() || "").trim();
 
         $("#dir-results").html('<p class="dim-note">Escaneando directorio...</p>');
@@ -1664,13 +1666,19 @@
 
         try {
           const res = await apiCall("miniapp_directory", {
-            category: currentCategory,
+            category,
             query,
           });
-          cachedDirectory = Array.isArray(res.items) ? res.items : [];
+          const rawItems = Array.isArray(res.items)
+            ? res.items
+            : Array.isArray(res.channels)
+              ? res.channels
+              : [];
+          cachedDirectory = rawItems.map((item) => normalizeChannel(item));
           dirAllItems = cachedDirectory;
           dirCurrentPage = keepPage ? prevPage : 1;
           renderDirectoryPage();
+          renderFeaturedCarousel();
         } catch (err) {
           $("#dir-results").html(
             `<p class="dim-note">${escapeText(err && err.message ? err.message : "Error cargando directorio")}</p>`
@@ -1679,7 +1687,6 @@
         }
       }
 
-      // Expandir o contraer descripción al pulsar el título
       $("#dir-results, #fav-results").on("click", ".channel-title-btn", function () {
         const targetSelector = "#" + String($(this).data("target") || "");
         const $desc = $(targetSelector);
@@ -1703,7 +1710,7 @@
           renderDirectoryPage();
         }
       });
-
+        
       function switchPane(pane) {
         $(".view-pane").removeClass("active");
         $(".nav-item").removeClass("active");
