@@ -1208,7 +1208,7 @@
 
       function renderLoopItems() {
         const $container = $("#loop-list");
-        const posts = (bootstrapState && bootstrapState.linked_posts) || [];
+        const posts = (bootstrapState && bootstrapState.posts) || [];
         if (!posts.length) {
           $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
           return;
