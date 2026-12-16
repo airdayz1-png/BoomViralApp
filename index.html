@@ -725,6 +725,20 @@
       </div>
     </section>
 
+    <!-- Dentro de <div class="app-shell"> -->
+<section id="pane-favorites" class="view-pane">
+  <div class="cyber-card">
+    <div class="card-head">
+      <div class="card-heading">★ Canales Favoritos</div>
+      <button id="btn-refresh-favs" type="button" class="cyber-btn cyber-btn-ghost">↻ ACTUALIZAR</button>
+    </div>
+    <input id="fav-search" type="search" placeholder="Filtrar favoritos por nombre, @usuario o categoría..." />
+    <div id="fav-results" style="margin-top: 12px;">
+      <p class="dim-note">Cargando canales favoritos...</p>
+    </div>
+  </div>
+</section>
+    
     <!-- 3. ENVIAR CANAL -->
     <section id="pane-submit" class="view-pane">
       <div class="cyber-card">
@@ -809,6 +823,11 @@
       <span class="ico">🛰️</span>
       <span>Directorio</span>
     </button>
+    <!-- Dentro de <nav class="cyber-nav"> -->
+<button class="nav-item" data-pane="favorites">
+  <span class="ico">★</span>
+  <span>Favoritos</span>
+</button>
     <button class="nav-item" data-pane="submit">
       <span class="ico">📡</span>
       <span>Enviar</span>
@@ -1247,7 +1266,7 @@
         e.preventDefault();
         const $btn = $("#btn-create-loop").prop("disabled", true);
         try {
-          await apiCall("miniapp_create_post_loop", {
+          await apiCall("miniapp_create_loop_posts", {
             body_text: ($("#loop-body").val() || "").trim(),
             loop_mode: $("#loop-mode").val(),
             daily_repeats: Number($("#loop-daily").val() || 1),
@@ -1270,7 +1289,7 @@
       $("#loop-list").on("click", ".btn-loop-toggle", async function () {
         const id = $(this).data("id");
         try {
-          const res = await apiCall("miniapp_toggle_post_loop", { post_id: id });
+          const res = await apiCall("miniapp_toggle_loop_posts", { post_id: id });
           toast(res.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
           await syncAll();
         } catch (err) {
