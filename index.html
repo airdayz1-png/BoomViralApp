@@ -1260,6 +1260,204 @@
         return "";
       }
 
+      function buildMyChannelsData() {
+        const linkedRaw =
+          bootstrapState && Array.isArray(bootstrapState.linked_channels)
+            ? bootstrapState.linked_channels
+            : Array.isArray(window.currentChannels)
+              ? window.currentChannels
+              : [];
+
+        const subsRaw =
+          bootstrapState && Array.isArray(bootstrapState.submissions)
+            ? bootstrapState.submissions
+            : bootstrapState && Array.isArray(bootstrapState.channel_submissions)
+              ? bootstrapState.channel_submissions
+              : [];
+
+        const byKey = new Map();
+
+        const linkedItems = linkedRaw.map((ch, idx) => {
+          const usernameClean = String(ch.channel_username ?? ch.username ?? "")
+            .replace(/^@/, "")
+            .trim();
+          const title =
+            ch.channel_title ??
+            ch.title ??
+            (usernameClean ? `@${usernameClean}` : `Canal ${ch.chat_id ?? idx + 1}`);
+          const ref =
+            ch.channel_ref ?? (usernameClean ? `@${usernameClean}` : String(ch.chat_id ?? ""));
+          const key = String(ch.id ?? ch.chat_id ?? ref ?? `linked_${idx}`);
+          const item = {
+            key,
+            submissionId: ch.submission_id ?? ch.submissionId ?? null,
+            title,
+            ref,
+            usernameClean,
+            url: normalizeChannelUrl(ref, usernameClean),
+            category: ch.category ?? ch.category_name ?? "General",
+            subscribersCount: ch.subscribers_count ?? ch.subscribersCount ?? null,
+            isFeatured: Boolean(ch.is_featured ?? ch.isFeatured),
+            sponsoredStatus: ch.sponsored_status ?? (ch.is_sponsored ? "active" : "no"),
+            votePoints: Number(ch.vote_points ?? ch.votePoints ?? ch.votes ?? 0),
+            voteLevel: Number(ch.vote_level ?? ch.voteLevel ?? 1),
+            directoryViews: Number(ch.directory_views ?? ch.views_count ?? ch.views ?? 0),
+            favoritesCount: Number(ch.favorites_count ?? ch.fav_count ?? 0),
+            linkClicks: Number(ch.link_clicks ?? ch.clicks_count ?? ch.clicks ?? 0),
+          };
+          byKey.set(key, item);
+          return item;
+        });
+
+        const publishedItems = [];
+        const rejectedItems = [];
+
+        subsRaw.forEach((sub, idx) => {
+          const rawRef = String(sub.channel_ref ?? sub.channel_username ?? sub.title ?? "").trim();
+          const usernameClean = rawRef.replace(/^@/, "").trim();
+          const title =
+            sub.title ??
+            sub.channel_title ??
+            (usernameClean ? `@${usernameClean}` : `Envío #${sub.id ?? idx + 1}`);
+          const status = String(sub.status ?? "").toLowerCase();
+          const key = String(sub.id ?? rawRef ?? `sub_${idx}`);
+
+          const item = {
+            key,
+            submissionId: sub.id ?? null,
+            title,
+            ref: rawRef,
+            usernameClean,
+            url: normalizeChannelUrl(rawRef, usernameClean),
+            category: sub.category ?? sub.category_name ?? "General",
+            subscribersCount: sub.subscribers_count ?? sub.subscribersCount ?? null,
+            isFeatured: Boolean(sub.is_featured ?? sub.isFeatured),
+            sponsoredStatus: sub.sponsored_status ?? (sub.is_sponsored ? "active" : "no"),
+            votePoints: Number(sub.vote_points ?? sub.votePoints ?? sub.votes ?? 0),
+            voteLevel: Number(sub.vote_level ?? sub.voteLevel ?? 1),
+            directoryViews: Number(sub.directory_views ?? sub.views_count ?? sub.views ?? 0),
+            favoritesCount: Number(sub.favorites_count ?? sub.fav_count ?? 0),
+            linkClicks: Number(sub.link_clicks ?? sub.clicks_count ?? sub.clicks ?? 0),
+          };
+
+          if (!byKey.has(key)) {
+            byKey.set(key, item);
+          }
+
+          if (status === "published" || status === "approved") {
+            publishedItems.push(item);
+          } else if (status === "rejected") {
+            rejectedItems.push(item);
+          }
+        });
+
+        return {
+          hasAny: linkedRaw.length > 0 || subsRaw.length > 0,
+          linked: linkedItems,
+          published: publishedItems,
+          rejected: rejectedItems,
+          byKey,
+        };
+      }
+
+      function renderMyChannelsSection() {
+        const data = buildMyChannelsData();
+        myChannelsCache = data;
+
+        const $section = $("#my-channels-section");
+        if (!data.hasAny) {
+          $section.hide();
+          return;
+        }
+
+        $section.show();
+        $("#mc-count-linked").text(data.linked.length);
+        $("#mc-count-published").text(data.published.length);
+        $("#mc-count-rejected").text(data.rejected.length);
+
+        const list =
+          activeMyChannelsTab === "published"
+            ? data.published
+            : activeMyChannelsTab === "rejected"
+              ? data.rejected
+              : data.linked;
+
+        const $list = $("#my-channels-list");
+        if (!list.length) {
+          $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
+          return;
+        }
+
+        const html = list
+          .map((ch) => {
+            const subsText =
+              ch.subscribersCount !== null && ch.subscribersCount !== undefined
+                ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+                : "Subs N/D";
+
+            const sponsoredLabel =
+              ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused"
+                ? `📢 ${ch.sponsoredStatus}`
+                : "Patrocinado: No";
+
+            const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
+
+            const linkBtn = ch.url
+              ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(
+                  ch.url
+                )}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(
+                  ch.key
+                )}" data-subid="${escapeText(ch.submissionId ?? "")}">🔗 Abrir canal</a>`
+              : "";
+
+            return `
+              <article class="mc-card">
+                <div class="mc-card-top">
+                  <div class="mc-card-title">${escapeText(ch.title)}</div>
+                  <span class="tag-pill">${escapeText(ch.category)}</span>
+                </div>
+
+                <div class="mc-badges">
+                  <span class="mc-pill">👥 ${escapeText(subsText)}</span>
+                  <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
+                  <span class="mc-pill ${
+                    ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused" ? "pink" : ""
+                  }">${escapeText(sponsoredLabel)}</span>
+                  <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(
+                    ch.voteLevel
+                  )}</span>
+                </div>
+
+                <div class="mc-card-actions">
+                  ${linkBtn}
+                  <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(
+                    ch.key
+                  )}">📊 Ver estadísticas</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        $list.html(html);
+      }
+
+      function openChannelStatsModal(key) {
+        const item = myChannelsCache.byKey.get(String(key));
+        if (!item) return;
+
+        $("#mc-modal-title").text(`📊 ${item.title}`);
+        $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
+        $("#mc-stat-views").text(Number(item.directoryViews || 0).toLocaleString("es-ES"));
+        $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
+        $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
+        $("#mc-stat-points-level").text(
+          `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
+        );
+
+        $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
+      }
+
       function closeChannelStatsModal() {
         $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
       }
@@ -1268,6 +1466,7 @@
         activeMyChannelsTab = String($(this).data("mctab") || "linked");
         $("#my-channels-tabs .cyber-chip").removeClass("active");
         $(this).addClass("active");
+        renderMyChannelsSection();
       });
 
       $("#my-channels-list").on("click", ".mc-stats-btn", function () {
@@ -1291,34 +1490,6 @@
         if (e.target === this) closeChannelStatsModal();
       });
 
-            $("#my-channels-tabs").on("click", ".cyber-chip", function () {
-        activeMyChannelsTab = String($(this).data("mctab") || "linked");
-        $("#my-channels-tabs .cyber-chip").removeClass("active");
-        $(this).addClass("active");
-        renderMyChannelsSection();
-      });
-
-      $("#my-channels-list").on("click", ".mc-stats-btn", function () {
-        openChannelStatsModal($(this).data("key"));
-      });
-
-      // AQUÍ VA EL BLOQUE QUE PREGUNTAS:
-      $("#my-channels-list").on("click", ".mc-link-btn", function () {
-        const key = String($(this).data("key") || "");
-        const subId = String($(this).data("subid") || "");
-        addLocalClick(key);
-        if (subId) addLocalClick(subId);
-        const item = myChannelsCache.byKey.get(key);
-        if (item) {
-          item.linkClicks = Number(item.linkClicks || 0) + 1;
-        }
-      });
-
-      $("#mc-modal-close").on("click", closeChannelStatsModal);
-      $("#mc-stats-modal").on("click", function (e) {
-        if (e.target === this) closeChannelStatsModal();
-      });
-      
         function renderBootstrap() {
         if (!bootstrapState) return;
         const user = bootstrapState.user || {};
@@ -1414,9 +1585,6 @@
         if (typeof renderMyChannelsSection === "function") {
           renderMyChannelsSection();
         }
-          if (typeof hydrateMyChannelsSources === "function") {
-          hydrateMyChannelsSources();
-            
         if (typeof renderLoopItems === "function") {
           renderLoopItems();
         }
