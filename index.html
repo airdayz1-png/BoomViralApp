@@ -957,33 +957,8 @@
 }
      async function syncAll() {
   try {
-    const [postsRes, channelsRes] = await Promise.all([
-      apiCall("list_posts", {}),
-      apiCall("list_channels", {}).catch(() => null),
-    ]);
-
-    const posts = Array.isArray(postsRes?.posts) ? postsRes.posts : [];
-    const linkedChannels = Array.isArray(channelsRes?.linked_channels)
-      ? channelsRes.linked_channels
-      : [];
-
-    window.bootstrapState = Object.assign({}, window.bootstrapState || {}, {
-      ok: true,
-      posts,
-      linked_channels: linkedChannels,
-      posts_count: posts.length,
-      channels_count: linkedChannels.length,
-    });
-
-    window.currentPosts = posts;
-    window.currentChannels = linkedChannels;
-
-    if (typeof renderBootstrap === "function") {
-      renderBootstrap();
-    }
-    if (typeof renderLoopItems === "function") {
-      renderLoopItems();
-    }
+    bootstrapState = await apiCall("bootstrap");
+    renderBootstrap();
   } catch (err) {
     toast(err.message, "err");
   }
