@@ -909,6 +909,21 @@
   margin-top: 2px;
 }
 
+    .news-slide {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.btn-news-read-more {
+  align-self: flex-start;
+  width: auto;
+  padding: 6px 10px;
+  font-size: 10px;
+  margin-top: 2px;
+}
+
   </style>
 </head>
 <body>
@@ -1151,6 +1166,16 @@
 
     <!-- MODAL FLOTANTE DE ESTADÍSTICAS DEL CANAL -->
     <div id="mc-stats-modal" class="mc-modal-backdrop" aria-hidden="true">
+      <div id="news-detail-modal" class="mc-modal-backdrop" aria-hidden="true">
+  <div class="mc-modal-card" role="dialog" aria-modal="true" aria-labelledby="news-modal-title">
+    <div class="card-head" style="margin-bottom: 10px;">
+      <div id="news-modal-title" class="card-heading">📰 Noticia</div>
+      <button id="news-modal-close" type="button" class="cyber-btn cyber-btn-ghost" aria-label="Cerrar">✕</button>
+    </div>
+    <div id="news-modal-body" class="item-desc" style="margin-top: 0; line-height: 1.5;"></div>
+  </div>
+</div>
+
       <div class="mc-modal-card" role="dialog" aria-modal="true" aria-labelledby="mc-modal-title">
         <div class="card-head" style="margin-bottom: 10px;">
           <div id="mc-modal-title" class="card-heading">📊 Estadísticas del Canal</div>
@@ -1716,6 +1741,32 @@
           console.warn("No se pudo registrar la vista en backend:", err);
         }
       });
+
+      function openNewsModal(title, bodyText) {
+  $("#news-modal-title").text(title || "📰 Noticia");
+  $("#news-modal-body").text(bodyText || "");
+  $("#news-detail-modal").addClass("open").attr("aria-hidden", "false");
+}
+
+function closeNewsModal() {
+  $("#news-detail-modal").removeClass("open").attr("aria-hidden", "true");
+}
+
+$("#news-slider").on("click", ".btn-news-read-more", function () {
+  const $slide = $(this).closest(".news-slide");
+  const title = String(
+    $slide.attr("data-title") || $slide.find(".news-slide-title").text() || ""
+  ).trim();
+  const fullText = String(
+    $slide.attr("data-full-text") || $slide.find(".news-slide-text").text() || ""
+  ).trim();
+  openNewsModal(title, fullText);
+});
+
+$("#news-modal-close").on("click", closeNewsModal);
+$("#news-detail-modal").on("click", function (e) {
+  if (e.target === this) closeNewsModal();
+});
 
       function normalizeChannel(ch) {
         const rawUser =
