@@ -576,96 +576,7 @@
       animation: fadeSlideIn 0.24s ease;
     }
 
-    /* Contenedor de tarjetas del directorio y favoritos */
-    #dir-results,
-    #fav-results {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .dir-card {
-      background: rgba(6, 10, 20, 0.86);
-      border: 1px solid rgba(0, 245, 255, 0.24);
-      border-radius: 14px;
-      padding: 14px;
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45), inset 0 0 16px rgba(0, 245, 255, 0.03);
-      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
-      animation: fadeSlideIn 0.24s ease both;
-    }
-
-    .dir-card:hover {
-      transform: translateY(-2px);
-      border-color: rgba(0, 245, 255, 0.55);
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55), 0 0 16px rgba(0, 245, 255, 0.14);
-    }
-
-    .dir-card.featured {
-      border-color: rgba(255, 208, 0, 0.65);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), 0 0 18px rgba(255, 208, 0, 0.16);
-    }
-
-    .dir-card-head {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .dir-card-title {
-      font-family: 'Orbitron', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      line-height: 1.35;
-      color: var(--text-main);
-      word-break: break-word;
-    }
-
-    .dir-card-meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-      font-size: 11px;
-      color: var(--text-dim);
-    }
-
-    .dir-stat {
-      padding: 3px 8px;
-      border-radius: 7px;
-      background: rgba(0, 245, 255, 0.06);
-      border: 1px solid rgba(0, 245, 255, 0.14);
-      color: var(--text-main);
-    }
-
-    .dir-card-desc {
-      margin-top: 9px;
-      font-size: 12px;
-      line-height: 1.45;
-      color: var(--text-main);
-      opacity: 0.92;
-      white-space: pre-line;
-    }
-
-    .dir-card-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px solid rgba(0, 245, 255, 0.12);
-    }
-
-    .dir-card-actions .cyber-btn,
-    .dir-card-actions a.cyber-btn {
-      width: auto;
-      padding: 8px 12px;
-      font-size: 11px;
-    }
-
-        .mc-grid {
+    .mc-grid {
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -764,7 +675,7 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 245, 255, 0.18);
     }
 
-        /* Cuadrícula de 2 columnas en Directorio y Favoritos sin marco exterior extra */
+    /* Cuadrícula de 2 columnas en Directorio y Favoritos sin marco exterior extra */
     .dir-grid-2col,
     .fav-grid-2col {
       display: grid;
@@ -863,7 +774,7 @@
       text-align: center;
     }
 
-        .core-head-actions {
+    .core-head-actions {
       display: flex;
       align-items: center;
       gap: 8px;
@@ -981,7 +892,6 @@
       color: var(--text-dim);
       line-height: 1.35;
     }
-
   </style>
 </head>
 <body>
@@ -1003,7 +913,7 @@
       <div id="tier-badge" class="cyber-badge">Plan Gratis</div>
     </header>
 
-        <!-- 1. INICIO -->
+    <!-- 1. INICIO -->
     <section id="pane-home" class="view-pane active">
       <div class="cyber-card">
         <div class="card-head">
@@ -1073,7 +983,7 @@
       </section>
     </section>
 
-        <!-- 2. DIRECTORIO -->
+    <!-- 2. DIRECTORIO -->
     <section id="pane-directory" class="view-pane">
       <div class="cyber-card">
         <div class="card-head">
@@ -1092,30 +1002,30 @@
         <span id="dir-page-info" class="dir-page-label">Página 1 de 1</span>
         <button id="dir-next-page" type="button" class="cyber-btn cyber-btn-ghost">Siguiente ▶</button>
       </div>
+
       <section id="featured-carousel-section" class="cyber-card">
-  <div class="card-head">
-    <div class="card-heading">★ Destacados</div>
-  </div>
-  <div id="featured-carousel" class="h-scroll-track"></div>
-</section>
+        <div class="card-head">
+          <div class="card-heading">★ Destacados</div>
+        </div>
+        <div id="featured-carousel" class="h-scroll-track"></div>
+      </section>
 
-<!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
-<section id="news-slider-section" class="cyber-card">
-  <div class="card-head">
-    <div class="card-heading">📰 Noticias</div>
-  </div>
-  <div id="news-slider" class="h-scroll-track">
-    <article class="news-slide">
-      <div class="news-slide-title">Noticia 1 · Novedad ListaGolden</div>
-      <p class="news-slide-text">Edita este texto para publicar tu primer aviso o novedad.</p>
-    </article>
-    <article class="news-slide">
-      <div class="news-slide-title">Noticia 2 · Cuadrícula y paginación</div>
-      <p class="news-slide-text">Explora canales en bloques de 6 y despliega su descripción al tocar el título.</p>
-    </article>
-  </div>
-</section>
-
+      <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
+      <section id="news-slider-section" class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">📰 Noticias</div>
+        </div>
+        <div id="news-slider" class="h-scroll-track">
+          <article class="news-slide">
+            <div class="news-slide-title">Noticia 1 · Novedad ListaGolden</div>
+            <p class="news-slide-text">Edita este texto para publicar tu primer aviso o novedad.</p>
+          </article>
+          <article class="news-slide">
+            <div class="news-slide-title">Noticia 2 · Cuadrícula y paginación</div>
+            <p class="news-slide-text">Explora canales en bloques de 6 y despliega su descripción al tocar el título.</p>
+          </article>
+        </div>
+      </section>
     </section>
 
     <!-- 3. FAVORITOS -->
@@ -1126,7 +1036,7 @@
           <button id="btn-refresh-favs" type="button" class="cyber-btn cyber-btn-ghost">↻ ACTUALIZAR</button>
         </div>
         <input id="fav-search" type="search" placeholder="Filtrar favoritos por nombre, @usuario o categoría..." />
-        <div id="fav-results" style="margin-top: 12px;">
+        <div id="fav-results" class="fav-grid-2col" style="margin-top: 12px;">
           <p class="dim-note">Cargando canales favoritos...</p>
         </div>
       </div>
@@ -1206,7 +1116,7 @@
       </div>
     </section>
 
-       <!-- MODAL FLOTANTE DE ESTADÍSTICAS DEL CANAL -->
+    <!-- MODAL FLOTANTE DE ESTADÍSTICAS DEL CANAL -->
     <div id="mc-stats-modal" class="mc-modal-backdrop" aria-hidden="true">
       <div class="mc-modal-card" role="dialog" aria-modal="true" aria-labelledby="mc-modal-title">
         <div class="card-head" style="margin-bottom: 10px;">
@@ -1234,7 +1144,6 @@
         </div>
       </div>
     </div>
-    
   </div>
 
   <nav class="cyber-nav">
@@ -1273,9 +1182,9 @@
       } catch (_) {}
     }
 
-    // Fondo animado de partículas neón en Canvas
     (function initCyberParticles() {
       const canvas = document.getElementById("cyber-canvas");
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       let w = (canvas.width = window.innerWidth);
       let h = (canvas.height = window.innerHeight);
@@ -1321,7 +1230,6 @@
       step();
     })();
 
-        // Lógica jQuery + Mini App actions
     $(function () {
       let currentCategory = "__ALL__";
       let bootstrapState = null;
@@ -1337,15 +1245,21 @@
         byKey: new Map(),
       };
 
+      const DIR_PAGE_SIZE = 6;
+      let dirCurrentPage = 1;
+      let dirAllItems = [];
+
       const TODAY_KEY = "listagolden_voted_ids_" + new Date().toISOString().slice(0, 10);
       const votedTodayIds = new Set(
         JSON.parse(sessionStorage.getItem(TODAY_KEY) || "[]")
           .map(Number)
           .filter((n) => Number.isFinite(n) && n > 0)
-      );      
+      );
 
       function saveVotedTodayIds() {
-        sessionStorage.setItem(TODAY_KEY, JSON.stringify(Array.from(votedTodayIds)));
+        try {
+          sessionStorage.setItem(TODAY_KEY, JSON.stringify(Array.from(votedTodayIds)));
+        } catch (_) {}
       }
 
       function markChannelVoted(submissionId) {
@@ -1398,7 +1312,7 @@
         }, 3000);
       }
 
-            // --- 1. Persistencia del tema (#333333 vs oscuro) ---
+      // Persistencia del tema (#333333 vs oscuro)
       const THEME_STORAGE_KEY = "listagolden_theme_pref";
 
       function applyThemePref(isAlt333) {
@@ -1406,10 +1320,12 @@
         $("#theme-toggle-input").prop("checked", Boolean(isAlt333));
       }
 
-      // Al cargar la página: restaura el tema guardado
-      applyThemePref(localStorage.getItem(THEME_STORAGE_KEY) === "alt_333333");
+      try {
+        applyThemePref(localStorage.getItem(THEME_STORAGE_KEY) === "alt_333333");
+      } catch (_) {
+        applyThemePref(false);
+      }
 
-      // Al cambiar el switch: aplica y guarda en localStorage
       $("#theme-toggle-input").on("change", function () {
         const isAlt333 = $(this).is(":checked");
         applyThemePref(isAlt333);
@@ -1418,67 +1334,8 @@
         } catch (_) {}
       });
 
-      // --- 2. Carrusel táctil de Destacados (máx. 10, sin botones) ---
-      function renderFeaturedCarousel() {
-        const $track = $("#featured-carousel");
-        if (!$track.length) return;
-
-        const pool = []
-          .concat(Array.isArray(cachedDirectory) ? cachedDirectory : [])
-          .concat(Array.isArray(dirAllItems) ? dirAllItems : []);
-
-        const seen = new Set();
-        const featured = [];
-
-        pool.forEach((ch) => {
-          if (!ch || typeof ch !== "object") return;
-          const isFeat = Boolean(
-            ch.is_featured === true ||
-              ch.isFeatured === true ||
-              String(ch.is_featured || "").toLowerCase() === "true"
-          );
-          if (!isFeat) return;
-
-          const key = String(
-            ch.submission_id ?? ch.submissionId ?? ch.id ?? ch.channel_ref ?? ch.title ?? ""
-          );
-          if (seen.has(key)) return;
-          seen.add(key);
-          featured.push(ch);
-        });
-
-        const topTen = featured.slice(0, 10);
-        if (!topTen.length) {
-          $track.html('<p class="dim-note">Sin canales destacados por ahora.</p>');
-          return;
-        }
-
-        const html = topTen
-          .map((ch, idx) => {
-            const title = String(
-              ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
-            );
-            const cat = String(ch.category ?? ch.category_name ?? "General");
-            const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
-            const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
-
-            return `
-              <article class="featured-slide-card">
-                <span class="badge-featured">★ DESTACADO</span>
-                <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
-                <div class="item-sub">${escapeText(cat)} · ⚡ ${pts} pts (Nv.${lvl})</div>
-              </article>
-            `;
-          })
-          .join("");
-
-        $track.html(html);
-      }
-
-      // Pintado inicial del carrusel
-      renderFeaturedCarousel();
-
-            $("#user-line").css("cursor", "pointer").on("click", function () {
+      // Copiar ID al pulsar #user-line
+      $("#user-line").css("cursor", "pointer").on("click", function () {
         const textoActual = $(this).text().trim();
         const coincidencia = textoActual.match(/UID:\s*(\S+)|(\d{5,})/);
         const valorCopiar = coincidencia ? (coincidencia[1] || coincidencia[2]) : textoActual;
@@ -1539,10 +1396,6 @@
         });
       }
 
-            const DIR_PAGE_SIZE = 6;
-      let dirCurrentPage = 1;
-      let dirAllItems = [];
-
       function isChannelFeatured(ch) {
         return Boolean(
           ch &&
@@ -1561,6 +1414,57 @@
             spStatus === "active" ||
             spStatus === "activo"
         );
+      }
+
+      function renderFeaturedCarousel() {
+        const $track = $("#featured-carousel");
+        if (!$track.length) return;
+
+        const pool = []
+          .concat(Array.isArray(cachedDirectory) ? cachedDirectory : [])
+          .concat(Array.isArray(dirAllItems) ? dirAllItems : []);
+
+        const seen = new Set();
+        const featured = [];
+
+        pool.forEach((ch) => {
+          if (!ch || typeof ch !== "object") return;
+          if (!isChannelFeatured(ch)) return;
+
+          const key = String(
+            ch.submission_id ?? ch.submissionId ?? ch.id ?? ch.channel_ref ?? ch.title ?? ""
+          );
+          if (seen.has(key)) return;
+          seen.add(key);
+          featured.push(ch);
+        });
+
+        const topTen = featured.slice(0, 10);
+        if (!topTen.length) {
+          $track.html('<p class="dim-note">Sin canales destacados por ahora.</p>');
+          return;
+        }
+
+        const html = topTen
+          .map((ch, idx) => {
+            const title = String(
+              ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
+            );
+            const cat = String(ch.category ?? ch.category_name ?? "General");
+            const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
+            const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+
+            return `
+              <article class="featured-slide-card">
+                <span class="badge-featured">★ DESTACADO</span>
+                <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
+                <div class="item-sub">${escapeText(cat)} · ⚡ ${pts} pts (Nv.${lvl})</div>
+              </article>
+            `;
+          })
+          .join("");
+
+        $track.html(html);
       }
 
       function renderChannelCard2Col(rawCh, idx) {
@@ -1654,6 +1558,34 @@
         }
       }
 
+      function normalizeChannel(ch) {
+        const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
+        const usernameClean = String(rawUser).replace(/^@/, "").trim();
+        const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
+        const submissionId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+        const votedServer = Boolean(ch.voted_today ?? ch.has_voted_today ?? ch.votedToday);
+        if (votedServer && submissionId) {
+          markChannelVoted(submissionId);
+        }
+
+        return {
+          submissionId,
+          title: ch.title ?? ch.channel_title ?? ch.name ?? (usernameClean ? `@${usernameClean}` : "Canal sin título"),
+          category: ch.category ?? ch.category_name ?? "General",
+          description: ch.description ?? ch.bio ?? "",
+          usernameClean,
+          subscribersCount: subs,
+          voteLevel: ch.voteLevel ?? ch.vote_level ?? 1,
+          votePoints: ch.votePoints ?? ch.vote_points ?? ch.votes ?? 0,
+          isFeatured: Boolean(ch.isFeatured ?? ch.is_featured ?? ch.featured),
+          is_featured: Boolean(ch.is_featured ?? ch.isFeatured ?? ch.featured),
+          is_sponsored: Boolean(ch.is_sponsored ?? ch.isSponsored),
+          sponsored_status: ch.sponsored_status ?? ch.sponsor_status ?? "",
+          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite),
+          votedToday: votedServer || isChannelVoted(submissionId)
+        };
+      }
+
       async function loadDirectory(opts = {}) {
         const keepPage = Boolean(opts && opts.keepPage);
         const prevPage = dirCurrentPage;
@@ -1710,7 +1642,7 @@
           renderDirectoryPage();
         }
       });
-        
+
       function switchPane(pane) {
         $(".view-pane").removeClass("active");
         $(".nav-item").removeClass("active");
@@ -1760,7 +1692,7 @@
             await loadFavorites();
           }
           if ($("#pane-directory").hasClass("active")) {
-            await loadDirectory();
+            await loadDirectory({ keepPage: true });
           }
         } catch (err) {
           const msg = err && err.message ? err.message : "No se pudo registrar el voto";
@@ -2021,7 +1953,59 @@
         if (e.target === this) closeChannelStatsModal();
       });
 
-        function renderBootstrap() {
+      function renderUserProfileCard() {
+        const $target = $("#user-profile-details");
+        if (!$target.length) return;
+
+        const bs = bootstrapState && typeof bootstrapState === "object" ? bootstrapState : {};
+        const user = bs.user && typeof bs.user === "object" ? bs.user : {};
+        const tgSdkUser =
+          window.Telegram &&
+          window.Telegram.WebApp &&
+          window.Telegram.WebApp.initDataUnsafe
+            ? window.Telegram.WebApp.initDataUnsafe.user
+            : null;
+
+        const uid = user.telegram_id ?? user.id ?? (tgSdkUser && tgSdkUser.id) ?? "—";
+        const fullName =
+          [
+            user.first_name ?? (tgSdkUser && tgSdkUser.first_name),
+            user.last_name ?? (tgSdkUser && tgSdkUser.last_name),
+          ]
+            .filter(Boolean)
+            .join(" ") || "Sin nombre";
+
+        const rawUsername = user.username ?? (tgSdkUser && tgSdkUser.username) ?? "";
+        const usernameDisplay = rawUsername
+          ? `@${String(rawUsername).replace(/^@/, "")}`
+          : "Sin @username";
+
+        const planLabel = user.is_vip
+          ? user.plan_name || user.tier_name || "Plan PRO"
+          : user.plan_name || user.tier_name || "Plan Gratis";
+
+        const startRaw =
+          user.plan_started_at ?? user.subscription_start ?? user.vip_started_at ?? null;
+        const endRaw =
+          user.plan_expires_at ?? user.subscription_end ?? user.vip_expires_at ?? null;
+
+        const fmtDate = (val) => {
+          if (!val) return "—";
+          const d = new Date(val);
+          return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("es-ES");
+        };
+
+        $target.html(`
+          <div class="user-meta-item"><strong>Nombre:</strong> ${escapeText(fullName)}</div>
+          <div class="user-meta-item"><strong>Usuario:</strong> ${escapeText(usernameDisplay)}</div>
+          <div class="user-meta-item"><strong>ID Telegram:</strong> ${escapeText(uid)}</div>
+          <div class="user-meta-item"><strong>Plan activo:</strong> ${escapeText(planLabel)}</div>
+          <div class="user-meta-item"><strong>Fecha inicio:</strong> ${escapeText(fmtDate(startRaw))}</div>
+          <div class="user-meta-item"><strong>Fecha fin:</strong> ${escapeText(fmtDate(endRaw))}</div>
+        `);
+      }
+
+      function renderBootstrap() {
         if (!bootstrapState) return;
         const user = bootstrapState.user || {};
         const limits = user.limits || {};
@@ -2113,6 +2097,8 @@
         ].join("");
         $("#dir-chips").html(chipsHtml);
 
+        renderUserProfileCard();
+
         if (typeof renderMyChannelsSection === "function") {
           renderMyChannelsSection();
         }
@@ -2156,31 +2142,6 @@
         searchDebounce = setTimeout(loadDirectory, 250);
       });
 
-      function normalizeChannel(ch) {
-        const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
-        const usernameClean = String(rawUser).replace(/^@/, "").trim();
-        const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
-        const submissionId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-        const votedServer = Boolean(ch.voted_today ?? ch.has_voted_today ?? ch.votedToday);
-        if (votedServer && submissionId) {
-          markChannelVoted(submissionId);
-        }
-
-        return {
-          submissionId,
-          title: ch.title ?? ch.channel_title ?? ch.name ?? (usernameClean ? `@${usernameClean}` : "Canal sin título"),
-          category: ch.category ?? ch.category_name ?? "General",
-          description: ch.description ?? ch.bio ?? "",
-          usernameClean,
-          subscribersCount: subs,
-          voteLevel: ch.voteLevel ?? ch.vote_level ?? 1,
-          votePoints: ch.votePoints ?? ch.vote_points ?? ch.votes ?? 0,
-          isFeatured: Boolean(ch.isFeatured ?? ch.is_featured ?? ch.featured),
-          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite),
-          votedToday: votedServer || isChannelVoted(submissionId)
-        };
-      }
-
       function renderFavoritesList() {
         const $list = $("#fav-results");
         const q = String($("#fav-search").val() || "").trim().toLowerCase();
@@ -2198,60 +2159,7 @@
           return;
         }
 
-        const html = filtered
-          .map((ch) => {
-            const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-            const voted = isChannelVoted(rawId) || Boolean(ch.votedToday);
-            if (voted && rawId) markChannelVoted(rawId);
-
-            const tgLink = ch.usernameClean
-              ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
-                  ch.usernameClean
-                )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
-              : "";
-            const subsLabel =
-              ch.subscribersCount !== null && ch.subscribersCount !== undefined
-                ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-                : "Subs N/D";
-
-            return `
-              <article class="dir-card ${ch.isFeatured ? "featured" : ""}">
-                <div class="dir-card-head">
-                  <div class="dir-card-title">${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</div>
-                  <span class="tag-pill">${escapeText(ch.category)}</span>
-                </div>
-
-                <div class="dir-card-meta">
-                  <span class="dir-stat">👥 ${escapeText(subsLabel)}</span>
-                  <span class="dir-stat">⚡ Nv.${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} pts</span>
-                </div>
-
-                ${
-                  ch.description
-                    ? `<div class="dir-card-desc">${escapeText(ch.description)}</div>`
-                    : ""
-                }
-
-                <div class="dir-card-actions">
-                  <button
-                    type="button"
-                    class="cyber-btn btn-vote ${voted ? "is-voted" : ""}"
-                    data-id="${escapeText(rawId)}"
-                    ${voted ? "disabled" : ""}
-                  >${voted ? "✓ VOTADO" : "▲ VOTAR"}</button>
-                  <button
-                    type="button"
-                    class="cyber-btn cyber-btn-pink btn-remove-fav"
-                    data-id="${escapeText(rawId)}"
-                  >✕ QUITAR FAV</button>
-                  ${tgLink}
-                </div>
-              </article>
-            `;
-          })
-          .join("");
-
-        $list.html(html);
+        $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
       }
 
       async function loadFavorites() {
@@ -2315,7 +2223,7 @@
           }
 
           if ($("#pane-directory").hasClass("active")) {
-            await loadDirectory();
+            await loadDirectory({ keepPage: true });
           }
         } catch (err) {
           toast(err.message, "err");
@@ -2330,105 +2238,6 @@
       $("#dir-results").on("click", ".btn-fav", function () {
         toggleFavorite($(this).data("id"));
       });
-
-      async function loadDirectory() {
-        const $list = $("#dir-results");
-        $list.html('<p class="dim-note">Escaneando directorio...</p>');
-
-        const category =
-          currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
-        const query = String($("#dir-search").val() || "").trim();
-
-        try {
-          const res = await apiCall("miniapp_directory", {
-            category,
-            query,
-          });
-
-          const rawItems = Array.isArray(res.items)
-            ? res.items
-            : Array.isArray(res.channels)
-              ? res.channels
-              : [];
-
-          cachedDirectory = rawItems.map((item) => normalizeChannel(item));
-
-          if (!cachedDirectory.length) {
-            $list.html(
-              '<p class="dim-note">No se encontraron canales con esos filtros.</p>'
-            );
-            return;
-          }
-
-          const html = cachedDirectory
-            .map((ch) => {
-              const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-              const voted = isChannelVoted(rawId) || Boolean(ch.votedToday);
-              if (voted && rawId) markChannelVoted(rawId);
-
-              const isFav =
-                Boolean(ch.is_favorite) || favoriteIds.has(String(rawId));
-
-              const tgLink = ch.usernameClean
-                ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
-                    ch.usernameClean
-                  )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
-                : "";
-
-              const subsLabel =
-                ch.subscribersCount !== null && ch.subscribersCount !== undefined
-                  ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-                  : "Subs N/D";
-
-              const favBtnClass = isFav
-                ? "cyber-btn cyber-btn-pink btn-fav"
-                : "cyber-btn cyber-btn-ghost btn-fav";
-              const favBtnLabel = isFav ? "★ FAVORITO" : "☆ FAV";
-
-              return `
-                <article class="dir-card ${ch.isFeatured ? "featured" : ""}">
-                  <div class="dir-card-head">
-                    <div class="dir-card-title">${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</div>
-                    <span class="tag-pill">${escapeText(ch.category)}</span>
-                  </div>
-
-                  <div class="dir-card-meta">
-                    <span class="dir-stat">👥 ${escapeText(subsLabel)}</span>
-                    <span class="dir-stat">⚡ Nv.${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} pts</span>
-                  </div>
-
-                  ${
-                    ch.description
-                      ? `<div class="dir-card-desc">${escapeText(ch.description)}</div>`
-                      : ""
-                  }
-
-                  <div class="dir-card-actions">
-                    <button
-                      type="button"
-                      class="cyber-btn btn-vote ${voted ? "is-voted" : ""}"
-                      data-id="${escapeText(rawId)}"
-                      ${voted ? "disabled" : ""}
-                    >${voted ? "✓ VOTADO" : "▲ VOTAR"}</button>
-                    <button
-                      type="button"
-                      class="${favBtnClass}"
-                      data-id="${escapeText(rawId)}"
-                    >${favBtnLabel}</button>
-                    ${tgLink}
-                  </div>
-                </article>
-              `;
-            })
-            .join("");
-
-          $list.html(html);
-        } catch (err) {
-          $list.html(
-            `<p class="dim-note">Error cargando directorio: ${escapeText(err.message)}</p>`
-          );
-        }
-      }
 
       $("#form-submit-channel").on("submit", async function (e) {
         e.preventDefault();
@@ -2548,6 +2357,9 @@
       });
 
       // Arranque inicial
+      renderUserProfileCard();
+      renderFeaturedCarousel();
+
       if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         const u = tg.initDataUnsafe.user;
         $("#user-line").text(`${u.first_name || u.username || "USER"} // UID:${u.id}`);
