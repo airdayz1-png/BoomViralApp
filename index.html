@@ -1475,55 +1475,120 @@
       }
 
       function renderFeaturedCarousel() {
-        const $track = $("#featured-carousel");
-        if (!$track.length) return;
+  const $track = $("#featured-carousel");
+  if (!$track.length) return;
 
-        const pool = []
-          .concat(Array.isArray(cachedDirectory) ? cachedDirectory : [])
-          .concat(Array.isArray(dirAllItems) ? dirAllItems : []);
+  const pool = []
+    .concat(Array.isArray(cachedDirectory) ? cachedDirectory : [])
+    .concat(Array.isArray(dirAllItems) ? dirAllItems : []);
 
-        const seen = new Set();
-        const featured = [];
+  const seen = new Set();
+  const featured = [];
 
-        pool.forEach((ch) => {
-          if (!ch || typeof ch !== "object") return;
-          if (!isChannelFeatured(ch)) return;
+  pool.forEach((ch) => {
+    if (!ch || typeof ch !== "object") return;
+    if (!isChannelFeatured(ch)) return;
 
-          const key = String(
-            ch.submission_id ?? ch.submissionId ?? ch.id ?? ch.channel_ref ?? ch.title ?? ""
-          );
-          if (seen.has(key)) return;
-          seen.add(key);
-          featured.push(ch);
-        });
+    const key = String(
+      ch.submission_id ?? ch.submissionId ?? ch.id ?? ch.channel_ref ?? ch.title ?? ""
+    );
+    if (seen.has(key)) return;
+    seen.add(key);
+    featured.push(ch);
+  });
 
-        const topTen = featured.slice(0, 10);
-        if (!topTen.length) {
-          $track.html('<p class="dim-note">Sin canales destacados por ahora.</p>');
-          return;
-        }
+  const topTen = featured.slice(0, 10);
+  if (!topTen.length) {
+    $track.html('<p class="dim-note">Sin canales destacados por ahora.</p>');
+    return;
+  }
 
-        const html = topTen
-          .map((ch, idx) => {
-            const title = String(
-              ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
-            );
-            const cat = String(ch.category ?? ch.category_name ?? "General");
-            const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
-            const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+  const html = topTen
+    .map((ch, idx) => {
+      const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
+      const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
+      const title = String(
+        ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
+      );
+      const cat = String(ch.category ?? ch.category_name ?? "General");
+      const subsRaw =
+        ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? ch.members_count;
+      const subsText =
+        subsRaw !== null && subsRaw !== undefined && subsRaw !== ""
+          ? `${Number(subsRaw).toLocaleString("es-ES")} subs`
+          : "Subs N/D";
+      const pts = Number(ch.vote_points ?? ch.votePoints ?? ch.votes ?? 0);
+      const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+      const voted = subId > 0 && isChannelVoted(subId);
+      const isFav = Boolean(
+        ch.is_favorite ?? (subId > 0 && favoriteIds.has(String(subId)))
+      );
 
-            return `
-              <article class="featured-slide-card">
-                <span class="badge-featured">★ DESTACADO</span>
-                <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
-                <div class="item-sub">${escapeText(cat)} · ⚡ ${pts} pts (Nv.${lvl})</div>
-              </article>
-            `;
-          })
-          .join("");
+      const rawRef = String(
+        ch.url ??
+          ch.channel_url ??
+          ch.invite_link ??
+          ch.ref ??
+          ch.channel_ref ??
+          ch.username ??
+          ""
+      ).trim();
+      const cleanUser = String(
+        ch.username ?? ch.username_clean ?? ch.usernameClean ?? ""
+      )
+        .replace(/^@/, "")
+        .trim();
+      const channelUrl = rawRef.startsWith("http")
+        ? rawRef
+        : normalizeChannelUrl(rawRef, cleanUser);
 
-        $track.html(html);
-      }
+      const openBtnHtml = channelUrl
+        ? `<a
+            href="${escapeText(channelUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="cyber-btn cyber-btn-ghost btn-open-channel"
+            style="text-decoration:none;"
+            data-id="${subId > 0 ? subId : ""}"
+            data-channel-id="${escapeText(String(channelId))}"
+            data-ref="${escapeText(rawRef)}"
+          >🔗 Abrir</a>`
+        : "";
+
+      const voteBtnHtml =
+        subId > 0
+          ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
+              voted ? "is-voted" : ""
+            }" data-id="${subId}" ${voted ? "disabled" : ""}>${
+              voted ? "✓ VOTADO" : "▲ VOTAR"
+            }</button>`
+          : "";
+
+      const favBtnHtml =
+        subId > 0
+          ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">${
+              isFav ? "★" : "☆"
+            }</button>`
+          : "";
+
+      return `
+        <article class="featured-slide-card">
+          <span class="badge-featured">★ DESTACADO</span>
+          <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
+          <div class="item-sub">${escapeText(cat)} · 👥 ${escapeText(subsText)}</div>
+          <div class="item-sub">⚡ ${pts} pts (Nv.${lvl})</div>
+          <div class="mc-card-actions">
+            ${openBtnHtml}
+            ${voteBtnHtml}
+            ${favBtnHtml}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  $track.html(html);
+}
 
       function normalizeChannelUrl(rawRef, username) {
         const cleanUser = String(username || rawRef || "").replace(/^@/, "").trim();
@@ -1931,9 +1996,9 @@ $("#news-detail-modal").on("click", function (e) {
         }
       }
 
-      $("#dir-results").on("click", ".btn-vote", function () {
-        handleVoteChannel($(this).data("id"), $(this));
-      });
+      $("#dir-results, #fav-results, #featured-carousel").on("click", ".btn-vote", function () {
+  handleVoteChannel($(this).data("id"), $(this));
+});
 
       $("#fav-results").on("click", ".btn-vote", function () {
         handleVoteChannel($(this).data("id"), $(this));
@@ -2455,9 +2520,10 @@ $("#news-detail-modal").on("click", function (e) {
       $("#fav-results").on("click", ".btn-remove-fav", function () {
         toggleFavorite($(this).data("id"));
       });
-      $("#dir-results").on("click", ".btn-fav", function () {
-        toggleFavorite($(this).data("id"));
-      });
+      
+$("#dir-results, #featured-carousel").on("click", ".btn-fav", function () {
+  toggleFavorite($(this).data("id"));
+});
 
       $("#form-submit-channel").on("submit", async function (e) {
         e.preventDefault();
