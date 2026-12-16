@@ -568,6 +568,14 @@
     }
 
     /* Contenedor de tarjetas del directorio */
+    #dir-results,
+#fav-results {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 10px;
+}
+    
 #dir-results {
   display: flex;
   flex-direction: column;
@@ -979,6 +987,39 @@
         $("#wrap-hours").toggle(mode === "every_hours");
       });
 
+      async function voteChannel(submissionId) {
+  const cleanId = Number(submissionId);
+  if (!Number.isFinite(cleanId) || cleanId <= 0) {
+    toast("Canal no válido para votar", "err");
+    return;
+  }
+
+  try {
+    const res = await apiCall("vote_directory_channel", { submission_id: cleanId });
+    toast(
+      res.message || `Voto registrado (Nv.${res.vote_level ?? 1} · ${res.vote_points ?? 0} pts)`,
+      "ok"
+    );
+
+    if ($("#pane-favorites").hasClass("active") && typeof loadFavorites === "function") {
+      await loadFavorites();
+    }
+    if ($("#pane-directory").hasClass("active") && typeof loadDirectory === "function") {
+      await loadDirectory();
+    }
+  } catch (err) {
+    toast(err.message, "err");
+  }
+}
+
+$("#fav-results").on("click", ".btn-vote", function () {
+  voteChannel($(this).data("id"));
+});
+
+$("#dir-results").on("click", ".btn-vote", function () {
+  voteChannel($(this).data("id"));
+});
+      
       function renderBootstrap() {
   if (!bootstrapState) return;
   const user = bootstrapState.user || {};
@@ -1098,6 +1139,36 @@
         searchDebounce = setTimeout(loadDirectory, 250);
       });
 
+      async function handleVoteChannel(submissionId) {
+  const cleanId = Number(submissionId);
+  if (!Number.isFinite(cleanId) || cleanId <= 0) {
+    toast("Canal no válido para votar", "err");
+    return;
+  }
+
+  try {
+    const res = await apiCall("vote_directory_channel", { submission_id: cleanId });
+    toast(res.message || "Voto actualizado", "ok");
+
+    if ($("#pane-directory").hasClass("active")) {
+      await loadDirectory();
+    }
+    if ($("#pane-favorites").hasClass("active") && typeof loadFavorites === "function") {
+      await loadFavorites();
+    }
+  } catch (err) {
+    toast(err.message, "err");
+  }
+}
+
+$("#dir-results").on("click", ".btn-vote", function () {
+  handleVoteChannel($(this).data("id"));
+});
+
+$("#fav-results").on("click", ".btn-vote", function () {
+  handleVoteChannel($(this).data("id"));
+});
+      
       function normalizeChannel(ch) {
         const rawUser = ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
         const usernameClean = String(rawUser).replace(/^@/, "").trim();
@@ -1261,74 +1332,101 @@
         toggleFavorite($(this).data("id"));
       });
 
-      async function loadDirectory() {
-        const $list = $("#dir-results");
-        const query = ($("#dir-search").val() || "").trim();
-        $list.html('<p class="dim-note">Escaneando directorio...</p>');
+     async function loadDirectory() {
+  const $list = $("#dir-results");
+  $list.html('<p class="dim-note">Escaneando directorio...</p>');
 
-        try {
-          const res = await apiCall("miniapp_directory", {
-            category: currentCategory === "__ALL__" ? "all" : currentCategory,
-            query
-          });
+  const category =
+    currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
+  const query = String($("#dir-search").val() || "").trim();
 
-          const rawList = Array.isArray(res.channels)
-            ? res.channels
-            : Array.isArray(res.items)
-            ? res.items
-            : Array.isArray(res.data)
-            ? res.data
-            : [];
+  try {
+    const res = await apiCall("miniapp_directory", {
+      category,
+      query,
+    });
 
-          const channels = rawList.map(normalizeChannel);
+    const rawItems = Array.isArray(res.items)
+      ? res.items
+      : Array.isArray(res.channels)
+        ? res.channels
+        : [];
 
-          if (!channels.length) {
-            $list.html(
-              '<p class="dim-note">Sin canales coincidentes en el sector.</p>'
-            );
-            return;
-          }
+    const channels = rawItems.map((item) => normalizeChannel(item));
 
-          const html = channels
-            .map((ch) => {
-              const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-              const isFav = Boolean(ch.is_favorite ?? ch.isFavorite);
-              const tgLink = ch.usernameClean
-                ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
-                    ch.usernameClean
-                  )}" target="_blank">@${escapeText(ch.usernameClean)}</a>`
-                : "";
-              const subsLabel =
-                ch.subscribersCount !== null && ch.subscribersCount !== undefined
-                  ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-                  : "Subs N/D";
-              return `
-                  <div class="cyber-item">
-                    <div class="item-top">
-                      <span>${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</span>
-                      <span class="tag-pill">LVL ${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} PTS</span>
-                    </div>
-                    <div class="item-sub">${escapeText(ch.category)} // ${escapeText(subsLabel)}</div>
-                    <div class="item-desc">${escapeText(ch.description)}</div>
-                    <div class="btn-row">
-                      <button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${escapeText(
-                        rawId
-                      )}">▲ VOTAR</button>
-                      <button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${escapeText(
-                        rawId
-                      )}">${isFav ? "★ GUARDADO" : "☆ FAVORITO"}</button>
-                      ${tgLink}
-                    </div>
-                  </div>
-                `;
-            })
-            .join("");
+    if (!channels.length) {
+      $list.html(
+        '<p class="dim-note">No se encontraron canales con esos filtros.</p>'
+      );
+      return;
+    }
 
-          $list.html(html);
-        } catch (err) {
-          $list.html(`<p class="dim-note">Error al escanear directorio: ${escapeText(err.message)}</p>`);
-        }
-      }
+    const html = channels
+      .map((ch) => {
+        const rawId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+        const isFav =
+          Boolean(ch.is_favorite) ||
+          (typeof favoriteIds !== "undefined" && favoriteIds.has(String(rawId)));
+
+        const tgLink = ch.usernameClean
+          ? `<a class="cyber-btn cyber-btn-ghost" style="text-decoration:none;" href="https://t.me/${escapeText(
+              ch.usernameClean
+            )}" target="_blank" rel="noopener noreferrer">@${escapeText(ch.usernameClean)}</a>`
+          : "";
+
+        const subsLabel =
+          ch.subscribersCount !== null && ch.subscribersCount !== undefined
+            ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+            : "Subs N/D";
+
+        const favBtnClass = isFav
+          ? "cyber-btn cyber-btn-pink btn-fav"
+          : "cyber-btn cyber-btn-ghost btn-fav";
+        const favBtnLabel = isFav ? "★ FAVORITO" : "☆ FAV";
+
+        return `
+          <article class="dir-card ${ch.isFeatured ? "featured" : ""}">
+            <div class="dir-card-head">
+              <div class="dir-card-title">${ch.isFeatured ? "★ " : ""}${escapeText(ch.title)}</div>
+              <span class="tag-pill">${escapeText(ch.category)}</span>
+            </div>
+
+            <div class="dir-card-meta">
+              <span class="dir-stat">👥 ${escapeText(subsLabel)}</span>
+              <span class="dir-stat">⚡ Nv.${escapeText(ch.voteLevel)} · ${escapeText(ch.votePoints)} pts</span>
+            </div>
+
+            ${
+              ch.description
+                ? `<div class="dir-card-desc">${escapeText(ch.description)}</div>`
+                : ""
+            }
+
+            <div class="dir-card-actions">
+              <button
+                type="button"
+                class="cyber-btn btn-vote"
+                data-id="${escapeText(rawId)}"
+              >▲ VOTAR</button>
+              <button
+                type="button"
+                class="${favBtnClass}"
+                data-id="${escapeText(rawId)}"
+              >${favBtnLabel}</button>
+              ${tgLink}
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    $list.html(html);
+  } catch (err) {
+    $list.html(
+      `<p class="dim-note">Error cargando directorio: ${escapeText(err.message)}</p>`
+    );
+  }
+}
 
       $("#dir-results").on("click", ".btn-vote", async function () {
         const id = $(this).data("id");
@@ -1373,7 +1471,10 @@
 
       function renderLoopItems() {
         const $container = $("#loop-list");
-        const posts = (bootstrapState && bootstrapState.posts) || [];
+        const posts =
+          (bootstrapState && Array.isArray(bootstrapState.posts) && bootstrapState.posts) ||
+          (Array.isArray(window.currentPosts) ? window.currentPosts : []);
+
         if (!posts.length) {
           $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
           return;
@@ -1412,19 +1513,35 @@
         e.preventDefault();
         const $btn = $("#btn-create-loop").prop("disabled", true);
         try {
-          await apiCall("miniapp_create_loop_posts", {
-            body_text: ($("#loop-body").val() || "").trim(),
+          const bodyText = ($("#loop-body").val() || "").trim();
+          const buttonText = ($("#loop-btn-text").val() || "").trim();
+          const buttonUrl = ($("#loop-btn-url").val() || "").trim();
+          const buttonsJson =
+            buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
+          const linkedChannels =
+            (bootstrapState && Array.isArray(bootstrapState.linked_channels) && bootstrapState.linked_channels) ||
+            (Array.isArray(window.currentChannels) ? window.currentChannels : []);
+          const targetChatIds = linkedChannels
+            .map((ch) => Number(ch.chat_id ?? ch.chatId ?? ch.id))
+            .filter(Number.isFinite);
+
+          await apiCall("save_post", {
+            title: bodyText.slice(0, 60) || "Post LOOP",
+            body_text: bodyText,
             loop_mode: $("#loop-mode").val(),
             daily_repeats: Number($("#loop-daily").val() || 1),
             interval_hours: Number($("#loop-hours").val() || 12),
-            button_text: ($("#loop-btn-text").val() || "").trim(),
-            button_url: ($("#loop-btn-url").val() || "").trim()
+            buttons_json: buttonsJson,
+            target_chat_ids: targetChatIds,
+            is_active: true
           });
+
           toast("Post LOOP desplegado", "ok");
           this.reset();
           $("#wrap-daily").show();
           $("#wrap-hours").hide();
           await syncAll();
+          renderLoopItems();
         } catch (err) {
           toast(err.message, "err");
         } finally {
@@ -1433,13 +1550,20 @@
       });
 
       $("#loop-list").on("click", ".btn-loop-toggle", async function () {
-        const id = $(this).data("id");
+        const $btn = $(this);
+        const id = $btn.data("id");
+        if (!id || $btn.prop("disabled")) return;
+
+        $btn.prop("disabled", true);
         try {
-          const res = await apiCall("miniapp_toggle_loop_posts", { post_id: id });
+          const res = await apiCall("miniapp_toggle_post_loop", { post_id: id });
           toast(res.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
           await syncAll();
+          renderLoopItems();
         } catch (err) {
           toast(err.message, "err");
+        } finally {
+          $btn.prop("disabled", false);
         }
       });
 
