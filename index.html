@@ -664,6 +664,106 @@
       padding: 8px 12px;
       font-size: 11px;
     }
+
+        .mc-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .mc-card {
+      background: rgba(5, 7, 13, 0.78);
+      border: 1px solid rgba(0, 245, 255, 0.2);
+      border-radius: 13px;
+      padding: 12px;
+    }
+
+    .mc-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mc-card-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .mc-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .mc-pill {
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(0, 245, 255, 0.07);
+      border: 1px solid rgba(0, 245, 255, 0.16);
+      color: var(--text-main);
+    }
+
+    .mc-pill.gold {
+      background: rgba(255, 208, 0, 0.14);
+      border-color: rgba(255, 208, 0, 0.5);
+      color: var(--neon-gold);
+    }
+
+    .mc-pill.pink {
+      background: rgba(255, 0, 127, 0.15);
+      border-color: rgba(255, 0, 127, 0.5);
+      color: #ff80bf;
+    }
+
+    .mc-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid rgba(0, 245, 255, 0.12);
+    }
+
+    .mc-card-actions .cyber-btn,
+    .mc-card-actions a.cyber-btn {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 10px;
+    }
+
+    .mc-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(2, 4, 10, 0.82);
+      backdrop-filter: blur(8px);
+    }
+
+    .mc-modal-backdrop.open {
+      display: flex;
+    }
+
+    .mc-modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-panel-solid);
+      border: 1px solid rgba(0, 245, 255, 0.45);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 245, 255, 0.18);
+    }
+
   </style>
 </head>
 <body>
@@ -719,6 +819,26 @@
         </div>
         <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
+      <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
+    <section id="my-channels-section" class="cyber-card" style="display: none;">
+      <div class="card-head">
+        <div class="card-heading">📺 Mis Canales</div>
+      </div>
+
+      <div id="my-channels-tabs" class="chip-bar" role="tablist">
+        <button type="button" class="cyber-chip active" data-mctab="linked">
+          Vinculados (<span id="mc-count-linked">0</span>)
+        </button>
+        <button type="button" class="cyber-chip" data-mctab="published">
+          Publicados (<span id="mc-count-published">0</span>)
+        </button>
+        <button type="button" class="cyber-chip" data-mctab="rejected">
+          Rechazados (<span id="mc-count-rejected">0</span>)
+        </button>
+      </div>
+
+      <div id="my-channels-list" class="mc-grid"></div>
+    </section>
     </section>
 
     <!-- 2. DIRECTORIO -->
@@ -822,6 +942,36 @@
         </div>
       </div>
     </section>
+
+       <!-- MODAL FLOTANTE DE ESTADÍSTICAS DEL CANAL -->
+    <div id="mc-stats-modal" class="mc-modal-backdrop" aria-hidden="true">
+      <div class="mc-modal-card" role="dialog" aria-modal="true" aria-labelledby="mc-modal-title">
+        <div class="card-head" style="margin-bottom: 10px;">
+          <div id="mc-modal-title" class="card-heading">📊 Estadísticas del Canal</div>
+          <button id="mc-modal-close" type="button" class="cyber-btn cyber-btn-ghost" aria-label="Cerrar">✕</button>
+        </div>
+        <div id="mc-modal-sub" class="item-sub" style="margin-bottom: 12px;"></div>
+        <div class="hud-grid">
+          <div class="hud-cell">
+            <div class="hud-label">Vistas en Directorio</div>
+            <div id="mc-stat-views" class="hud-value cyan">0</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Usuarios en Favoritos</div>
+            <div id="mc-stat-favs" class="hud-value">0</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Visitas al Enlace</div>
+            <div id="mc-stat-clicks" class="hud-value cyan">0</div>
+          </div>
+          <div class="hud-cell">
+            <div class="hud-label">Puntos y Nivel</div>
+            <div id="mc-stat-points-level" class="hud-value">0 pts · Nv.1</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
   </div>
 
   <nav class="cyber-nav">
@@ -908,7 +1058,7 @@
       step();
     })();
 
-    // Lógica jQuery + Mini App actions
+        // Lógica jQuery + Mini App actions
     $(function () {
       let currentCategory = "__ALL__";
       let bootstrapState = null;
@@ -916,6 +1066,13 @@
       let favoriteIds = new Set();
       let cachedFavorites = [];
       let cachedDirectory = [];
+      let activeMyChannelsTab = "linked";
+      let myChannelsCache = {
+        linked: [],
+        published: [],
+        rejected: [],
+        byKey: new Map(),
+      };
 
       const TODAY_KEY = "listagolden_voted_ids_" + new Date().toISOString().slice(0, 10);
       const votedTodayIds = new Set(
@@ -1018,7 +1175,7 @@
                 (parsed && (parsed.error || parsed.message)) ||
                 `Fallo de red (${xhr.status || "sin conexión"})`;
               reject(new Error(msg));
-            }
+            },
           });
         });
       }
@@ -1095,7 +1252,245 @@
         handleVoteChannel($(this).data("id"), $(this));
       });
 
-      function renderBootstrap() {
+      function normalizeChannelUrl(rawRef, username) {
+        const cleanUser = String(username || rawRef || "").replace(/^@/, "").trim();
+        if (cleanUser && !/^-?\d+$/.test(cleanUser)) {
+          return `https://t.me/${cleanUser}`;
+        }
+        return "";
+      }
+
+      function buildMyChannelsData() {
+        const linkedRaw =
+          bootstrapState && Array.isArray(bootstrapState.linked_channels)
+            ? bootstrapState.linked_channels
+            : Array.isArray(window.currentChannels)
+              ? window.currentChannels
+              : [];
+
+        const subsRaw =
+          bootstrapState && Array.isArray(bootstrapState.submissions)
+            ? bootstrapState.submissions
+            : bootstrapState && Array.isArray(bootstrapState.channel_submissions)
+              ? bootstrapState.channel_submissions
+              : [];
+
+        const byKey = new Map();
+
+        const linkedItems = linkedRaw.map((ch, idx) => {
+          const usernameClean = String(ch.channel_username ?? ch.username ?? "")
+            .replace(/^@/, "")
+            .trim();
+          const title =
+            ch.channel_title ??
+            ch.title ??
+            (usernameClean ? `@${usernameClean}` : `Canal ${ch.chat_id ?? idx + 1}`);
+          const ref =
+            ch.channel_ref ?? (usernameClean ? `@${usernameClean}` : String(ch.chat_id ?? ""));
+          const key = String(ch.id ?? ch.chat_id ?? ref ?? `linked_${idx}`);
+          const item = {
+            key,
+            submissionId: ch.submission_id ?? ch.submissionId ?? null,
+            title,
+            ref,
+            usernameClean,
+            url: normalizeChannelUrl(ref, usernameClean),
+            category: ch.category ?? ch.category_name ?? "General",
+            subscribersCount: ch.subscribers_count ?? ch.subscribersCount ?? null,
+            isFeatured: Boolean(ch.is_featured ?? ch.isFeatured),
+            sponsoredStatus: ch.sponsored_status ?? (ch.is_sponsored ? "active" : "no"),
+            votePoints: Number(ch.vote_points ?? ch.votePoints ?? ch.votes ?? 0),
+            voteLevel: Number(ch.vote_level ?? ch.voteLevel ?? 1),
+            directoryViews: Number(ch.directory_views ?? ch.views_count ?? ch.views ?? 0),
+            favoritesCount: Number(ch.favorites_count ?? ch.fav_count ?? 0),
+            linkClicks: Number(ch.link_clicks ?? ch.clicks_count ?? ch.clicks ?? 0),
+          };
+          byKey.set(key, item);
+          return item;
+        });
+
+        const publishedItems = [];
+        const rejectedItems = [];
+
+        subsRaw.forEach((sub, idx) => {
+          const rawRef = String(sub.channel_ref ?? sub.channel_username ?? sub.title ?? "").trim();
+          const usernameClean = rawRef.replace(/^@/, "").trim();
+          const title =
+            sub.title ??
+            sub.channel_title ??
+            (usernameClean ? `@${usernameClean}` : `Envío #${sub.id ?? idx + 1}`);
+          const status = String(sub.status ?? "").toLowerCase();
+          const key = String(sub.id ?? rawRef ?? `sub_${idx}`);
+
+          const item = {
+            key,
+            submissionId: sub.id ?? null,
+            title,
+            ref: rawRef,
+            usernameClean,
+            url: normalizeChannelUrl(rawRef, usernameClean),
+            category: sub.category ?? sub.category_name ?? "General",
+            subscribersCount: sub.subscribers_count ?? sub.subscribersCount ?? null,
+            isFeatured: Boolean(sub.is_featured ?? sub.isFeatured),
+            sponsoredStatus: sub.sponsored_status ?? (sub.is_sponsored ? "active" : "no"),
+            votePoints: Number(sub.vote_points ?? sub.votePoints ?? sub.votes ?? 0),
+            voteLevel: Number(sub.vote_level ?? sub.voteLevel ?? 1),
+            directoryViews: Number(sub.directory_views ?? sub.views_count ?? sub.views ?? 0),
+            favoritesCount: Number(sub.favorites_count ?? sub.fav_count ?? 0),
+            linkClicks: Number(sub.link_clicks ?? sub.clicks_count ?? sub.clicks ?? 0),
+          };
+
+          if (!byKey.has(key)) {
+            byKey.set(key, item);
+          }
+
+          if (status === "published" || status === "approved") {
+            publishedItems.push(item);
+          } else if (status === "rejected") {
+            rejectedItems.push(item);
+          }
+        });
+
+        return {
+          hasAny: linkedRaw.length > 0 || subsRaw.length > 0,
+          linked: linkedItems,
+          published: publishedItems,
+          rejected: rejectedItems,
+          byKey,
+        };
+      }
+
+      function renderMyChannelsSection() {
+        const data = buildMyChannelsData();
+        myChannelsCache = data;
+
+        const $section = $("#my-channels-section");
+        if (!data.hasAny) {
+          $section.hide();
+          return;
+        }
+
+        $section.show();
+        $("#mc-count-linked").text(data.linked.length);
+        $("#mc-count-published").text(data.published.length);
+        $("#mc-count-rejected").text(data.rejected.length);
+
+        const list =
+          activeMyChannelsTab === "published"
+            ? data.published
+            : activeMyChannelsTab === "rejected"
+              ? data.rejected
+              : data.linked;
+
+        const $list = $("#my-channels-list");
+        if (!list.length) {
+          $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
+          return;
+        }
+
+        const html = list
+          .map((ch) => {
+            const subsText =
+              ch.subscribersCount !== null && ch.subscribersCount !== undefined
+                ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+                : "Subs N/D";
+
+            const sponsoredLabel =
+              ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused"
+                ? `📢 ${ch.sponsoredStatus}`
+                : "Patrocinado: No";
+
+            const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
+
+            const linkBtn = ch.url
+              ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(
+                  ch.url
+                )}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(
+                  ch.key
+                )}" data-subid="${escapeText(ch.submissionId ?? "")}">🔗 Abrir canal</a>`
+              : "";
+
+            return `
+              <article class="mc-card">
+                <div class="mc-card-top">
+                  <div class="mc-card-title">${escapeText(ch.title)}</div>
+                  <span class="tag-pill">${escapeText(ch.category)}</span>
+                </div>
+
+                <div class="mc-badges">
+                  <span class="mc-pill">👥 ${escapeText(subsText)}</span>
+                  <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
+                  <span class="mc-pill ${
+                    ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused" ? "pink" : ""
+                  }">${escapeText(sponsoredLabel)}</span>
+                  <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(
+                    ch.voteLevel
+                  )}</span>
+                </div>
+
+                <div class="mc-card-actions">
+                  ${linkBtn}
+                  <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(
+                    ch.key
+                  )}">📊 Ver estadísticas</button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+
+        $list.html(html);
+      }
+
+      function openChannelStatsModal(key) {
+        const item = myChannelsCache.byKey.get(String(key));
+        if (!item) return;
+
+        $("#mc-modal-title").text(`📊 ${item.title}`);
+        $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
+        $("#mc-stat-views").text(Number(item.directoryViews || 0).toLocaleString("es-ES"));
+        $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
+        $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
+        $("#mc-stat-points-level").text(
+          `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
+        );
+
+        $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
+      }
+
+      function closeChannelStatsModal() {
+        $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
+      }
+
+      $("#my-channels-tabs").on("click", ".cyber-chip", function () {
+        activeMyChannelsTab = String($(this).data("mctab") || "linked");
+        $("#my-channels-tabs .cyber-chip").removeClass("active");
+        $(this).addClass("active");
+        renderMyChannelsSection();
+      });
+
+      $("#my-channels-list").on("click", ".mc-stats-btn", function () {
+        openChannelStatsModal($(this).data("key"));
+      });
+
+      $("#my-channels-list").on("click", ".mc-link-btn", function () {
+        const key = String($(this).data("key") || "");
+        const subId = Number($(this).data("subid") || 0);
+        const item = myChannelsCache.byKey.get(key);
+        if (item) {
+          item.linkClicks = Number(item.linkClicks || 0) + 1;
+        }
+        if (Number.isFinite(subId) && subId > 0) {
+          apiCall("track_channel_link_click", { submission_id: subId }).catch(() => {});
+        }
+      });
+
+      $("#mc-modal-close").on("click", closeChannelStatsModal);
+      $("#mc-stats-modal").on("click", function (e) {
+        if (e.target === this) closeChannelStatsModal();
+      });
+
+        function renderBootstrap() {
         if (!bootstrapState) return;
         const user = bootstrapState.user || {};
         const limits = user.limits || {};
@@ -1104,10 +1499,15 @@
         const categories = bootstrapState.categories || [];
         const sym = bootstrapState.coin_symbol || user.coin_symbol || "GLD";
 
-        const tgSdkUser = window.Telegram?.WebApp?.initDataUnsafe?.user;
-        const uid = user.telegram_id ?? user.id ?? tgSdkUser?.id ?? null;
-        const firstName = user.first_name ?? tgSdkUser?.first_name ?? null;
-        const username = user.username ?? tgSdkUser?.username ?? null;
+        const tgSdkUser =
+          window.Telegram &&
+          window.Telegram.WebApp &&
+          window.Telegram.WebApp.initDataUnsafe
+            ? window.Telegram.WebApp.initDataUnsafe.user
+            : null;
+        const uid = user.telegram_id ?? user.id ?? (tgSdkUser && tgSdkUser.id) ?? null;
+        const firstName = user.first_name ?? (tgSdkUser && tgSdkUser.first_name) ?? null;
+        const username = user.username ?? (tgSdkUser && tgSdkUser.username) ?? null;
 
         const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
         $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
@@ -1159,24 +1559,35 @@
             categories
               .map(
                 (c) =>
-                  `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</option>`
+                  `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
+                    c.name
+                  )}</option>`
               )
               .join("")
           );
         }
 
         const chipsHtml = [
-          `<button type="button" class="cyber-chip ${currentCategory === "__ALL__" ? "active" : ""}" data-cat="__ALL__">◈ TODOS</button>`,
+          `<button type="button" class="cyber-chip ${
+            currentCategory === "__ALL__" ? "active" : ""
+          }" data-cat="__ALL__">◈ TODOS</button>`,
           ...categories.map(
             (c) =>
               `<button type="button" class="cyber-chip ${
                 currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
-              }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(c.name)}</button>`
+              }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
+                c.name
+              )}</button>`
           ),
         ].join("");
         $("#dir-chips").html(chipsHtml);
 
-        renderLoopItems();
+        if (typeof renderMyChannelsSection === "function") {
+          renderMyChannelsSection();
+        }
+        if (typeof renderLoopItems === "function") {
+          renderLoopItems();
+        }
       }
 
       async function syncAll() {
