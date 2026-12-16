@@ -764,6 +764,105 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75), 0 0 24px rgba(0, 245, 255, 0.18);
     }
 
+        /* Cuadrícula de 2 columnas en Directorio y Favoritos sin marco exterior extra */
+    .dir-grid-2col,
+    .fav-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+      width: 100%;
+    }
+
+    .channel-card-2col {
+      background: rgba(5, 7, 13, 0.82);
+      border: 1px solid rgba(0, 245, 255, 0.22);
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .channel-title-btn {
+      background: transparent;
+      border: none;
+      padding: 0;
+      margin: 0;
+      text-align: left;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-main);
+      cursor: pointer;
+      word-break: break-word;
+    }
+
+    .channel-title-btn:hover {
+      color: var(--neon-cyan);
+    }
+
+    .channel-desc-collapse {
+      display: none;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-dim);
+      padding-top: 4px;
+      border-top: 1px dashed rgba(0, 245, 255, 0.16);
+      word-break: break-word;
+    }
+
+    .channel-desc-collapse.is-open {
+      display: block;
+    }
+
+    .channel-badges-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .badge-featured {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 208, 0, 0.16);
+      border: 1px solid rgba(255, 208, 0, 0.55);
+      color: var(--neon-gold);
+    }
+
+    .badge-sponsored {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: rgba(255, 0, 127, 0.16);
+      border: 1px solid rgba(255, 0, 127, 0.55);
+      color: #ff80bf;
+    }
+
+    .dir-pagination {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .dir-pagination .cyber-btn {
+      width: auto;
+      padding: 7px 11px;
+      font-size: 10px;
+    }
+
+    .dir-page-label {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
   </style>
 </head>
 <body>
@@ -841,17 +940,24 @@
     </section>
     </section>
 
-    <!-- 2. DIRECTORIO -->
+        <!-- 2. DIRECTORIO -->
     <section id="pane-directory" class="view-pane">
       <div class="cyber-card">
         <div class="card-head">
           <div class="card-heading">🛰️ Red de Canales</div>
         </div>
-        <input id="dir-search" type="search" placeholder="Buscar canal, @usuario o categoría..." />
+        <input id="dir-search" class="cyber-input" type="search" placeholder="Buscar canal, @usuario o categoría..." />
         <div id="dir-chips" class="chip-bar"></div>
-        <div id="dir-results">
-          <p class="dim-note">Escaneando directorio...</p>
-        </div>
+      </div>
+
+      <div id="dir-results" class="dir-grid-2col">
+        <p class="dim-note">Escaneando directorio...</p>
+      </div>
+
+      <div id="dir-pagination" class="dir-pagination" style="display: none;">
+        <button id="dir-prev-page" type="button" class="cyber-btn cyber-btn-ghost">◀ Anterior</button>
+        <span id="dir-page-info" class="dir-page-label">Página 1 de 1</span>
+        <button id="dir-next-page" type="button" class="cyber-btn cyber-btn-ghost">Siguiente ▶</button>
       </div>
     </section>
 
@@ -1179,6 +1285,171 @@
           });
         });
       }
+
+            const DIR_PAGE_SIZE = 6;
+      let dirCurrentPage = 1;
+      let dirAllItems = [];
+
+      function isChannelFeatured(ch) {
+        return Boolean(
+          ch &&
+            (ch.is_featured === true ||
+              ch.isFeatured === true ||
+              String(ch.is_featured || "").toLowerCase() === "true")
+        );
+      }
+
+      function isChannelSponsored(ch) {
+        if (!ch) return false;
+        const spStatus = String(ch.sponsored_status ?? ch.sponsor_status ?? "").toLowerCase();
+        return Boolean(
+          ch.is_sponsored === true ||
+            ch.isSponsored === true ||
+            spStatus === "active" ||
+            spStatus === "activo"
+        );
+      }
+
+      function renderChannelCard2Col(rawCh, idx) {
+        const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
+        const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
+        const title = String(ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`);
+        const category = String(ch.category ?? ch.category_name ?? "General");
+        const desc = String(ch.description ?? "").trim() || "Sin descripción disponible.";
+        const subs = Number(ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? 0);
+        const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
+        const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+        const voted = subId > 0 && isChannelVoted(subId);
+        const isFav = Boolean(ch.is_favorite ?? (subId > 0 && favoriteIds.has(subId)));
+
+        const featuredBadge = isChannelFeatured(ch)
+          ? '<span class="badge-featured">★ DESTACADO</span>'
+          : "";
+        const sponsoredBadge = isChannelSponsored(ch)
+          ? '<span class="badge-sponsored">📢 PATROCINADO</span>'
+          : "";
+
+        const descId = `ch-desc-${subId || idx}-${Math.random().toString(36).slice(2, 7)}`;
+
+        return `
+          <article class="channel-card-2col">
+            <div class="channel-badges-row">
+              ${featuredBadge}
+              ${sponsoredBadge}
+              <span class="tag-pill">${escapeText(category)}</span>
+            </div>
+
+            <button
+              type="button"
+              class="channel-title-btn"
+              data-target="${escapeText(descId)}"
+              aria-expanded="false"
+            >${escapeText(title)}</button>
+
+            <div id="${escapeText(descId)}" class="channel-desc-collapse">${escapeText(desc)}</div>
+
+            <div class="item-sub">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts (Nv.${lvl})</div>
+
+            <div class="mc-card-actions">
+              ${
+                subId > 0
+                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
+                      voted ? "is-voted" : ""
+                    }" data-id="${subId}" ${voted ? "disabled" : ""}>${
+                      voted ? "✓ VOTADO" : "▲ VOTAR"
+                    }</button>`
+                  : ""
+              }
+              ${
+                subId > 0
+                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">${
+                      isFav ? "★" : "☆"
+                    }</button>`
+                  : ""
+              }
+            </div>
+          </article>
+        `;
+      }
+
+      function renderDirectoryPage() {
+        const totalItems = dirAllItems.length;
+        const totalPages = Math.max(1, Math.ceil(totalItems / DIR_PAGE_SIZE));
+        if (dirCurrentPage > totalPages) dirCurrentPage = totalPages;
+        if (dirCurrentPage < 1) dirCurrentPage = 1;
+
+        const startIdx = (dirCurrentPage - 1) * DIR_PAGE_SIZE;
+        const pageItems = dirAllItems.slice(startIdx, startIdx + DIR_PAGE_SIZE);
+
+        if (!pageItems.length) {
+          $("#dir-results").html('<p class="dim-note">No se encontraron canales.</p>');
+          $("#dir-pagination").hide();
+          return;
+        }
+
+        $("#dir-results").html(
+          pageItems.map((item, i) => renderChannelCard2Col(item, startIdx + i)).join("")
+        );
+
+        if (totalItems > DIR_PAGE_SIZE) {
+          $("#dir-pagination").show();
+          $("#dir-page-info").text(`Página ${dirCurrentPage} de ${totalPages}`);
+          $("#dir-prev-page").prop("disabled", dirCurrentPage <= 1);
+          $("#dir-next-page").prop("disabled", dirCurrentPage >= totalPages);
+        } else {
+          $("#dir-pagination").hide();
+        }
+      }
+
+      async function loadDirectory(opts = {}) {
+        const keepPage = Boolean(opts && opts.keepPage);
+        const prevPage = dirCurrentPage;
+        const query = String($("#dir-search").val() || "").trim();
+
+        $("#dir-results").html('<p class="dim-note">Escaneando directorio...</p>');
+        $("#dir-pagination").hide();
+
+        try {
+          const res = await apiCall("miniapp_directory", {
+            category: currentCategory,
+            query,
+          });
+          cachedDirectory = Array.isArray(res.items) ? res.items : [];
+          dirAllItems = cachedDirectory;
+          dirCurrentPage = keepPage ? prevPage : 1;
+          renderDirectoryPage();
+        } catch (err) {
+          $("#dir-results").html(
+            `<p class="dim-note">${escapeText(err && err.message ? err.message : "Error cargando directorio")}</p>`
+          );
+          $("#dir-pagination").hide();
+        }
+      }
+
+      // Expandir o contraer descripción al pulsar el título
+      $("#dir-results, #fav-results").on("click", ".channel-title-btn", function () {
+        const targetSelector = "#" + String($(this).data("target") || "");
+        const $desc = $(targetSelector);
+        if (!$desc.length) return;
+        const willOpen = !$desc.hasClass("is-open");
+        $desc.toggleClass("is-open", willOpen);
+        $(this).attr("aria-expanded", willOpen ? "true" : "false");
+      });
+
+      $("#dir-prev-page").on("click", function () {
+        if (dirCurrentPage > 1) {
+          dirCurrentPage -= 1;
+          renderDirectoryPage();
+        }
+      });
+
+      $("#dir-next-page").on("click", function () {
+        const totalPages = Math.max(1, Math.ceil(dirAllItems.length / DIR_PAGE_SIZE));
+        if (dirCurrentPage < totalPages) {
+          dirCurrentPage += 1;
+          renderDirectoryPage();
+        }
+      });
 
       function switchPane(pane) {
         $(".view-pane").removeClass("active");
