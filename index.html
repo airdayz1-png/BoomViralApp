@@ -1100,6 +1100,48 @@
           </button>
         </div>
 
+        <div id="miniapp-summary-stats-card" class="cyber-card" style="margin-top: 12px;">
+  <div class="card-head">
+    <div class="card-heading">📊 Referidos, límites y estadísticas</div>
+    <button
+      type="button"
+      id="btn-refresh-miniapp-summary"
+      class="cyber-btn cyber-btn-ghost"
+    >
+      ↻ Actualizar
+    </button>
+  </div>
+
+  <!-- Enlace de referidos -->
+  <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;">
+    <span class="item-sub" style="flex: 1 1 200px;">
+      🔗 Referido: <strong id="summary-referral-link-text">Cargando...</strong>
+    </span>
+    <button
+      type="button"
+      id="btn-copy-referral-link"
+      class="cyber-btn cyber-btn-ghost"
+    >
+      📋 Copiar enlace
+    </button>
+  </div>
+
+  <!-- Resumen de límites y canales en cualquier estado -->
+  <div id="summary-limits-channels" class="item-sub" style="margin-bottom: 10px;">
+    Límites y canales: cargando...
+  </div>
+
+  <!-- Estadísticas rápidas -->
+  <div id="summary-stats-grid" class="mc-badges" style="margin-bottom: 8px;">
+    <span class="mc-pill">Canales (cualquier estado): 0</span>
+    <span class="mc-pill">Posts LOOP: 0</span>
+  </div>
+
+  <div id="summary-copy-feedback" class="item-sub">
+    Listo.
+  </div>
+</div>
+
         <div id="my-channels-list" class="mc-grid"></div>
       </section>
     </section>
@@ -3119,6 +3161,200 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
     });
   })();
 </script>
+  <!-- Tu HTML de la Mini App aquí, incluyendo #miniapp-summary-stats-card -->
+
+  <script>
+    (function initReferralLimitsAndStats() {
+      function getBootstrapRef() {
+        return typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+      }
+
+      function vibrateSafe(mode) {
+        try {
+          if (typeof window.vibrarDesdeHtml === "function") {
+            window.vibrarDesdeHtml(mode);
+          }
+        } catch (_) {}
+      }
+
+      function setFeedback(msg, isError) {
+        const $fb = $("#summary-copy-feedback");
+        if ($fb.length) $fb.text(msg);
+        if (typeof toast === "function") {
+          toast(msg, isError ? "err" : "ok");
+        }
+      }
+
+      async function copyToClipboard(text) {
+        if (!text) throw new Error("Vacío");
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (!ok) throw new Error("No copiado");
+      }
+
+      function resolveReferralLink(bs) {
+        const user = bs.user || {};
+        const botUsername = String(bs.bot_username || bs.botUsername || "").replace(/^@/, "").trim();
+        const code = String(user.referral_code || (user.id ? `ref_${user.id}` : "")).trim();
+        if (user.referral_link) return String(user.referral_link).trim();
+        if (botUsername && code) {
+          return `https://t.me/${botUsername}?start=${encodeURIComponent(code)}`;
+        }
+        return code || "";
+      }
+
+      function collectAllChannelsAnyState(bs) {
+        const rawList = [
+          ...(Array.isArray(bs.linked_channels) ? bs.linked_channels : []),
+          ...(Array.isArray(bs.submissions) ? bs.submissions : []),
+          ...(Array.isArray(bs.channel_submissions) ? bs.channel_submissions : []),
+          ...(Array.isArray(bs.user_channels) ? bs.user_channels : []),
+          ...(Array.isArray(window.currentChannels) ? window.currentChannels : []),
+        ];
+
+        const byKey = new Map();
+        rawList.forEach((ch, idx) => {
+          if (!ch || typeof ch !== "object") return;
+          const usernameClean = String(ch.channel_username ?? ch.username ?? "")
+            .replace(/^@/, "")
+            .trim()
+            .toLowerCase();
+          const chatId = ch.chat_id ?? ch.channel_id ?? null;
+          const refClean = String(ch.channel_ref ?? ch.ref ?? "").replace(/^@/, "").trim().toLowerCase();
+          const key = String(chatId ?? (usernameClean ? `@${usernameClean}` : refClean || ch.id || idx));
+
+          const status = String(
+            ch.status ??
+              ch.moderation_status ??
+              (ch.is_published || ch.published ? "published" : chatId ? "linked" : "unknown")
+          ).toLowerCase();
+
+          const prev = byKey.get(key);
+          byKey.set(key, {
+            key,
+            status: prev?.status && prev.status !== "unknown" ? prev.status : status,
+            votes: Math.max(
+              Number(prev?.votes || 0),
+              Number(ch.vote_points ?? ch.votePoints ?? ch.votes ?? 0)
+            ),
+            views: Math.max(
+              Number(prev?.views || 0),
+              Number(ch.directory_views ?? ch.views_count ?? ch.views ?? 0)
+            ),
+            favs: Math.max(
+              Number(prev?.favs || 0),
+              Number(ch.favorites_count ?? ch.fav_count ?? 0)
+            ),
+            clicks: Math.max(
+              Number(prev?.clicks || 0),
+              Number(ch.link_clicks ?? ch.clicks_count ?? ch.clicks ?? 0)
+            ),
+          });
+        });
+
+        return Array.from(byKey.values());
+      }
+
+      window.renderReferralLimitsAndStats = function renderReferralLimitsAndStats() {
+        const bs = getBootstrapRef();
+        const user = bs.user || {};
+        const limits = user.limits || {};
+
+        const refLink = resolveReferralLink(bs);
+        $("#summary-referral-link-text").text(refLink || "No disponible");
+
+        const allChannels = collectAllChannelsAnyState(bs);
+        const linkedCount = Array.isArray(bs.linked_channels)
+          ? bs.linked_channels.length
+          : Number(limits.channels_count ?? bs.channels_count ?? 0);
+        const maxChannels = Number(limits.max_channels ?? bs.max_channels ?? "—");
+
+        const posts = Array.isArray(bs.posts) ? bs.posts : [];
+        const postsCount = Array.isArray(bs.posts)
+          ? bs.posts.length
+          : Number(limits.posts_count ?? bs.posts_count ?? 0);
+        const maxPosts = Number(limits.max_posts ?? bs.max_posts ?? "—");
+
+        const activePosts = posts.filter((p) => p && p.is_active !== false).length;
+        const pausedPosts = Math.max(0, postsCount - activePosts);
+
+        const statusCounts = {};
+        let totalVotes = 0;
+        let totalViews = 0;
+        let totalFavs = 0;
+        let totalClicks = 0;
+
+        allChannels.forEach((c) => {
+          statusCounts[c.status] = (statusCounts[c.status] || 0) + 1;
+          totalVotes += c.votes;
+          totalViews += c.views;
+          totalFavs += c.favs;
+          totalClicks += c.clicks;
+        });
+
+        const statusBreakdown = Object.entries(statusCounts)
+          .map(([st, cnt]) => `${st}: ${cnt}`)
+          .join(" · ");
+
+        const planText = user.is_vip ? "VIP" : "Free";
+        const symbol = String(bs.coin_symbol || "GLD");
+        const balance = Number(user.coin_balance ?? 0);
+
+        $("#summary-limits-channels").text(
+          `Plan: ${planText} · Saldo: ${balance} ${symbol} · Límite canales: ${linkedCount}/${maxChannels} · Límite posts: ${postsCount}/${maxPosts} · Canales (cualquier estado): ${allChannels.length}${statusBreakdown ? ` (${statusBreakdown})` : ""}`
+        );
+
+        const pills = [
+          `<span class="mc-pill">📺 Canales totales: ${allChannels.length}</span>`,
+          `<span class="mc-pill">🔁 Posts: ${postsCount} (${activePosts} activos / ${pausedPosts} pausados)</span>`,
+          `<span class="mc-pill">⚡ Votos: ${totalVotes}</span>`,
+          `<span class="mc-pill">👁️ Vistas: ${totalViews}</span>`,
+          `<span class="mc-pill">⭐ Favs: ${totalFavs}</span>`,
+          `<span class="mc-pill">🔗 Clics: ${totalClicks}</span>`,
+        ];
+
+        $("#summary-stats-grid").html(pills.join(""));
+      };
+
+      $(document).on("click", "#btn-copy-referral-link", async function () {
+        const bs = getBootstrapRef();
+        const refLink = resolveReferralLink(bs);
+        if (!refLink) {
+          vibrateSafe("error");
+          setFeedback("No hay enlace de referido disponible todavía.", true);
+          return;
+        }
+
+        try {
+          await copyToClipboard(refLink);
+          vibrateSafe("success");
+          setFeedback(`Enlace de referido copiado: ${refLink}`, false);
+        } catch (_) {
+          vibrateSafe("error");
+          setFeedback("No se pudo copiar el enlace de referido.", true);
+        }
+      });
+
+      $(document).on("click", "#btn-refresh-miniapp-summary", function () {
+        vibrateSafe("light");
+        window.renderReferralLimitsAndStats();
+        setFeedback("Resumen y estadísticas actualizados.", false);
+      });
+
+      window.renderReferralLimitsAndStats();
+    })();
+  </script>
 
 </body>
 </html>
