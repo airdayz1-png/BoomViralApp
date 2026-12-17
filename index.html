@@ -1778,7 +1778,7 @@
             >🔗</a>`
           : "";
 
-                      const optsBtnHtml = `
+                              const optsBtnHtml = `
           <button
             type="button"
             class="cyber-btn cyber-btn-ghost btn-ch-opts"
@@ -1831,25 +1831,7 @@
                     }</button>`
                   : ""
               }
-                ${openLinkHtml}
-              ${
-                subId > 0
-                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
-                      voted ? "is-voted" : ""
-                    }" data-id="${subId}" ${voted ? "disabled" : ""}>${
-                      voted ? "▲ ✓" : "▲"
-                    }</button>`
-                  : ""
-              }
-              ${
-                subId > 0
-                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">${
-                      isFav ? "★" : "☆"
-                    }</button>`
-                  : ""
-              }
               ${optsBtnHtml}
-        `;
             </div>
           </article>
         `;
