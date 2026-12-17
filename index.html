@@ -2280,135 +2280,167 @@ $("#news-detail-modal").on("click", function (e) {
         };
       }
 
-      function renderMyChannelsSection() {
-        const data = buildMyChannelsData();
-        myChannelsCache = data;
+      if (typeof myChannelsCache === "undefined" || !myChannelsCache || !(myChannelsCache.byKey instanceof Map)) {
+  window.myChannelsCache = {
+    hasAny: false,
+    linked: [],
+    published: [],
+    rejected: [],
+    byKey: new Map(),
+  };
+}
 
-        const $section = $("#my-channels-section");
-        if (!data.hasAny) {
-          $section.hide();
-          return;
-        }
+function renderMyChannelsSection() {
+  const data =
+    typeof buildMyChannelsData === "function"
+      ? buildMyChannelsData()
+      : {
+          hasAny: false,
+          linked: [],
+          published: [],
+          rejected: [],
+          byKey: new Map(),
+        };
+  myChannelsCache = data;
 
-        $section.show();
-        $("#mc-count-linked").text(data.linked.length);
-        $("#mc-count-published").text(data.published.length);
-        $("#mc-count-rejected").text(data.rejected.length);
+  const $section = $("#my-channels-section");
+  if (!data.hasAny) {
+    $section.hide();
+    return;
+  }
 
-        const list =
-          activeMyChannelsTab === "published"
-            ? data.published
-            : activeMyChannelsTab === "rejected"
-              ? data.rejected
-              : data.linked;
+  $section.show();
+  $("#mc-count-linked").text(data.linked.length);
+  $("#mc-count-published").text(data.published.length);
+  $("#mc-count-rejected").text(data.rejected.length);
 
-        const $list = $("#my-channels-list");
-        if (!list.length) {
-          $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
-          return;
-        }
+  const list =
+    activeMyChannelsTab === "published"
+      ? data.published
+      : activeMyChannelsTab === "rejected"
+        ? data.rejected
+        : data.linked;
 
-        const html = list
-          .map((ch) => {
-            const subsText =
-              ch.subscribersCount !== null && ch.subscribersCount !== undefined
-                ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-                : "Subs N/D";
+  const $list = $("#my-channels-list");
+  if (!list.length) {
+    $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
+    return;
+  }
 
-            const sponsoredLabel =
-              ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused"
-                ? `📢 ${ch.sponsoredStatus}`
-                : "Patrocinado: No";
+  const html = list
+    .map((ch) => {
+      const subsText =
+        ch.subscribersCount !== null && ch.subscribersCount !== undefined
+          ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+          : "Subs N/D";
 
-            const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
+      const sponsoredLabel =
+        ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused"
+          ? `📢 ${ch.sponsoredStatus}`
+          : "Patrocinado: No";
 
-            const linkBtn = ch.url
-              ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(
-                  ch.url
-                )}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(
-                  ch.key
-                )}" data-subid="${escapeText(ch.submissionId ?? "")}">🔗 Abrir canal</a>`
-              : "";
+      const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
 
-            return `
-              <article class="mc-card">
-                <div class="mc-card-top">
-                  <div class="mc-card-title">${escapeText(ch.title)}</div>
-                  <span class="tag-pill">${escapeText(ch.category)}</span>
-                </div>
+      const linkBtn = ch.url
+        ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(
+            ch.url
+          )}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(
+            ch.key
+          )}" data-subid="${escapeText(ch.submissionId ?? "")}" data-chid="${escapeText(
+            ch.channelId ?? ""
+          )}">🔗 Abrir canal</a>`
+        : "";
 
-                <div class="mc-badges">
-                  <span class="mc-pill">👥 ${escapeText(subsText)}</span>
-                  <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
-                  <span class="mc-pill ${
-                    ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused" ? "pink" : ""
-                  }">${escapeText(sponsoredLabel)}</span>
-                  <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(
-                    ch.voteLevel
-                  )}</span>
-                </div>
+      return `
+        <article class="mc-card">
+          <div class="mc-card-top">
+            <div class="mc-card-title">${escapeText(ch.title)}</div>
+            <span class="tag-pill">${escapeText(ch.category)}</span>
+          </div>
 
-                <div class="mc-card-actions">
-                  ${linkBtn}
-                  <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(
-                    ch.key
-                  )}">📊 Ver estadísticas</button>
-                </div>
-              </article>
-            `;
-          })
-          .join("");
+          <div class="mc-badges">
+            <span class="mc-pill">👥 ${escapeText(subsText)}</span>
+            <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
+            <span class="mc-pill ${
+              ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused" ? "pink" : ""
+            }">${escapeText(sponsoredLabel)}</span>
+            <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(
+              ch.voteLevel
+            )}</span>
+          </div>
 
-        $list.html(html);
-      }
+          <div class="mc-card-actions">
+            ${linkBtn}
+            <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(
+              ch.key
+            )}">📊 Ver estadísticas</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
 
-      function openChannelStatsModal(key) {
-        const item = myChannelsCache.byKey.get(String(key));
-        if (!item) return;
+  $list.html(html);
+}
 
-        $("#mc-modal-title").text(`📊 ${item.title}`);
-        $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
-        $("#mc-stat-views").text(Number(item.directoryViews || 0).toLocaleString("es-ES"));
-        $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
-        $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
-        $("#mc-stat-points-level").text(
-          `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
-        );
+function openChannelStatsModal(key) {
+  if (!myChannelsCache || !(myChannelsCache.byKey instanceof Map)) return;
+  const item = myChannelsCache.byKey.get(String(key));
+  if (!item) return;
 
-        $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
-      }
+  $("#mc-modal-title").text(`📊 ${item.title}`);
+  $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
+  $("#mc-stat-views").text(Number(item.directoryViews || 0).toLocaleString("es-ES"));
+  $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
+  $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
+  $("#mc-stat-points-level").text(
+    `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
+  );
 
-      function closeChannelStatsModal() {
-        $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
-      }
+  $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
+}
 
-      $("#my-channels-tabs").on("click", ".cyber-chip", function () {
-        activeMyChannelsTab = String($(this).data("mctab") || "linked");
-        $("#my-channels-tabs .cyber-chip").removeClass("active");
-        $(this).addClass("active");
-        renderMyChannelsSection();
-      });
+function closeChannelStatsModal() {
+  $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
+}
 
-      $("#my-channels-list").on("click", ".mc-stats-btn", function () {
-        openChannelStatsModal($(this).data("key"));
-      });
+$("#my-channels-tabs").on("click", ".cyber-chip", function () {
+  activeMyChannelsTab = String($(this).data("mctab") || "linked");
+  $("#my-channels-tabs .cyber-chip").removeClass("active");
+  $(this).addClass("active");
+  renderMyChannelsSection();
+});
 
-      $("#my-channels-list").on("click", ".mc-link-btn", function () {
-        const key = String($(this).data("key") || "");
-        const subId = Number($(this).data("subid") || 0);
-        const item = myChannelsCache.byKey.get(key);
-        if (item) {
-          item.linkClicks = Number(item.linkClicks || 0) + 1;
-        }
-        if (Number.isFinite(subId) && subId > 0) {
-          apiCall("track_channel_link_click", { submission_id: subId }).catch(() => {});
-        }
-      });
+$("#my-channels-list").on("click", ".mc-stats-btn", function () {
+  openChannelStatsModal($(this).data("key"));
+});
 
-      $("#mc-modal-close").on("click", closeChannelStatsModal);
-      $("#mc-stats-modal").on("click", function (e) {
-        if (e.target === this) closeChannelStatsModal();
-      });
+$("#my-channels-list").on("click", ".mc-link-btn", function () {
+  const key = String($(this).data("key") || "");
+  const subId = Number($(this).data("subid") || 0);
+  const chId = Number($(this).data("chid") || 0);
+  const item =
+    myChannelsCache && myChannelsCache.byKey instanceof Map
+      ? myChannelsCache.byKey.get(key)
+      : null;
+
+  if (item) {
+    item.linkClicks = Number(item.linkClicks || 0) + 1;
+  }
+
+  if (typeof apiCall === "function") {
+    if (Number.isFinite(subId) && subId > 0) {
+      apiCall("track_channel_link_click", { submission_id: subId }).catch(() => {});
+    } else if (Number.isFinite(chId) && chId !== 0) {
+      apiCall("track_channel_link_click", { channel_id: chId }).catch(() => {});
+    }
+  }
+});
+
+$("#mc-modal-close").on("click", closeChannelStatsModal);
+$("#mc-stats-modal").on("click", function (e) {
+  if (e.target === this) closeChannelStatsModal();
+});
 
       function renderUserProfileCard() {
         const $target = $("#user-profile-details");
