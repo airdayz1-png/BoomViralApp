@@ -1117,6 +1117,19 @@
     style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;"
   >Pulsa "Detectar claves" después de que cargue la Mini App.</pre>
 </div>
+<div id="dom-storage-probe-card" class="cyber-card" style="margin-top: 12px;">
+  <div class="card-head">
+    <div class="card-heading">🔬 Sonda de DOM y almacenamiento</div>
+    <button type="button" id="btn-run-dom-probe" class="cyber-btn cyber-btn-ghost">
+      ↻ Sondear ahora
+    </button>
+  </div>
+  <pre
+    id="dom-probe-output"
+    class="item-sub"
+    style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;"
+  >Pulsa "Sondear ahora" para inspeccionar elementos en pantalla y claves guardadas.</pre>
+</div>
 
     </section>
 
@@ -3220,6 +3233,63 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
     }
 
     $(document).on("click", "#btn-find-real-keys", inspectKeys);
+  })();
+</script>
+<script>
+  (function initDomAndStorageProbe() {
+    function runProbe() {
+      const $out = $("#dom-probe-output");
+      if (!$out.length) return;
+
+      const lsKeys = [];
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k) lsKeys.push(k);
+        }
+      } catch (_) {}
+
+      // Busca contenedores o tarjetas que suenen a canales / directorio / loop
+      const interestingSelectors = [
+        "[id*='channel']",
+        "[class*='channel']",
+        "[id*='dir']",
+        "[class*='dir']",
+        "[id*='loop']",
+        "[class*='loop']",
+      ];
+
+      const matchedSummary = interestingSelectors.map((sel) => {
+        const count = document.querySelectorAll(sel).length;
+        return `${sel}: ${count}`;
+      });
+
+      // Lista claves de window añadidas que parezcan objetos o arrays de app
+      const customWinKeys = Object.keys(window).filter((k) => {
+        if (["Telegram", "jQuery", "$", "navigator", "document", "location"].includes(k)) {
+          return false;
+        }
+        try {
+          const v = window[k];
+          return Array.isArray(v) || (v && typeof v === "object" && !v.nodeType && v !== window);
+        } catch (_) {
+          return false;
+        }
+      });
+
+      const lines = [
+        `Claves en localStorage (${lsKeys.length}): ${lsKeys.length ? lsKeys.join(", ") : "ninguna"}`,
+        `Objetos/Arrays en window (${customWinKeys.length}): ${customWinKeys.length ? customWinKeys.slice(0, 20).join(", ") : "ninguno"}`,
+        `Elementos en DOM -> ${matchedSummary.join(" | ")}`,
+      ];
+
+      $out.text(lines.join("\n"));
+      if (typeof window.vibrarDesdeHtml === "function") {
+        window.vibrarDesdeHtml("light");
+      }
+    }
+
+    $(document).on("click", "#btn-run-dom-probe", runProbe);
   })();
 </script>
 
