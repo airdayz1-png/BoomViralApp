@@ -1602,6 +1602,19 @@
         const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
         const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
         const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
+                const photoUrl = String(
+          ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
+        ).trim();
+
+        const photoHtml = photoUrl
+          ? `<img
+              src="${escapeText(photoUrl)}"
+              alt="${escapeText(title)}"
+              class="ch-card-photo"
+              loading="lazy"
+              onerror="this.remove();"
+            />`
+          : "";
         const title = String(
           ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
         );
@@ -1837,6 +1850,9 @@ $("#news-detail-modal").on("click", function (e) {
         const usernameClean = String(rawUser).replace(/^@/, "").trim();
         const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
         const submissionId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
+                const photoUrl = String(
+          ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
+        ).trim();
         const votedServer = Boolean(ch.voted_today ?? ch.has_voted_today ?? ch.votedToday);
         if (votedServer && submissionId) {
           markChannelVoted(submissionId);
@@ -1855,6 +1871,7 @@ $("#news-detail-modal").on("click", function (e) {
           usernameClean,
           url: ch.url ?? ch.channel_url ?? ch.invite_link ?? "",
           subscribersCount: subs,
+                    photoUrl,
           directoryViews: Number(
             ch.directory_views ?? ch.directoryViews ?? ch.views_count ?? ch.views ?? 0
           ),
