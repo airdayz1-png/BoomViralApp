@@ -1584,7 +1584,7 @@
             data-id="${subId > 0 ? subId : ""}"
             data-channel-id="${escapeText(String(channelId))}"
             data-ref="${escapeText(rawRef)}"
-          >🔗 Abrir</a>`
+          >🔗</a>`
         : "";
 
       const voteBtnHtml =
@@ -1592,7 +1592,7 @@
           ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
               voted ? "is-voted" : ""
             }" data-id="${subId}" ${voted ? "disabled" : ""}>${
-              voted ? "✓ VOTADO" : "▲ VOTAR"
+              voted ? "▲ ✓" : "▲"
             }</button>`
           : "";
 
@@ -1603,10 +1603,13 @@
             }</button>`
           : "";
 
-      return `
+           return `
         <article class="featured-slide-card">
           <span class="badge-featured">★ DESTACADO</span>
-          <div class="channel-title-btn" style="margin-top:6px; cursor:default;">${escapeText(title)}</div>
+          <div class="feat-title-row">
+            ${photoHtml}
+            <div class="channel-title-btn" style="cursor:default;">${escapeText(title)}</div>
+          </div>
           <div class="item-sub">${escapeText(cat)} · 👥 ${escapeText(subsText)}</div>
           <div class="item-sub">⚡ ${pts} pts (Nv.${lvl})</div>
           <div class="mc-card-actions">
@@ -1616,6 +1619,7 @@
           </div>
         </article>
       `;
+
     })
     .join("");
 
@@ -1733,7 +1737,7 @@
                   ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
                       voted ? "is-voted" : ""
                     }" data-id="${subId}" ${voted ? "disabled" : ""}>${
-                      voted ? "✓ VOTADO" : "▲ VOTAR"
+                      voted ? "▲ ✓" : "▲"
                     }</button>`
                   : ""
               }
