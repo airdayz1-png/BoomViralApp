@@ -1527,9 +1527,21 @@
     .map((ch, idx) => {
       const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
       const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
-      const title = String(
+            const title = String(
         ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
       );
+      const photoUrl = String(
+        ch.photoUrl ?? ch.photo_url ?? ch.avatarUrl ?? ch.avatar_url ?? ""
+      ).trim();
+      const photoHtml = photoUrl
+        ? `<img
+            src="${escapeText(photoUrl)}"
+            alt="${escapeText(title)}"
+            class="feat-card-photo"
+            loading="lazy"
+            onerror="this.remove();"
+          />`
+        : "";
       const cat = String(ch.category ?? ch.category_name ?? "General");
       const subsRaw =
         ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? ch.members_count;
