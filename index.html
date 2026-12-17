@@ -974,6 +974,26 @@
   white-space: nowrap;
 }
 
+    #ch-opts-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  top: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  left: 0 !important;
+  z-index: 99999 !important;
+  display: none !important;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 8, 18, 0.72);
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+
+#ch-opts-backdrop.is-open {
+  display: flex !important;
+}
+
   </style>
 </head>
 <body>
