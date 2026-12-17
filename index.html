@@ -1478,6 +1478,52 @@
         }, 3000);
       }
 
+      function vibrarApp(tipo = "light") {
+  try {
+    const h = window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback;
+
+    if (h) {
+      if (tipo === "success" && h.notificationOccurred) {
+        h.notificationOccurred("success");
+        return;
+      }
+      if (tipo === "warning" && h.notificationOccurred) {
+        h.notificationOccurred("warning");
+        return;
+      }
+      if (tipo === "error" && h.notificationOccurred) {
+        h.notificationOccurred("error");
+        return;
+      }
+      if (tipo === "select" && h.selectionChanged) {
+        h.selectionChanged();
+        return;
+      }
+      if (h.impactOccurred) {
+        const estilo = ["light", "medium", "heavy", "rigid", "soft"].includes(tipo)
+          ? tipo
+          : "light";
+        h.impactOccurred(estilo);
+        return;
+      }
+    }
+
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      const patrones = {
+        select: 12,
+        light: 18,
+        medium: 35,
+        heavy: 60,
+        success: [25, 40, 25],
+        warning: [40, 30, 40],
+        error: [70, 40, 70],
+      };
+      navigator.vibrate(patrones[tipo] ?? 18);
+    }
+  } catch (_) {
+    // Ignorar si el entorno bloquea vibración
+  }
+}
       // Persistencia del tema (#333333 vs oscuro)
       const THEME_STORAGE_KEY = "listagolden_theme_pref";
 
@@ -2988,5 +3034,89 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
       closeChOpts();
     });
   </script>
+  <script>
+  (function () {
+    function vibrarDesdeHtml(tipo) {
+      const modo = tipo || "light";
+      try {
+        const h =
+          window.Telegram &&
+          window.Telegram.WebApp &&
+          window.Telegram.WebApp.HapticFeedback;
+
+        if (h) {
+          if (modo === "success" && typeof h.notificationOccurred === "function") {
+            h.notificationOccurred("success");
+            return;
+          }
+          if (modo === "warning" && typeof h.notificationOccurred === "function") {
+            h.notificationOccurred("warning");
+            return;
+          }
+          if (modo === "error" && typeof h.notificationOccurred === "function") {
+            h.notificationOccurred("error");
+            return;
+          }
+          if (modo === "select" && typeof h.selectionChanged === "function") {
+            h.selectionChanged();
+            return;
+          }
+          if (typeof h.impactOccurred === "function") {
+            const estilo = ["light", "medium", "heavy", "rigid", "soft"].includes(modo)
+              ? modo
+              : "light";
+            h.impactOccurred(estilo);
+            return;
+          }
+        }
+
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          const patrones = {
+            select: 12,
+            light: 18,
+            medium: 35,
+            heavy: 60,
+            success: [25, 40, 25],
+            warning: [40, 30, 40],
+            error: [70, 40, 70],
+          };
+          navigator.vibrate(patrones[modo] ?? 18);
+        }
+      } catch (_) {}
+    }
+
+    // Disponible en cualquier parte del HTML o de tus otros scripts
+    window.vibrarDesdeHtml = vibrarDesdeHtml;
+
+    // Vibración automática al tocar navegación, pestañas, chips o botones principales del HTML
+    document.addEventListener("click", function (ev) {
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (!target) return;
+
+      if (target.closest(".nav-item")) {
+        vibrarDesdeHtml("select");
+        return;
+      }
+
+      if (target.closest(".cyber-chip, .channel-title-btn")) {
+        vibrarDesdeHtml("light");
+        return;
+      }
+
+      if (target.closest("#btn-claim-bonus, #btn-create-loop, #btn-submit-channel, .btn-loop-toggle")) {
+        vibrarDesdeHtml("medium");
+      }
+    });
+
+    // Vibración al cambiar el switch de fondo
+    document.addEventListener("change", function (ev) {
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (target && target.id === "theme-toggle-input") {
+        vibrarDesdeHtml("select");
+      }
+    });
+  })();
+</script>
+
 </body>
 </html>
