@@ -2799,5 +2799,112 @@ $("#dir-results, #featured-carousel").on("click", ".btn-fav", function () {
       }
     });
   </script>
+
+  <script>
+    const ADMIN_TELEGRAM_USERNAME = "TU_USUARIO_TELEGRAM";
+    let selectedChannel = null;
+
+    function openExternalTgLink(url) {
+      if (
+        window.Telegram &&
+        window.Telegram.WebApp &&
+        typeof window.Telegram.WebApp.openTelegramLink === "function"
+      ) {
+        window.Telegram.WebApp.openTelegramLink(url);
+      } else if (
+        window.Telegram &&
+        window.Telegram.WebApp &&
+        typeof window.Telegram.WebApp.openLink === "function"
+      ) {
+        window.Telegram.WebApp.openLink(url);
+      } else {
+        window.open(url, "_blank", "noopener,noreferrer");
+      }
+    }
+
+    async function copyToClipboardSafe(text) {
+      if (!text) return false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (_) {}
+
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    function closeChOpts() {
+      $("#ch-opts-backdrop").removeClass("is-open").attr("aria-hidden", "true");
+      selectedChannel = null;
+    }
+
+    $(document).on("click", ".btn-ch-opts", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      const $btn = $(this);
+      selectedChannel = {
+        subId: Number($btn.data("id") || 0) || null,
+        channelId: String($btn.data("channel-id") || ""),
+        title: String($btn.data("title") || "Canal"),
+        url: String($btn.data("url") || ""),
+      };
+
+      $("#ch-opts-title").text(selectedChannel.title);
+      $("#ch-opts-url").text(selectedChannel.url || "Sin enlace disponible");
+      $("#ch-opts-copy").prop("disabled", !selectedChannel.url);
+      $("#ch-opts-share-tg").prop("disabled", !selectedChannel.url);
+      $("#ch-opts-backdrop").addClass("is-open").attr("aria-hidden", "false");
+    });
+
+    $("#ch-opts-close").on("click", closeChOpts);
+    $("#ch-opts-backdrop").on("click", function (e) {
+      if (e.target === this) closeChOpts();
+    });
+
+    $("#ch-opts-copy").on("click", async function () {
+      if (!selectedChannel || !selectedChannel.url) return;
+      const ok = await copyToClipboardSafe(selectedChannel.url);
+      alert(ok ? "URL copiada al portapapeles." : "No se pudo copiar la URL.");
+      closeChOpts();
+    });
+
+    $("#ch-opts-share-tg").on("click", function () {
+      if (!selectedChannel || !selectedChannel.url) return;
+      const text = `Mira este canal: ${selectedChannel.title}`;
+      const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(
+        selectedChannel.url
+      )}&text=${encodeURIComponent(text)}`;
+      openExternalTgLink(shareUrl);
+      closeChOpts();
+    });
+
+    $("#ch-opts-report").on("click", async function () {
+      if (!selectedChannel) return;
+      const reason = window.prompt(`Motivo del reporte para "${selectedChannel.title}":`);
+      if (reason === null) return;
+
+      const reportText = [
+        "🚩 Reporte de canal en Mini App",
+        `• Título: ${selectedChannel.title}`,
+        `• ID envío (sub_id): ${selectedChannel.subId || "N/D"}`,
+        `• ID canal (channel_id): ${selectedChannel.channelId || "N/D"}`,
+        `• URL: ${selectedChannel.url || "N/D"}`,
+        `• Motivo: ${reason.trim() || "No especificado"}`,
+      ].join("\n");
+
+      await copyToClipboardSafe(reportText);
+      openExternalTgLink(`https://t.me/${encodeURIComponent(ADMIN_TELEGRAM_USERNAME)}`);
+      closeChOpts();
+    });
+  </script>
 </body>
 </html>
