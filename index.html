@@ -974,6 +974,23 @@
   white-space: nowrap;
 }
 
+    /* Contenedor de botones más compacto en tarjetas del directorio (y favoritos) */
+.channel-card-2col .mc-card-actions {
+  gap: 4px;            /* Antes era 8px */
+  margin-top: 6px;     /* Antes era 10px */
+  padding-top: 6px;    /* Antes era 9px */
+  flex-wrap: nowrap;   /* Mantiene los 4 botones en una sola fila */
+}
+
+/* Botones más pequeños y pegados */
+.channel-card-2col .mc-card-actions .cyber-btn,
+.channel-card-2col .mc-card-actions a.cyber-btn {
+  padding: 5px 8px;    /* Antes era 7px 11px */
+  font-size: 10px;
+  min-width: 0;
+  margin: 0;
+}
+
     #ch-opts-backdrop {
   position: fixed !important;
   inset: 0 !important;
@@ -1704,6 +1721,23 @@
         return "";
       }
 
+      function buildChannelOptsBtn({ subId, channelId, title, url }) {
+  const cleanSubId = Number(subId || 0);
+  return `
+    <button
+      type="button"
+      class="cyber-btn cyber-btn-ghost btn-ch-opts"
+      title="Opciones"
+      aria-label="Opciones del canal"
+      data-id="${cleanSubId > 0 ? cleanSubId : ""}"
+      data-channel-id="${escapeText(String(channelId ?? ""))}"
+      data-title="${escapeText(String(title ?? "Canal"))}"
+      data-url="${escapeText(String(url ?? ""))}"
+    >⋯</button>
+  `;
+}
+// Más abajo ya puedes llamarlo desde tus renderizadores:
+// renderChannelCard2Col(...), renderFavorites(...), renderFeaturedCarousel(...)
             function renderChannelCard2Col(rawCh, idx) {
         const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
         const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
@@ -2660,7 +2694,7 @@ $("#news-detail-modal").on("click", function (e) {
         toggleFavorite($(this).data("id"));
       });
       
-$("#dir-results, #featured-carousel").on("click", ".btn-fav", function () {
+$("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", function () {
   toggleFavorite($(this).data("id"));
 });
 
