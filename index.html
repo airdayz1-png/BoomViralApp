@@ -1598,11 +1598,14 @@
         return "";
       }
 
-      function renderChannelCard2Col(rawCh, idx) {
+            function renderChannelCard2Col(rawCh, idx) {
         const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
         const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
         const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
-                const photoUrl = String(
+        const title = String(
+          ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
+        );
+        const photoUrl = String(
           ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
         ).trim();
 
@@ -1615,9 +1618,7 @@
               onerror="this.remove();"
             />`
           : "";
-        const title = String(
-          ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
-        );
+
         const category = String(ch.category ?? ch.category_name ?? ch.categoryName ?? "General");
         const desc = String(ch.description ?? "").trim() || "Sin descripción disponible.";
         const subs = Number(ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? 0);
@@ -1679,12 +1680,15 @@
               <span class="tag-pill">${escapeText(category)}</span>
             </div>
 
-            <button
-              type="button"
-              class="channel-title-btn"
-              data-target="${escapeText(descId)}"
-              aria-expanded="false"
-            >${escapeText(title)}</button>
+            <div class="ch-title-row">
+              ${photoHtml}
+              <button
+                type="button"
+                class="channel-title-btn"
+                data-target="${escapeText(descId)}"
+                aria-expanded="false"
+              >${escapeText(title)}</button>
+            </div>
 
             <div id="${escapeText(descId)}" class="channel-desc-collapse">${escapeText(desc)}</div>
 
