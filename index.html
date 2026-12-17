@@ -1069,7 +1069,8 @@
         </div>
 
         <div class="btn-row">
-          <button id="btn-claim-bonus" type="button" class="cyber-btn">🎁 RECLAMAR BONO DIARIO</button>
+          <button id="btn-claim-bonus" type="button" class="cyber-btn" onclick="if (typeof window.vibrarDesdeHtml === 'function') { window.vibrarDesdeHtml('light'); } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) { window.Telegram.WebApp.HapticFeedback.impactOccurred('light'); } else if (navigator.vibrate) { navigator.vibrate(18); }"
+>🎁 RECLAMAR BONO DIARIO</button>
         </div>
         <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
@@ -1198,7 +1199,8 @@
           <textarea id="sub-desc" placeholder="Describe el contenido y temática del canal..."></textarea>
 
           <div class="btn-row">
-            <button id="btn-submit-channel" type="submit" class="cyber-btn">⚡ ENVIAR A REVISIÓN</button>
+            <button id="btn-submit-channel" type="submit" class="cyber-btn" onclick="if (typeof window.vibrarDesdeHtml === 'function') { window.vibrarDesdeHtml('light'); } else if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.HapticFeedback) { window.Telegram.WebApp.HapticFeedback.impactOccurred('light'); } else if (navigator.vibrate) { navigator.vibrate(18); }"
+>⚡ ENVIAR A REVISIÓN</button>
           </div>
         </form>
       </div>
