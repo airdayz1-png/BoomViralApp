@@ -1104,6 +1104,19 @@
     style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;"
   >Pulsa "Revisar arrays" tras sincronizar para ver qué canales llegan en cada clave.</pre>
 </div>
+<div id="bs-key-finder-card" class="cyber-card" style="margin-top: 12px;">
+  <div class="card-head">
+    <div class="card-heading">🧭 Localizar claves reales en cliente</div>
+    <button type="button" id="btn-find-real-keys" class="cyber-btn cyber-btn-ghost">
+      ↻ Detectar claves
+    </button>
+  </div>
+  <pre
+    id="bs-key-finder-output"
+    class="item-sub"
+    style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;"
+  >Pulsa "Detectar claves" después de que cargue la Mini App.</pre>
+</div>
 
     </section>
 
@@ -3165,6 +3178,48 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
     }
 
     $(document).on("click", "#btn-audit-channels", runAudit);
+  })();
+</script>
+<script>
+  (function initClientKeyDetector() {
+    function inspectKeys() {
+      const $out = $("#bs-key-finder-output");
+      if (!$out.length) return;
+
+      const bs =
+        typeof bootstrapState !== "undefined" && bootstrapState && typeof bootstrapState === "object"
+          ? bootstrapState
+          : null;
+
+      const bsKeys = bs ? Object.keys(bs) : [];
+      const bsArrays = bsKeys.filter((k) => Array.isArray(bs[k]));
+
+      const winChannelCandidates = [
+        "currentChannels",
+        "linkedChannels",
+        "myChannels",
+        "directoryChannels",
+        "loopPosts",
+        "bootstrapState",
+      ].filter((name) => {
+        const val = window[name];
+        return val !== undefined && val !== null;
+      });
+
+      const lines = [
+        `bootstrapState definido: ${bs ? "Sí" : "No"}`,
+        `Claves en bootstrapState (${bsKeys.length}): ${bsKeys.length ? bsKeys.join(", ") : "ninguna"}`,
+        `Arrays dentro de bootstrapState: ${bsArrays.length ? bsArrays.map((k) => `${k} (${bs[k].length})`).join(", ") : "ninguno"}`,
+        `Variables en window detectadas: ${winChannelCandidates.length ? winChannelCandidates.join(", ") : "ninguna de las esperadas"}`,
+      ];
+
+      $out.text(lines.join("\n"));
+      if (typeof window.vibrarDesdeHtml === "function") {
+        window.vibrarDesdeHtml("light");
+      }
+    }
+
+    $(document).on("click", "#btn-find-real-keys", inspectKeys);
   })();
 </script>
 
