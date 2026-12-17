@@ -1778,6 +1778,19 @@
             >🔗</a>`
           : "";
 
+                      const optsBtnHtml = `
+          <button
+            type="button"
+            class="cyber-btn cyber-btn-ghost btn-ch-opts"
+            title="Opciones"
+            aria-label="Opciones del canal"
+            data-id="${subId > 0 ? subId : ""}"
+            data-channel-id="${escapeText(String(channelId))}"
+            data-title="${escapeText(title)}"
+            data-url="${escapeText(channelUrl)}"
+          >⋯</button>
+        `;
+
         return `
           <article class="channel-card-2col" data-sub-id="${subId > 0 ? subId : ""}">
             <div class="channel-badges-row">
@@ -1818,6 +1831,18 @@
                     }</button>`
                   : ""
               }
+                      const optsBtnHtml = `
+          <button
+            type="button"
+            class="cyber-btn cyber-btn-ghost btn-ch-opts"
+            title="Opciones"
+            aria-label="Opciones del canal"
+            data-id="${subId > 0 ? subId : ""}"
+            data-channel-id="${escapeText(String(channelId))}"
+            data-title="${escapeText(title)}"
+            data-url="${escapeText(channelUrl)}"
+          >⋯</button>
+        `;
             </div>
           </article>
         `;
