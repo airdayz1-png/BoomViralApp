@@ -1552,101 +1552,6 @@ function closeChannelOptionsModal() {
   activeChannelOpts = null;
 }
 
-      async function openChannelCardFromStartApp() {
-  const rawParam = getStartParam();
-  if (!rawParam) return false;
-
-  try {
-    if (sessionStorage.getItem(STARTAPP_OPENED_KEY) === rawParam) return false;
-  } catch (_) {}
-
-  const cleanId = rawParam.replace(/^(ch_|sub_|channel_)/i, "").trim();
-  const findMatch = (list) =>
-    (Array.isArray(list) ? list : []).find((ch) => {
-      const candidates = [
-        ch?.submissionId,
-        ch?.submission_id,
-        ch?.id,
-        ch?.channelId,
-        ch?.channel_id,
-        ch?.channel_chat_id,
-      ]
-        .filter((v) => v !== undefined && v !== null && String(v) !== "")
-        .map(String);
-      return candidates.includes(rawParam) || candidates.includes(cleanId);
-    });
-
-  let target = findMatch(dirAllItems) || findMatch(cachedDirectory);
-
-  if (!target && getInitData()) {
-    try {
-      const res = await apiCall("miniapp_directory", { category: "all", query: "" });
-      const rawItems = Array.isArray(res.items)
-        ? res.items
-        : Array.isArray(res.channels)
-          ? res.channels
-          : [];
-      cachedDirectory = rawItems.map((item) => normalizeChannel(item));
-      dirAllItems = cachedDirectory;
-      window.dirAllItems = dirAllItems;
-      target = findMatch(dirAllItems);
-    } catch (_) {}
-  }
-
-  if (!target) return false;
-
-  try {
-    sessionStorage.setItem(STARTAPP_OPENED_KEY, rawParam);
-  } catch (_) {}
-
-  switchPane("directory");
-  openChannelOptionsModal({
-    id: target.submissionId || target.id || "",
-    channelId: target.channelId || target.channel_id || "",
-    title: target.title || "Canal",
-    url: target.url || normalizeChannelUrl(target.usernameClean, target.usernameClean),
-    shareUrl: buildChannelStartAppUrl(target),
-  });
-  return true;
-}
-
-      $("#dir-results, #fav-results").on("click", ".btn-ch-opts", function () {
-  const $btn = $(this);
-  const item = {
-    id: String($btn.data("id") || ""),
-    channelId: String($btn.data("channelId") || ""),
-    title: String($btn.data("title") || "Canal"),
-    url: String($btn.data("url") || ""),
-  };
-  item.shareUrl = buildChannelStartAppUrl(item) || item.url;
-  openChannelOptionsModal(item);
-});
-
-$("#ch-opts-close").on("click", closeChannelOptionsModal);
-$("#ch-opts-backdrop").on("click", function (e) {
-  if (e.target === this) closeChannelOptionsModal();
-});
-
-$("#ch-opts-copy").on("click", async function () {
-  const url = activeChannelOpts?.shareUrl || activeChannelOpts?.url || "";
-  if (!url) return toast("No hay enlace para copiar", "err");
-  const ok = await copyTextSafe(url);
-  toast(ok ? "Enlace copiado" : "No se pudo copiar", ok ? "ok" : "err");
-});
-
-$("#ch-opts-share-tg").on("click", function () {
-  const url = activeChannelOpts?.shareUrl || activeChannelOpts?.url || "";
-  if (!url) return toast("No hay enlace para compartir", "err");
-  const text = `Mira este canal en ListaGolden: ${activeChannelOpts?.title || ""}`.trim();
-  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
-
-  if (tg?.openTelegramLink) {
-    tg.openTelegramLink(tgShareUrl);
-  } else {
-    window.open(tgShareUrl, "_blank", "noopener,noreferrer");
-  }
-});
-
       function saveVotedTodayIds() {
         try {
           sessionStorage.setItem(TODAY_KEY, JSON.stringify(Array.from(votedTodayIds)));
@@ -3472,9 +3377,30 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
         $("#user-line").text("PREVIEW MODE // SIN INITDATA DE TELEGRAM");
       }
 
-      if (getInitData()) {
-        syncAll();
+            async function bootMiniApp() {
+        if (getInitData()) {
+          await syncAll();
+        }
+        if (typeof loadDirectory === "function" && getInitData()) {
+          await loadDirectory({ keepPage: true });
+        }
+        if (typeof openChannelCardFromStartApp === "function") {
+          await openChannelCardFromStartApp();
+        }
       }
+
+      // Arranque inicial
+      renderUserProfileCard();
+      renderFeaturedCarousel();
+
+      if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        $("#user-line").text(`${u.first_name || u.username || "USER"} // UID:${u.id}`);
+      } else if (!getInitData()) {
+        $("#user-line").text("PREVIEW MODE // SIN INITDATA DE TELEGRAM");
+      }
+
+      bootMiniApp();
     });
   </script>
 
