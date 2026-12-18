@@ -1105,7 +1105,15 @@
         </div>
         <div id="user-profile-details" class="user-meta-grid"></div>
       </section>
-
+<section id="all-user-channels-aside" class="cyber-card" style="display: none;">
+  <div class="card-head">
+    <div class="card-heading">🗂️ Todos mis canales (cualquier estado)</div>
+    <span id="all-ch-aside-total" class="tag-pill">0</span>
+  </div>
+  <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
+  <div id="all-ch-aside-list" class="mc-grid"></div>
+</section>
+      
       <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
       <section id="my-channels-section" class="cyber-card" style="display: none;">
         <div class="card-head">
@@ -3501,5 +3509,142 @@
       }
     };
   </script>
+  <script>
+  (function initAllUserChannelsAside() {
+    let activeFilter = "all";
+
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function collectRawChannels() {
+      const state = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+      const buckets = [
+        { source: "linked_channels", list: state.linked_channels },
+        { source: "channels", list: state.channels },
+        { source: "user_channels", list: state.user_channels },
+        { source: "my_channels", list: state.my_channels },
+        { source: "currentChannels", list: window.currentChannels },
+        { source: "submissions", list: state.submissions },
+        { source: "channel_submissions", list: state.channel_submissions },
+      ];
+
+      const seen = new Map();
+      const out = [];
+
+      buckets.forEach(({ source, list }) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((raw, i) => {
+          if (!raw || typeof raw !== "object") return;
+          const subId = raw.submission_id ?? raw.submissionId ?? (raw.channel_ref ? raw.id : null);
+          const chatId = raw.chat_id ?? raw.channel_id ?? raw.channel_chat_id ?? null;
+          const ref = String(raw.channel_ref ?? raw.ref ?? raw.channel_username ?? raw.username ?? "").trim();
+          const key =
+            (subId ? `sub:${subId}` : "") ||
+            (chatId ? `ch:${chatId}` : "") ||
+            (ref ? `ref:${ref.toLowerCase()}` : "") ||
+            `${source}:${i}`;
+
+          const status = String(raw.status ?? raw.review_status ?? raw.state ?? (source === "submissions" || source === "channel_submissions" ? "unknown" : "linked"))
+            .trim()
+            .toLowerCase() || "unknown";
+
+          const title =
+            raw.title ??
+            raw.channel_title ??
+            raw.name ??
+            (ref ? (ref.startsWith("@") ? ref : `@${ref}`) : `Canal ${chatId || subId || i + 1}`);
+
+          if (!seen.has(key)) {
+            const item = { key, title, status, source, subId, chatId, ref, raw };
+            seen.set(key, item);
+            out.push(item);
+          } else {
+            const existing = seen.get(key);
+            if (existing.status === "linked" && status !== "linked") existing.status = status;
+          }
+        });
+      });
+
+      return out;
+    }
+
+    window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
+      const $sec = document.getElementById("all-user-channels-aside");
+      const $filters = document.getElementById("all-ch-aside-filters");
+      const $list = document.getElementById("all-ch-aside-list");
+      const $total = document.getElementById("all-ch-aside-total");
+      if (!$sec || !$filters || !$list || !$total) return;
+
+      const items = collectRawChannels();
+      $total.textContent = String(items.length);
+
+      if (!items.length) {
+        $sec.style.display = "none";
+        return;
+      }
+      $sec.style.display = "";
+
+      const counts = items.reduce((acc, it) => {
+        acc[it.status] = (acc[it.status] || 0) + 1;
+        return acc;
+      }, {});
+
+      const statuses = ["all", ...Object.keys(counts)];
+      $filters.innerHTML = statuses
+        .map((st) => {
+          const count = st === "all" ? items.length : counts[st];
+          const label = st === "all" ? "Todos" : st;
+          const active = activeFilter === st ? "active" : "";
+          return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
+        })
+        .join("");
+
+      const filtered = activeFilter === "all" ? items : items.filter((it) => it.status === activeFilter);
+
+      $list.innerHTML = filtered
+        .map(
+          (it) => `
+          <article class="mc-card">
+            <div class="mc-card-top">
+              <div class="mc-card-title">${esc(it.title)}</div>
+              <span class="tag-pill">${esc(it.status)}</span>
+            </div>
+            <div class="mc-badges">
+              <span class="mc-pill">origen: ${esc(it.source)}</span>
+              ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
+              ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
+            </div>
+          </article>`
+        )
+        .join("");
+    };
+
+    document.addEventListener("click", function (ev) {
+      const btn = ev.target instanceof Element ? ev.target.closest("[data-aside-status]") : null;
+      if (!btn) return;
+      activeFilter = btn.getAttribute("data-aside-status") || "all";
+      window.renderAllUserChannelsAside();
+    });
+
+    // Refresca tras sincronizar sin tocar renderBootstrap
+    const origAjax = window.jQuery && window.jQuery.ajaxSettings;
+    const observer = new MutationObserver(() => {
+      if (document.getElementById("my-channels-list")?.children.length) {
+        window.renderAllUserChannelsAside();
+      }
+    });
+    const target = document.getElementById("my-channels-list");
+    if (target) observer.observe(target, { childList: true, subtree: false });
+
+    setTimeout(() => window.renderAllUserChannelsAside(), 1200);
+    if (origAjax) setInterval(() => window.renderAllUserChannelsAside(), 5000);
+  })();
+</script>
+
 </body>
 </html>
