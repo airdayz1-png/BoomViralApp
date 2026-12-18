@@ -1046,6 +1046,183 @@
       border-color: rgba(255, 0, 127, 0.55) !important;
       color: #ff80bf !important;
     }
+
+    .inj-guide-card {
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 14px;
+  padding: 14px;
+  border-radius: 14px;
+  background:
+    radial-gradient(120% 100% at 0% 0%, rgba(0, 245, 255, 0.12), transparent 55%),
+    radial-gradient(100% 120% at 100% 100%, rgba(168, 85, 247, 0.12), transparent 55%),
+    rgba(7, 11, 22, 0.88);
+  border: 1px solid rgba(0, 245, 255, 0.32);
+  box-shadow:
+    0 0 0 1px rgba(0, 245, 255, 0.08) inset,
+    0 0 22px rgba(0, 245, 255, 0.12),
+    0 10px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #e6f7ff;
+  font-family: inherit;
+}
+
+.inj-guide-scan {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(0, 245, 255, 0.95),
+    rgba(168, 85, 247, 0.9),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: injScanMove 4s linear infinite;
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+@keyframes injScanMove {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.inj-guide-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.inj-guide-dot {
+  width: 8px;
+  height: 8px;
+  flex: 0 0 8px;
+  border-radius: 999px;
+  background: #00f5ff;
+  box-shadow: 0 0 8px #00f5ff, 0 0 16px rgba(0, 245, 255, 0.7);
+  animation: injPulse 2s ease-in-out infinite;
+}
+
+@keyframes injPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.inj-guide-eyebrow {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: #00f5ff;
+  opacity: 0.9;
+  line-height: 1.2;
+}
+
+.inj-guide-title {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f4fbff;
+  letter-spacing: 0.01em;
+}
+
+.inj-guide-badge {
+  margin-left: auto;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #00f5ff;
+  background: rgba(0, 245, 255, 0.1);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  white-space: nowrap;
+}
+
+.inj-guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.inj-guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 245, 255, 0.14);
+}
+
+.inj-step-num {
+  flex: 0 0 auto;
+  min-width: 24px;
+  padding: 2px 5px;
+  border-radius: 6px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #041018;
+  background: linear-gradient(135deg, #00f5ff, #38bdf8);
+  box-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
+}
+
+.inj-step-body {
+  min-width: 0;
+}
+
+.inj-step-body strong {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #f0faff;
+  line-height: 1.25;
+}
+
+.inj-step-body p {
+  margin: 2px 0 0;
+  font-size: 10.5px;
+  line-height: 1.38;
+  color: rgba(210, 232, 245, 0.8);
+}
+
+.inj-step-body code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-size: 10px;
+  color: #00f5ff;
+  background: rgba(0, 245, 255, 0.1);
+  border: 1px solid rgba(0, 245, 255, 0.25);
+}
+
+.inj-step-body b {
+  color: #d8b4fe;
+  font-weight: 600;
+}
+
+.inj-guide-foot {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(0, 245, 255, 0.2);
+  font-size: 10px;
+  line-height: 1.35;
+  color: rgba(186, 224, 240, 0.78);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inj-guide-scan,
+  .inj-guide-dot {
+    animation: none;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1241,6 +1418,49 @@
 
     <!-- 4. ENVIAR CANAL -->
     <section id="pane-submit" class="view-pane">
+      <section class="inj-guide-card" aria-label="Requisitos previos para vincular canal">
+  <div class="inj-guide-scan" aria-hidden="true"></div>
+
+  <header class="inj-guide-head">
+    <span class="inj-guide-dot" aria-hidden="true"></span>
+    <div>
+      <div class="inj-guide-eyebrow">PROTOCOLO DE VINCULACIÓN</div>
+      <h3 class="inj-guide-title">Prepara tu canal antes de enviarlo</h3>
+    </div>
+    <span class="inj-guide-badge">REQUISITO</span>
+  </header>
+
+  <ol class="inj-guide-steps">
+    <li class="inj-guide-step">
+      <span class="inj-step-num">01</span>
+      <div class="inj-step-body">
+        <strong>Añade el bot como Admin</strong>
+        <p>Entra a la config de tu canal → Administradores → añade <code>@TU_BOT</code>.</p>
+      </div>
+    </li>
+
+    <li class="inj-guide-step">
+      <span class="inj-step-num">02</span>
+      <div class="inj-step-body">
+        <strong>Activa los permisos clave</strong>
+        <p>Permite <b>Publicar mensajes</b>, <b>Editar mensajes</b> y <b>Añadir/Ver estadísticas</b> (si aplica).</p>
+      </div>
+    </li>
+
+    <li class="inj-guide-step">
+      <span class="inj-step-num">03</span>
+      <div class="inj-step-body">
+        <strong>Envía el formulario</strong>
+        <p>La vinculación queda activa al instante; luego aprobamos o rechazamos la ficha del directorio.</p>
+      </div>
+    </li>
+  </ol>
+
+  <footer class="inj-guide-foot">
+    <span>⚡ Si el canal ya fue rechazado antes, no hace falta re-agregar el bot.</span>
+  </footer>
+</section>
+
       <div class="cyber-card">
         <div class="card-head">
           <div class="card-heading">📡 Inyectar Canal</div>
