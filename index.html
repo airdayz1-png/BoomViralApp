@@ -4009,5 +4009,44 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
 })();
 
 </script>
+  <script>
+
+    function limpiarDemo3Movil() {
+  const keys = [
+    "lista-golden-vistas-24h",
+    "lista-golden-vistas-extra",
+    "lista_golden_pending_views_v1",
+  ];
+
+  keys.forEach((k) => {
+    const raw = localStorage.getItem(k);
+    if (!raw) return;
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        localStorage.setItem(
+          k,
+          JSON.stringify(parsed.filter((e) => !(Array.isArray(e) && String(e[0]) === "demo-3")))
+        );
+      } else if (parsed && typeof parsed === "object") {
+        delete parsed["demo-3"];
+        localStorage.setItem(k, JSON.stringify(parsed));
+      }
+    } catch {
+      localStorage.removeItem(k);
+    }
+  });
+
+  if (typeof renderMyChannelsSection === "function") renderMyChannelsSection();
+  if (typeof renderLoopItems === "function") renderLoopItems();
+
+  const total = window.myChannelsCache?.linked?.length ?? 0;
+  const cards = document.querySelectorAll("#my-channels-list .mc-card").length;
+  if (typeof toast === "function") {
+    toast(`demo-3 limpio · cache: ${total} · DOM: ${cards}`, "ok");
+  }
+}
+
+  </script>
 </body>
 </html>
