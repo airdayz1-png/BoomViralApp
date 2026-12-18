@@ -1807,6 +1807,11 @@
       function buildChannelOptsBtn({ subId, channelId, title, url }) {
   const cleanSubId = Number(subId || 0);
   return `
+    <span
+      class="dir-card-views"
+      data-views-id="${cleanSubId > 0 ? cleanSubId : ""}"
+      data-channel-id="${escapeText(String(channelId ?? ""))}"
+    >${Number(initialViews ?? 0).toLocaleString("es-ES")}</span>
     <button
       type="button"
       class="cyber-btn cyber-btn-ghost btn-ch-opts"
@@ -1818,6 +1823,7 @@
       data-url="${escapeText(String(url ?? ""))}"
     >⋯</button>
   `;
+
 }
 // Más abajo ya puedes llamarlo desde tus renderizadores:
 // renderChannelCard2Col(...), renderFavorites(...), renderFeaturedCarousel(...)
@@ -1983,7 +1989,7 @@
         }
       }
 
-      function bumpLocalChannelViews(subId, channelId) {
+ function bumpLocalChannelViews(subId, channelId) {
   const targetId = Number(subId || 0);
   const targetChId = String(channelId || "").trim();
   if (targetId <= 0 && !targetChId) return;
@@ -3305,6 +3311,275 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
     $(document).on("click", "#btn-run-dom-probe", runProbe);
   })();
 </script>
+<script>
+  (function initPersistentViewClicksMerge() {
+  const STORAGE_KEY = "lista_golden_pending_views_v1";
+  const TTL_MS = 1000 * 60 * 60 * 24; // 24 h de margen para pendientes huérfanos
 
+  function makeKey(subId, channelId) {
+    const id = Number(subId || 0);
+    const ch = String(channelId || "").trim();
+    if (id > 0) return `sub:${id}`;
+    if (ch) return `ch:${ch}`;
+    return "";
+  }
+
+  function loadStore() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return {};
+
+      const now = Date.now();
+      const cleaned = {};
+      Object.keys(parsed).forEach((k) => {
+        const entry = parsed[k];
+        if (entry && now - Number(entry.updatedAt || 0) < TTL_MS) {
+          cleaned[k] = {
+            pending: Math.max(0, Number(entry.pending || 0)),
+            baseline: entry.baseline ?? null,
+            updatedAt: Number(entry.updatedAt || now),
+          };
+        }
+      });
+      return cleaned;
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveStore(store) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
+  // 1. Registrar un clic local pendiente (llamar dentro de bumpLocalChannelViews)
+  window.recordPendingChannelView = function recordPendingChannelView(subId, channelId, currentServerOrShownViews) {
+    const key = makeKey(subId, channelId);
+    if (!key) return 0;
+
+    const store = loadStore();
+    const prev = store[key] || { pending: 0, baseline: null, updatedAt: Date.now() };
+    const nextPending = prev.pending + 1;
+
+    store[key] = {
+      pending: nextPending,
+      baseline: prev.baseline ?? (Number.isFinite(Number(currentServerOrShownViews)) ? Number(currentServerOrShownViews) : null),
+      updatedAt: Date.now(),
+    };
+    saveStore(store);
+    return nextPending;
+  };
+
+  // 2. Fusionar vistas del servidor con los clics locales pendientes tras un sync
+  window.mergeChannelViewsOnSync = function mergeChannelViewsOnSync(subId, channelId, serverViews) {
+    const key = makeKey(subId, channelId);
+    const srv = Math.max(0, Number(serverViews || 0));
+    if (!key) return srv;
+
+    const store = loadStore();
+    const entry = store[key];
+    if (!entry || entry.pending <= 0) return srv;
+
+    // Si el servidor ya subió respecto al baseline, reducimos pending por ese avance
+    if (typeof entry.baseline === "number" && srv > entry.baseline) {
+      const absorbed = srv - entry.baseline;
+      entry.pending = Math.max(0, entry.pending - absorbed);
+      entry.baseline = srv;
+      entry.updatedAt = Date.now();
+      if (entry.pending === 0) {
+        delete store[key];
+      } else {
+        store[key] = entry;
+      }
+      saveStore(store);
+    }
+
+    return srv + (store[key]?.pending || 0);
+  };
+
+  // 3. Limpiar manualmente un pendiente si el backend confirmó track_channel_link_click
+  window.confirmServerViewTracked = function confirmServerViewTracked(subId, channelId) {
+    const key = makeKey(subId, channelId);
+    if (!key) return;
+    const store = loadStore();
+    if (!store[key]) return;
+    store[key].pending = Math.max(0, store[key].pending - 1);
+    store[key].updatedAt = Date.now();
+    if (store[key].pending === 0) delete store[key];
+    saveStore(store);
+  };
+})();
+
+  (function initChannelDirectoryViews() {
+  function getDirList() {
+    if (Array.isArray(window.dirAllItems)) return window.dirAllItems;
+    if (typeof dirAllItems !== "undefined" && Array.isArray(dirAllItems)) return dirAllItems;
+    return [];
+  }
+
+  function getChannelsCache() {
+    if (window.myChannelsCache && typeof window.myChannelsCache === "object") {
+      return window.myChannelsCache;
+    }
+    if (typeof myChannelsCache !== "undefined" && myChannelsCache && typeof myChannelsCache === "object") {
+      return myChannelsCache;
+    }
+    return null;
+  }
+
+  function formatViews(value) {
+    const num = Math.max(0, Number(value || 0));
+    return num.toLocaleString("es-ES");
+  }
+
+  function findViewsSpan(subId, channelId) {
+    const id = Number(subId || 0);
+    const ch = String(channelId || "").trim();
+
+    if (id > 0) {
+      const byId = document.querySelectorAll(`.dir-card-views[data-views-id="${id}"]`);
+      if (byId.length) return Array.from(byId);
+    }
+    if (ch) {
+      const safeCh = typeof CSS !== "undefined" && CSS.escape ? CSS.escape(ch) : ch;
+      const byCh = document.querySelectorAll(`.dir-card-views[data-channel-id="${safeCh}"]`);
+      if (byCh.length) return Array.from(byCh);
+    }
+    return [];
+  }
+
+  function matchesEntity(item, subId, channelId, idKeys, chKeys) {
+    if (!item || typeof item !== "object") return false;
+    const targetId = Number(subId || 0);
+    const targetCh = String(channelId || "").trim();
+
+    const itemId = Number(
+      idKeys.map((k) => item[k]).find((v) => v !== undefined && v !== null) ?? 0
+    );
+    const itemCh = String(
+      chKeys.map((k) => item[k]).find((v) => v !== undefined && v !== null) ?? ""
+    ).trim();
+
+    if (targetId > 0) return itemId === targetId;
+    return Boolean(targetCh && itemCh === targetCh);
+  }
+
+  // Pintar o refrescar un contador concreto en el DOM
+  window.setChannelCardViewsDom = function setChannelCardViewsDom(subId, channelId, count) {
+    const nodes = findViewsSpan(subId, channelId);
+    const formatted = formatViews(count);
+    nodes.forEach((el) => {
+      el.textContent = formatted;
+    });
+  };
+
+  // Incremento optimista al pulsar un canal + registro de delta pendiente
+  window.bumpLocalChannelViews = function bumpLocalChannelViews(subId, channelId) {
+    const targetId = Number(subId || 0);
+    const targetCh = String(channelId || "").trim();
+    if (targetId <= 0 && !targetCh) return;
+
+    let baseViews = 0;
+    const nodes = findViewsSpan(targetId, targetCh);
+    if (nodes.length) {
+      baseViews = parseInt(String(nodes[0].textContent || "0").replace(/[^\d]/g, ""), 10) || 0;
+    }
+
+    const dirList = getDirList();
+    dirList.forEach((item) => {
+      if (!matchesEntity(item, targetId, targetCh, ["submission_id", "submissionId", "id"], ["channel_id", "channelId"])) {
+        return;
+      }
+      const current = Number(
+        item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? baseViews
+      );
+      baseViews = current;
+      const nextViews = current + 1;
+      item.directory_views = nextViews;
+      item.directoryViews = nextViews;
+      item.views_count = nextViews;
+    });
+
+    const cache = getChannelsCache();
+    if (cache) {
+      Object.keys(cache).forEach((bucket) => {
+        if (!Array.isArray(cache[bucket])) return;
+        cache[bucket].forEach((ch) => {
+          if (!matchesEntity(ch, targetId, targetCh, ["submissionId", "submission_id", "id"], ["channelId", "channel_id"])) {
+            return;
+          }
+          const current = Number(ch.directoryViews ?? ch.directory_views ?? baseViews);
+          const nextViews = current + 1;
+          ch.directoryViews = nextViews;
+          ch.directory_views = nextViews;
+        });
+      });
+    }
+
+    if (typeof window.recordPendingChannelView === "function") {
+      window.recordPendingChannelView(targetId, targetCh, baseViews);
+    }
+
+    window.setChannelCardViewsDom(targetId, targetCh, baseViews + 1);
+  };
+
+  // Llamar tras sincronizar dirAllItems / myChannelsCache con datos del servidor
+  window.syncChannelDirectoryViews = function syncChannelDirectoryViews() {
+    const dirList = getDirList();
+    dirList.forEach((item) => {
+      if (!item || typeof item !== "object") return;
+      const subId = Number(item.submission_id ?? item.submissionId ?? item.id ?? 0);
+      const chId = String(item.channel_id ?? item.channelId ?? "").trim();
+      const serverViews = Number(
+        item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? 0
+      );
+
+      const merged =
+        typeof window.mergeChannelViewsOnSync === "function"
+          ? window.mergeChannelViewsOnSync(subId, chId, serverViews)
+          : serverViews;
+
+      item.directory_views = merged;
+      item.directoryViews = merged;
+      item.views_count = merged;
+      window.setChannelCardViewsDom(subId, chId, merged);
+    });
+  };
+
+  document.addEventListener("click", async function (ev) {
+    const target = ev.target instanceof Element ? ev.target.closest(".btn-open-channel") : null;
+    if (!target) return;
+    if (target.getAttribute("data-tracking-busy") === "1") return;
+    target.setAttribute("data-tracking-busy", "1");
+
+    const subId = Number(target.getAttribute("data-id") || 0);
+    const channelId = String(target.getAttribute("data-channel-id") || "");
+    const ref = String(target.getAttribute("data-ref") || "");
+
+    window.bumpLocalChannelViews(subId, channelId);
+    window.vibrarDesdeHtml?.("light");
+
+    try {
+      if (typeof apiCall === "function") {
+        await apiCall("track_channel_link_click", {
+          submission_id: subId || null,
+          channel_id: channelId || null,
+          ref: ref || null,
+          source: "miniapp_directory",
+        });
+        window.confirmServerViewTracked?.(subId, channelId);
+      }
+    } catch (err) {
+      console.warn("No se pudo registrar la vista en backend:", err);
+    } finally {
+      setTimeout(() => target.removeAttribute("data-tracking-busy"), 400);
+    }
+  });
+})();
+
+</script>
 </body>
 </html>
