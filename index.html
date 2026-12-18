@@ -2078,9 +2078,22 @@ $("#news-detail-modal").on("click", function (e) {
   const rawViews = Number(
     src.directory_views ?? src.directoryViews ?? src.views_count ?? src.views ?? 0
   );
-  const mergedViews = mergeViewsSafe(submissionId, channelId, rawViews);
 
-  return {
+  const mergeFn =
+    typeof mergeViewsSafe === "function"
+      ? mergeViewsSafe
+      : typeof window.mergeViewsSafe === "function"
+        ? window.mergeViewsSafe
+        : (subId, channelId, serverViews) => {
+            const base = Math.max(0, Number(serverViews || 0));
+            return typeof window.mergeChannelViewsOnSync === "function"
+              ? window.mergeChannelViewsOnSync(subId, channelId, base)
+              : base;
+          };
+
+  const mergedViews = mergeFn(submissionId, channelId, rawViews);
+
+ return {
     submissionId,
     channelId,
     title:
@@ -2107,7 +2120,7 @@ $("#news-detail-modal").on("click", function (e) {
     votedToday: votedServer || isChannelVoted(submissionId),
   };
 }
-
+      
 async function loadDirectory(opts = {}) {
   const keepPage = Boolean(opts && opts.keepPage);
   const prevPage = dirCurrentPage;
