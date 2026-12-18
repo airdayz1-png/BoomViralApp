@@ -2924,6 +2924,9 @@ function renderMyChannelsSection() {
 
   const html = list
     .map((ch) => {
+      // Dentro del .map() / bucle de canales de renderMyChannelsSection()
+const viewsCount = readChannelViewsSafe(ch, window.globalViewsMap || new Map());
+const viewsLabel = Number(viewsCount || 0).toLocaleString("es-ES");
       const subsText =
         ch.subscribersCount !== null && ch.subscribersCount !== undefined
           ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
@@ -2964,6 +2967,8 @@ function renderMyChannelsSection() {
             <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(
               ch.voteLevel
             )}</span>
+            <span class="mc-pill mc-views">👁️ ${escapeText(viewsLabel)} vistas</span>
+
           </div>
 
           <div class="mc-card-actions">
@@ -2985,9 +2990,14 @@ function openChannelStatsModal(key) {
   const item = window.myChannelsCache.byKey.get(String(key));
   if (!item) return;
 
+  const views =
+    typeof readChannelViewsSafe === "function"
+      ? readChannelViewsSafe(item, window.globalViewsMap || new Map())
+      : Number(item.directoryViews ?? item.views_count ?? 0);
+
   $("#mc-modal-title").text(`📊 ${item.title}`);
   $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
-  $("#mc-stat-views").text(readChannelViewsSafe(ch, window.globalViewsMap || new Map()).toLocaleString("es-ES"));
+  $("#mc-stat-views").text(Number(views || 0).toLocaleString("es-ES"));
   $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
   $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
   $("#mc-stat-points-level").text(
