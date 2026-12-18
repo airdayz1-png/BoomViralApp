@@ -1984,80 +1984,93 @@
       }
 
       function bumpLocalChannelViews(subId, channelId) {
-        const targetId = Number(subId || 0);
-        const dirList = Array.isArray(dirAllItems)
-          ? dirAllItems
-          : Array.isArray(window.dirAllItems)
-            ? window.dirAllItems
-            : [];
+  const targetId = Number(subId || 0);
+  const targetChId = String(channelId || "").trim();
+  if (targetId <= 0 && !targetChId) return;
 
-        dirList.forEach((item) => {
-          const itemSubId = Number(item.submission_id ?? item.submissionId ?? item.id ?? 0);
-          const itemChId = String(item.channel_id ?? item.channelId ?? "");
-          if (
-            (targetId > 0 && itemSubId === targetId) ||
-            (channelId && itemChId === String(channelId))
-          ) {
-            const nextViews =
-              Number(
-                item.directory_views ??
-                  item.directoryViews ??
-                  item.views_count ??
-                  item.views ??
-                  0
-              ) + 1;
-            item.directory_views = nextViews;
-            item.directoryViews = nextViews;
-            item.views_count = nextViews;
-          }
-        });
+  const matchesItem = (item, idKeys, chKeys) => {
+    if (!item || typeof item !== "object") return false;
+    const itemId = Number(idKeys.map((k) => item[k]).find((v) => v !== undefined && v !== null) ?? 0);
+    const itemCh = String(chKeys.map((k) => item[k]).find((v) => v !== undefined && v !== null) ?? "").trim();
+    if (targetId > 0) return itemId === targetId;
+    return Boolean(targetChId && itemCh === targetChId);
+  };
 
-        if (typeof myChannelsCache === "object" && myChannelsCache) {
-          ["linked", "published", "rejected"].forEach((bucket) => {
-            if (!Array.isArray(myChannelsCache[bucket])) return;
-            myChannelsCache[bucket].forEach((ch) => {
-              const chSubId = Number(ch.submissionId ?? ch.submission_id ?? ch.id ?? 0);
-              const chId = String(ch.channelId ?? ch.channel_id ?? "");
-              if (
-                (targetId > 0 && chSubId === targetId) ||
-                (channelId && chId === String(channelId))
-              ) {
-                ch.directoryViews = Number(ch.directoryViews ?? ch.directory_views ?? 0) + 1;
-                ch.directory_views = ch.directoryViews;
-              }
-            });
-          });
+  const dirList = Array.isArray(window.dirAllItems)
+    ? window.dirAllItems
+    : typeof dirAllItems !== "undefined" && Array.isArray(dirAllItems)
+      ? dirAllItems
+      : [];
+
+  dirList.forEach((item) => {
+    if (!matchesItem(item, ["submission_id", "submissionId", "id"], ["channel_id", "channelId"])) {
+      return;
+    }
+    const nextViews =
+      Number(item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? 0) + 1;
+    item.directory_views = nextViews;
+    item.directoryViews = nextViews;
+    item.views_count = nextViews;
+  });
+
+  const cacheObj =
+    typeof window.myChannelsCache === "object" && window.myChannelsCache
+      ? window.myChannelsCache
+      : typeof myChannelsCache === "object" && myChannelsCache
+        ? myChannelsCache
+        : null;
+
+  if (cacheObj) {
+    Object.keys(cacheObj).forEach((bucket) => {
+      if (!Array.isArray(cacheObj[bucket])) return;
+      cacheObj[bucket].forEach((ch) => {
+        if (!matchesItem(ch, ["submissionId", "submission_id", "id"], ["channelId", "channel_id"])) {
+          return;
         }
-
-        if (targetId > 0) {
-          const $span = $(`.dir-card-views[data-views-id="${targetId}"]`);
-          if ($span.length) {
-            const current =
-              parseInt(String($span.first().text()).replace(/[^\d]/g, ""), 10) || 0;
-            $span.text((current + 1).toLocaleString("es-ES"));
-          }
-        }
-      }
-
-      $(document).on("click", ".btn-open-channel", async function () {
-        const $btn = $(this);
-        const subId = Number($btn.data("id") || 0);
-        const channelId = String($btn.data("channel-id") || "");
-        const ref = String($btn.data("ref") || "");
-
-        bumpLocalChannelViews(subId, channelId);
-
-        try {
-          await apiCall("track_channel_link_click", {
-            submission_id: subId || null,
-            channel_id: channelId || null,
-            ref: ref || null,
-            source: "miniapp_directory",
-          });
-        } catch (err) {
-          console.warn("No se pudo registrar la vista en backend:", err);
-        }
+        const nextViews = Number(ch.directoryViews ?? ch.directory_views ?? 0) + 1;
+        ch.directoryViews = nextViews;
+        ch.directory_views = nextViews;
       });
+    });
+  }
+
+  const selector =
+    targetId > 0
+      ? `.dir-card-views[data-views-id="${targetId}"]`
+      : `.dir-card-views[data-channel-id="${CSS.escape(targetChId)}"]`;
+
+  const $span = $(selector);
+  if ($span.length) {
+    const current = parseInt(String($span.first().text()).replace(/[^\d]/g, ""), 10) || 0;
+    $span.text((current + 1).toLocaleString("es-ES"));
+  }
+}
+
+$(document).on("click", ".btn-open-channel", async function () {
+  const $btn = $(this);
+  if ($btn.data("trackingBusy")) return;
+  $btn.data("trackingBusy", true);
+
+  const subId = Number($btn.data("id") || 0);
+  const channelId = String($btn.data("channel-id") || "");
+  const ref = String($btn.data("ref") || "");
+
+  bumpLocalChannelViews(subId, channelId);
+  window.vibrarDesdeHtml?.("light");
+
+  try {
+    await apiCall("track_channel_link_click", {
+      submission_id: subId || null,
+      channel_id: channelId || null,
+      ref: ref || null,
+      source: "miniapp_directory",
+    });
+  } catch (err) {
+    console.warn("No se pudo registrar la vista en backend:", err);
+  } finally {
+    setTimeout(() => $btn.data("trackingBusy", false), 400);
+  }
+});
 
       function openNewsModal(title, bodyText) {
   $("#news-modal-title").text(title || "📰 Noticia");
