@@ -2248,6 +2248,23 @@ async function loadDirectory(opts = {}) {
         }
       });
 
+      window.debugChannel2Views = function () {
+  const keys = Object.keys(localStorage).filter((k) => /view|golden|dir/i.test(k));
+  const dump = Object.fromEntries(keys.map((k) => [k, localStorage.getItem(k)]));
+  console.table(
+    (window.dirAllItems || []).map((ch) => ({
+      title: ch.title,
+      id: ch.id,
+      submissionId: ch.submissionId,
+      submission_id: ch.submission_id,
+      channelId: ch.channelId,
+      channel_id: ch.channel_id,
+      views: ch.directoryViews ?? ch.views_count ?? 0,
+    }))
+  );
+  console.log("STORAGE_DUMP:", dump);
+};
+
       function switchPane(pane) {
         $(".view-pane").removeClass("active");
         $(".nav-item").removeClass("active");
