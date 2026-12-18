@@ -2701,6 +2701,9 @@ function buildMyChannelsData() {
 }
 
 function renderMyChannelsSection() {
+  console.log("bootstrap keys:", Object.keys(bootstrapState || {}));
+console.log("linked_channels:", bootstrapState?.linked_channels);
+console.log("currentChannels:", window.currentChannels);
   const data = buildMyChannelsData();
   window.myChannelsCache = data;
 
