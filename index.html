@@ -1902,7 +1902,7 @@
           : "";
 
                               const optsBtnHtml = `
-          <button
+           <button
             type="button"
             class="cyber-btn cyber-btn-ghost btn-ch-opts"
             title="Opciones"
@@ -2641,7 +2641,7 @@ $("#mc-stats-modal").on("click", function (e) {
 
         const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
         const maxChannels =
-          limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 1;
+          limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 2;
 
         const postsList = Array.isArray(bootstrapState.posts)
           ? bootstrapState.posts
