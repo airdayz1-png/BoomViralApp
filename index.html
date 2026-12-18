@@ -1371,6 +1371,10 @@
     </button>
   </nav>
 
+<script>
+  window.LISTAGOLDEN_BOT_USERNAME = "ListaGoldenBot"; // sin @
+</script>
+
   <script>
     const API_ENDPOINT = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -1457,6 +1461,191 @@
           .map(Number)
           .filter((n) => Number.isFinite(n) && n > 0)
       );
+
+      const STARTAPP_OPENED_KEY = "listagolden_startapp_opened_v1";
+
+function getStartParam() {
+  const fromTg = tg?.initDataUnsafe?.start_param;
+  if (fromTg && String(fromTg).trim()) return String(fromTg).trim();
+
+  try {
+    const hashMatch = (window.location.hash || "").match(/tgWebAppStartParam=([^&]+)/);
+    if (hashMatch?.[1]) return decodeURIComponent(hashMatch[1]).trim();
+
+    const params = new URLSearchParams(window.location.search || "");
+    return (params.get("startapp") || params.get("start_param") || "").trim();
+  } catch (_) {
+    return "";
+  }
+}
+
+function buildChannelStartAppUrl(ch) {
+  const botUsername = String(
+    bootstrapState?.bot_username ||
+      bootstrapState?.miniapp_bot_username ||
+      window.LISTAGOLDEN_BOT_USERNAME ||
+      ""
+  )
+    .replace(/^@/, "")
+    .trim();
+
+  const appName = String(
+    bootstrapState?.miniapp_name ||
+      window.LISTAGOLDEN_APP_NAME ||
+      ""
+  ).trim();
+
+  const id = String(
+    ch?.submissionId ??
+      ch?.submission_id ??
+      ch?.id ??
+      ch?.channelId ??
+      ch?.channel_id ??
+      ""
+  ).trim();
+
+  if (!botUsername || !id) return "";
+  const startParam = `ch_${id}`;
+  return appName
+    ? `https://t.me/${botUsername}/${appName}?startapp=${encodeURIComponent(startParam)}`
+    : `https://t.me/${botUsername}?startapp=${encodeURIComponent(startParam)}`;
+}
+
+      let activeChannelOpts = null;
+
+async function copyTextSafe(text) {
+  if (!text) return false;
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (_) {}
+
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return ok;
+  } catch (_) {
+    return false;
+  }
+}
+
+function openChannelOptionsModal(opts) {
+  activeChannelOpts = opts || {};
+  const shareUrl = activeChannelOpts.shareUrl || activeChannelOpts.url || "";
+
+  $("#ch-opts-title").text(activeChannelOpts.title || "Canal");
+  $("#ch-opts-url").text(shareUrl || "Sin enlace disponible");
+  $("#ch-opts-backdrop").addClass("is-open").attr("aria-hidden", "false");
+}
+
+function closeChannelOptionsModal() {
+  $("#ch-opts-backdrop").removeClass("is-open").attr("aria-hidden", "true");
+  activeChannelOpts = null;
+}
+
+      async function openChannelCardFromStartApp() {
+  const rawParam = getStartParam();
+  if (!rawParam) return false;
+
+  try {
+    if (sessionStorage.getItem(STARTAPP_OPENED_KEY) === rawParam) return false;
+  } catch (_) {}
+
+  const cleanId = rawParam.replace(/^(ch_|sub_|channel_)/i, "").trim();
+  const findMatch = (list) =>
+    (Array.isArray(list) ? list : []).find((ch) => {
+      const candidates = [
+        ch?.submissionId,
+        ch?.submission_id,
+        ch?.id,
+        ch?.channelId,
+        ch?.channel_id,
+        ch?.channel_chat_id,
+      ]
+        .filter((v) => v !== undefined && v !== null && String(v) !== "")
+        .map(String);
+      return candidates.includes(rawParam) || candidates.includes(cleanId);
+    });
+
+  let target = findMatch(dirAllItems) || findMatch(cachedDirectory);
+
+  if (!target && getInitData()) {
+    try {
+      const res = await apiCall("miniapp_directory", { category: "all", query: "" });
+      const rawItems = Array.isArray(res.items)
+        ? res.items
+        : Array.isArray(res.channels)
+          ? res.channels
+          : [];
+      cachedDirectory = rawItems.map((item) => normalizeChannel(item));
+      dirAllItems = cachedDirectory;
+      window.dirAllItems = dirAllItems;
+      target = findMatch(dirAllItems);
+    } catch (_) {}
+  }
+
+  if (!target) return false;
+
+  try {
+    sessionStorage.setItem(STARTAPP_OPENED_KEY, rawParam);
+  } catch (_) {}
+
+  switchPane("directory");
+  openChannelOptionsModal({
+    id: target.submissionId || target.id || "",
+    channelId: target.channelId || target.channel_id || "",
+    title: target.title || "Canal",
+    url: target.url || normalizeChannelUrl(target.usernameClean, target.usernameClean),
+    shareUrl: buildChannelStartAppUrl(target),
+  });
+  return true;
+}
+
+      $("#dir-results, #fav-results").on("click", ".btn-ch-opts", function () {
+  const $btn = $(this);
+  const item = {
+    id: String($btn.data("id") || ""),
+    channelId: String($btn.data("channelId") || ""),
+    title: String($btn.data("title") || "Canal"),
+    url: String($btn.data("url") || ""),
+  };
+  item.shareUrl = buildChannelStartAppUrl(item) || item.url;
+  openChannelOptionsModal(item);
+});
+
+$("#ch-opts-close").on("click", closeChannelOptionsModal);
+$("#ch-opts-backdrop").on("click", function (e) {
+  if (e.target === this) closeChannelOptionsModal();
+});
+
+$("#ch-opts-copy").on("click", async function () {
+  const url = activeChannelOpts?.shareUrl || activeChannelOpts?.url || "";
+  if (!url) return toast("No hay enlace para copiar", "err");
+  const ok = await copyTextSafe(url);
+  toast(ok ? "Enlace copiado" : "No se pudo copiar", ok ? "ok" : "err");
+});
+
+$("#ch-opts-share-tg").on("click", function () {
+  const url = activeChannelOpts?.shareUrl || activeChannelOpts?.url || "";
+  if (!url) return toast("No hay enlace para compartir", "err");
+  const text = `Mira este canal en ListaGolden: ${activeChannelOpts?.title || ""}`.trim();
+  const tgShareUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(tgShareUrl);
+  } else {
+    window.open(tgShareUrl, "_blank", "noopener,noreferrer");
+  }
+});
 
       function saveVotedTodayIds() {
         try {
@@ -2299,6 +2488,8 @@ async function loadDirectory(opts = {}) {
   );
   console.log("STORAGE_DUMP:", dump);
 };
+
+      openChannelCardFromStartApp();
 
       function switchPane(pane) {
         $(".view-pane").removeClass("active");
