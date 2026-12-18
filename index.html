@@ -2059,7 +2059,7 @@ $("#news-detail-modal").on("click", function (e) {
   if (e.target === this) closeNewsModal();
 });
 
-      function normalizeChannel(ch) {
+     function normalizeChannel(ch) {
   const src = ch && typeof ch === "object" ? ch : {};
   const rawUser =
     src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username ?? "";
@@ -2079,21 +2079,40 @@ $("#news-detail-modal").on("click", function (e) {
     src.directory_views ?? src.directoryViews ?? src.views_count ?? src.views ?? 0
   );
 
+  const prevItem = Array.isArray(window.dirAllItems)
+    ? window.dirAllItems.find((it) => {
+        if (!it || typeof it !== "object") return false;
+        const sameId =
+          submissionId !== "" &&
+          String(it.submissionId ?? it.submission_id ?? it.id ?? "") === String(submissionId);
+        const sameCh =
+          channelId !== "" &&
+          String(it.channelId ?? it.channel_id ?? "") === String(channelId);
+        return sameId || sameCh;
+      })
+    : null;
+
+  const prevShown = Math.max(
+    0,
+    Number(prevItem?.directoryViews ?? prevItem?.directory_views ?? prevItem?.views_count ?? 0)
+  );
+
   const mergeFn =
     typeof mergeViewsSafe === "function"
       ? mergeViewsSafe
       : typeof window.mergeViewsSafe === "function"
         ? window.mergeViewsSafe
-        : (subId, channelId, serverViews) => {
+        : (subId, chId, serverViews) => {
             const base = Math.max(0, Number(serverViews || 0));
             return typeof window.mergeChannelViewsOnSync === "function"
-              ? window.mergeChannelViewsOnSync(subId, channelId, base)
+              ? window.mergeChannelViewsOnSync(subId, chId, base)
               : base;
           };
 
-  const mergedViews = mergeFn(submissionId, channelId, rawViews);
+  const mergedRaw = Number(mergeFn(submissionId, channelId, rawViews, prevShown) || 0);
+  const mergedViews = rawViews === 0 && prevShown > 0 ? Math.max(mergedRaw, prevShown) : Math.max(0, mergedRaw);
 
- return {
+  return {
     submissionId,
     channelId,
     title:
