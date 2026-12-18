@@ -1371,6 +1371,193 @@
     </button>
   </nav>
 
+  <script>
+(function () {
+  function normalizeChatId(raw) {
+    if (raw === null || raw === undefined) return null;
+    const str = String(raw).trim();
+    if (!str) return null;
+
+    const tgMatch = str.match(/-100\d+/);
+    if (tgMatch) return tgMatch[0];
+
+    const digits = str.replace(/[^0-9-]/g, "");
+    if (!digits || digits === "-") return null;
+    return digits;
+  }
+
+  function getChannelLookupKeys(channel) {
+    const ch = channel || {};
+    const keys = [];
+
+    const subId =
+      ch.submission_id ??
+      ch.submissionId ??
+      (String(ch.id ?? "").startsWith("sub:")
+        ? String(ch.id).slice(4)
+        : ch.id);
+
+    if (subId !== null && subId !== undefined && String(subId).trim() !== "") {
+      keys.push(`sub:${String(subId).trim()}`);
+    }
+
+    const chatId = normalizeChatId(
+      ch.channel_chat_id ??
+        ch.channelChatId ??
+        ch.chat_id ??
+        ch.channel_ref ??
+        ch.channelRef
+    );
+
+    if (chatId) {
+      keys.push(`ch:${chatId}`);
+    }
+
+    return [...new Set(keys)];
+  }
+
+  function findByChannelKeys(mapLike, keys, fallback) {
+    if (!mapLike || !Array.isArray(keys)) return fallback;
+
+    const isMap = mapLike instanceof Map;
+    for (const key of keys) {
+      const hasKey = isMap
+        ? mapLike.has(key)
+        : Object.prototype.hasOwnProperty.call(mapLike, key);
+      if (!hasKey) continue;
+
+      const value = isMap ? mapLike.get(key) : mapLike[key];
+      if (value !== undefined && value !== null) return value;
+    }
+    return fallback;
+  }
+
+  function toSafeCount(value) {
+    if (value === null || value === undefined || value === "") return null;
+    const num = Number(value);
+    return Number.isFinite(num) && num >= 0 ? Math.floor(num) : null;
+  }
+
+  function normalizeChannel(rawChannel, options) {
+    const raw = rawChannel || {};
+    const opts = options || {};
+    const pendingMap = opts.pendingMap || {};
+    const baselineMap = opts.baselineMap || {};
+    const prevChannel = opts.prevChannel || null;
+
+    const keys = getChannelLookupKeys(raw);
+    const prevKeys = prevChannel ? getChannelLookupKeys(prevChannel) : [];
+    const allKeys = [...new Set([...keys, ...prevKeys])];
+
+    const serverViews = toSafeCount(
+      raw.views_count ??
+        raw.viewsCount ??
+        raw.total_tracked_views ??
+        raw.views
+    );
+
+    const prevViews = prevChannel
+      ? toSafeCount(prevChannel.views_count ?? prevChannel.views)
+      : null;
+
+    const baselineViews = toSafeCount(findByChannelKeys(baselineMap, allKeys, null));
+    const pendingViews = toSafeCount(findByChannelKeys(pendingMap, allKeys, 0)) ?? 0;
+
+    let baseViews = 0;
+    if (serverViews !== null) {
+      if (
+        serverViews === 0 &&
+        ((prevViews ?? 0) > 0 || (baselineViews ?? 0) > 0 || pendingViews > 0)
+      ) {
+        baseViews = Math.max(prevViews ?? 0, baselineViews ?? 0);
+      } else {
+        baseViews = serverViews;
+      }
+    } else {
+      baseViews = Math.max(prevViews ?? 0, baselineViews ?? 0);
+    }
+
+    const finalViews = baseViews + pendingViews;
+    const primaryKey = keys[0] ?? prevKeys[0] ?? null;
+    const chatId = normalizeChatId(
+      raw.channel_chat_id ??
+        raw.channel_ref ??
+        prevChannel?.channel_chat_id
+    );
+
+    return {
+      ...prevChannel,
+      ...raw,
+      lookup_keys: allKeys,
+      canonical_key: primaryKey,
+      channel_chat_id: chatId ? Number(chatId) : raw.channel_chat_id ?? null,
+      server_views_count: serverViews,
+      pending_views_count: pendingViews,
+      views_count: finalViews,
+      views: finalViews,
+    };
+  }
+
+  function mergeChannelViewsOnSync(serverChannels, currentChannels, options) {
+    const srv = Array.isArray(serverChannels) ? serverChannels : [];
+    const curr = Array.isArray(currentChannels) ? currentChannels : [];
+    const opts = options || {};
+    const pendingMap = opts.pendingMap || {};
+    const baselineMap = opts.baselineMap || {};
+
+    const prevByKey = new Map();
+    for (const ch of curr) {
+      for (const key of getChannelLookupKeys(ch)) {
+        if (!prevByKey.has(key)) prevByKey.set(key, ch);
+      }
+    }
+
+    const seenCanonical = new Set();
+    const merged = [];
+
+    for (const rawCh of srv) {
+      const keys = getChannelLookupKeys(rawCh);
+      const prevChannel = findByChannelKeys(prevByKey, keys, null);
+      const normalized = normalizeChannel(rawCh, {
+        pendingMap,
+        baselineMap,
+        prevChannel,
+      });
+
+      const dedupeKey = normalized.canonical_key ?? keys[0];
+      if (dedupeKey) seenCanonical.add(dedupeKey);
+      for (const k of keys) seenCanonical.add(k);
+
+      merged.push(normalized);
+    }
+
+    for (const prevCh of curr) {
+      const keys = getChannelLookupKeys(prevCh);
+      const alreadyIncluded = keys.some((k) => seenCanonical.has(k));
+      if (alreadyIncluded) continue;
+
+      merged.push(
+        normalizeChannel(prevCh, {
+          pendingMap,
+          baselineMap,
+          prevChannel: prevCh,
+        })
+      );
+    }
+
+    return merged;
+  }
+
+  window.ListaGoldenViews = {
+    normalizeChatId,
+    getChannelLookupKeys,
+    findByChannelKeys,
+    normalizeChannel,
+    mergeChannelViewsOnSync,
+  };
+})();
+</script>
+
 <script>
   window.LISTAGOLDEN_BOT_USERNAME = "ListaGoldenBot"; // sin @
 </script>
