@@ -1804,14 +1804,16 @@
         return "";
       }
 
-      function buildChannelOptsBtn({ subId, channelId, title, url }) {
+      function buildChannelOptsBtn({ subId, channelId, title, url, views = 0 }) {
   const cleanSubId = Number(subId || 0);
+  const safeViews = Math.max(0, Number(views || 0));
   return `
     <span
       class="dir-card-views"
+      title="Vistas en el directorio"
       data-views-id="${cleanSubId > 0 ? cleanSubId : ""}"
       data-channel-id="${escapeText(String(channelId ?? ""))}"
-    >${Number(initialViews ?? 0).toLocaleString("es-ES")}</span>
+    >👁 ${safeViews.toLocaleString("es-ES")}</span>
     <button
       type="button"
       class="cyber-btn cyber-btn-ghost btn-ch-opts"
@@ -1823,173 +1825,146 @@
       data-url="${escapeText(String(url ?? ""))}"
     >⋯</button>
   `;
-
 }
-// Más abajo ya puedes llamarlo desde tus renderizadores:
-// renderChannelCard2Col(...), renderFavorites(...), renderFeaturedCarousel(...)
-            function renderChannelCard2Col(rawCh, idx) {
-        const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
-        const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
-        const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
-        const title = String(
-          ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
-        );
-        const photoUrl = String(
-          ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
-        ).trim();
 
-        const photoHtml = photoUrl
-          ? `<img
-              src="${escapeText(photoUrl)}"
-              alt="${escapeText(title)}"
-              class="ch-card-photo"
-              loading="lazy"
-              onerror="this.remove();"
-            />`
-          : "";
+function resolveMergedViews(subId, channelId, rawViews) {
+  const base = Math.max(0, Number(rawViews || 0));
+  if (typeof window.mergeChannelViewsOnSync === "function") {
+    return window.mergeChannelViewsOnSync(subId, channelId, base);
+  }
+  return base;
+}
 
-        const category = String(ch.category ?? ch.category_name ?? ch.categoryName ?? "General");
-        const desc = String(ch.description ?? "").trim() || "Sin descripción disponible.";
-        const subs = Number(ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? 0);
-        const views = Number(
-          ch.directory_views ?? ch.directoryViews ?? ch.views_count ?? ch.views ?? 0
-        );
-        const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
-        const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
-        const voted = subId > 0 && isChannelVoted(subId);
-        const isFav = Boolean(
-          ch.is_favorite ?? (subId > 0 && favoriteIds.has(String(subId)))
-        );
+function renderChannelCard2Col(rawCh, idx) {
+  const ch = rawCh && typeof rawCh === "object" ? rawCh : {};
+  const subId = Number(ch.submission_id ?? ch.submissionId ?? ch.id ?? 0);
+  const channelId = ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "";
+  const title = String(
+    ch.title ?? ch.channel_title ?? ch.channel_ref ?? `Canal #${idx + 1}`
+  );
+  const photoUrl = String(
+    ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
+  ).trim();
 
-        const rawRef = String(
-          ch.url ??
-            ch.channel_url ??
-            ch.invite_link ??
-            ch.ref ??
-            ch.channel_ref ??
-            ch.username ??
-            ""
-        ).trim();
-        const cleanUser = String(
-          ch.username ?? ch.username_clean ?? ch.usernameClean ?? ""
-        )
-          .replace(/^@/, "")
-          .trim();
-        const channelUrl = rawRef.startsWith("http")
-          ? rawRef
-          : normalizeChannelUrl(rawRef, cleanUser);
+  const photoHtml = photoUrl
+    ? `<img
+        src="${escapeText(photoUrl)}"
+        alt="${escapeText(title)}"
+        class="ch-card-photo"
+        loading="lazy"
+        onerror="this.remove();"
+      />`
+    : "";
 
-        const featuredBadge = isChannelFeatured(ch)
-          ? '<span class="badge-featured">★ DESTACADO</span>'
-          : "";
-        const sponsoredBadge = isChannelSponsored(ch)
-          ? '<span class="badge-sponsored">📢 PATROCINADO</span>'
-          : "";
+  const category = String(ch.category ?? ch.category_name ?? ch.categoryName ?? "General");
+  const desc = String(ch.description ?? "").trim() || "Sin descripción disponible.";
+  const subs = Number(ch.subscribers_count ?? ch.subscribersCount ?? ch.subscribers ?? 0);
+  const rawViews = Number(
+    ch.directory_views ?? ch.directoryViews ?? ch.views_count ?? ch.views ?? 0
+  );
+  const views = resolveMergedViews(subId, channelId, rawViews);
+  const pts = Number(ch.vote_points ?? ch.votePoints ?? 0);
+  const lvl = Number(ch.vote_level ?? ch.voteLevel ?? 1);
+  const voted = subId > 0 && isChannelVoted(subId);
+  const isFav = Boolean(
+    ch.is_favorite ?? (subId > 0 && favoriteIds.has(String(subId)))
+  );
 
-        const descId = `ch-desc-${subId || idx}-${Math.random().toString(36).slice(2, 7)}`;
+  const rawRef = String(
+    ch.url ??
+      ch.channel_url ??
+      ch.invite_link ??
+      ch.ref ??
+      ch.channel_ref ??
+      ch.username ??
+      ""
+  ).trim();
+  const cleanUser = String(
+    ch.username ?? ch.username_clean ?? ch.usernameClean ?? ""
+  )
+    .replace(/^@/, "")
+    .trim();
+  const channelUrl = rawRef.startsWith("http")
+    ? rawRef
+    : normalizeChannelUrl(rawRef, cleanUser);
 
-        const openLinkHtml = channelUrl
-          ? `<a
-              href="${escapeText(channelUrl)}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="cyber-btn cyber-btn-ghost btn-open-channel"
-              style="text-decoration:none;"
-              data-id="${subId > 0 ? subId : ""}"
-              data-channel-id="${escapeText(String(channelId))}"
-              data-ref="${escapeText(rawRef)}"
-            >🔗</a>`
-          : "";
+  const featuredBadge = isChannelFeatured(ch)
+    ? '<span class="badge-featured">★ DESTACADO</span>'
+    : "";
+  const sponsoredBadge = isChannelSponsored(ch)
+    ? '<span class="badge-sponsored">📢 PATROCINADO</span>'
+    : "";
 
-                              const optsBtnHtml = `
-           <button
-            type="button"
-            class="cyber-btn cyber-btn-ghost btn-ch-opts"
-            title="Opciones"
-            aria-label="Opciones del canal"
-            data-id="${subId > 0 ? subId : ""}"
-            data-channel-id="${escapeText(String(channelId))}"
-            data-title="${escapeText(title)}"
-            data-url="${escapeText(channelUrl)}"
-          >⋯</button>
-        `;
+  const descId = `ch-desc-${subId || idx}-${Math.random().toString(36).slice(2, 7)}`;
 
-        return `
-          <article class="channel-card-2col" data-sub-id="${subId > 0 ? subId : ""}">
-            <div class="channel-badges-row">
-              ${featuredBadge}
-              ${sponsoredBadge}
-              <span class="tag-pill">${escapeText(category)}</span>
-            </div>
+  const openLinkHtml = channelUrl
+    ? `<a
+        href="${escapeText(channelUrl)}"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cyber-btn cyber-btn-ghost btn-open-channel"
+        style="text-decoration:none;"
+        data-id="${subId > 0 ? subId : ""}"
+        data-channel-id="${escapeText(String(channelId))}"
+        data-ref="${escapeText(rawRef)}"
+      >🔗</a>`
+    : "";
 
-            <div class="ch-title-row">
-              ${photoHtml}
-              <button
-                type="button"
-                class="channel-title-btn"
-                data-target="${escapeText(descId)}"
-                aria-expanded="false"
-              >${escapeText(title)}</button>
-            </div>
+  const optsBtnHtml = buildChannelOptsBtn({
+    subId,
+    channelId,
+    title,
+    url: channelUrl,
+    views,
+  });
 
-            <div id="${escapeText(descId)}" class="channel-desc-collapse">${escapeText(desc)}</div>
+  return `
+    <article class="channel-card-2col" data-sub-id="${subId > 0 ? subId : ""}">
+      <div class="channel-badges-row">
+        ${featuredBadge}
+        ${sponsoredBadge}
+        <span class="tag-pill">${escapeText(category)}</span>
+      </div>
 
-            <div class="item-sub">👥 ${subs.toLocaleString("es-ES")} ⚡ ${pts} pts (Nv.${lvl})</div>
+      <div class="ch-title-row">
+        ${photoHtml}
+        <button
+          type="button"
+          class="channel-title-btn"
+          data-target="${escapeText(descId)}"
+          aria-expanded="false"
+        >${escapeText(title)}</button>
+      </div>
 
-            <div class="mc-card-actions">
-              ${openLinkHtml}
-              ${
-                subId > 0
-                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
-                      voted ? "is-voted" : ""
-                    }" data-id="${subId}" ${voted ? "disabled" : ""}>${
-                      voted ? "▲ ✓" : "▲"
-                    }</button>`
-                  : ""
-              }
-              ${
-                subId > 0
-                  ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">${
-                      isFav ? "★" : "☆"
-                    }</button>`
-                  : ""
-              }
-              ${optsBtnHtml}
-            </div>
-          </article>
-        `;
-      }
+      <div id="${escapeText(descId)}" class="channel-desc-collapse">${escapeText(desc)}</div>
 
-      function renderDirectoryPage() {
-        const totalItems = dirAllItems.length;
-        const totalPages = Math.max(1, Math.ceil(totalItems / DIR_PAGE_SIZE));
-        if (dirCurrentPage > totalPages) dirCurrentPage = totalPages;
-        if (dirCurrentPage < 1) dirCurrentPage = 1;
+      <div class="item-sub">👥 ${subs.toLocaleString("es-ES")} ⚡ ${pts} pts (Nv.${lvl})</div>
 
-        const startIdx = (dirCurrentPage - 1) * DIR_PAGE_SIZE;
-        const pageItems = dirAllItems.slice(startIdx, startIdx + DIR_PAGE_SIZE);
-
-        if (!pageItems.length) {
-          $("#dir-results").html('<p class="dim-note">No se encontraron canales.</p>');
-          $("#dir-pagination").hide();
-          return;
+      <div class="mc-card-actions">
+        ${openLinkHtml}
+        ${
+          subId > 0
+            ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote ${
+                voted ? "is-voted" : ""
+              }" data-id="${subId}" ${voted ? "disabled" : ""}>${
+                voted ? "▲ ✓" : "▲"
+              }</button>`
+            : ""
         }
-
-        $("#dir-results").html(
-          pageItems.map((item, i) => renderChannelCard2Col(item, startIdx + i)).join("")
-        );
-
-        if (totalItems > DIR_PAGE_SIZE) {
-          $("#dir-pagination").show();
-          $("#dir-page-info").text(`Página ${dirCurrentPage} de ${totalPages}`);
-          $("#dir-prev-page").prop("disabled", dirCurrentPage <= 1);
-          $("#dir-next-page").prop("disabled", dirCurrentPage >= totalPages);
-        } else {
-          $("#dir-pagination").hide();
+        ${
+          subId > 0
+            ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">${
+                isFav ? "★" : "☆"
+              }</button>`
+            : ""
         }
-      }
+        ${optsBtnHtml}
+      </div>
+    </article>
+  `;
+}
 
- function bumpLocalChannelViews(subId, channelId) {
+function bumpLocalChannelViews(subId, channelId) {
   const targetId = Number(subId || 0);
   const targetChId = String(channelId || "").trim();
   if (targetId <= 0 && !targetChId) return;
@@ -2002,6 +1977,16 @@
     return Boolean(targetChId && itemCh === targetChId);
   };
 
+  let baseViews = 0;
+  const selector =
+    targetId > 0
+      ? `.dir-card-views[data-views-id="${targetId}"]`
+      : `.dir-card-views[data-channel-id="${CSS.escape(targetChId)}"]`;
+  const $span = $(selector);
+  if ($span.length) {
+    baseViews = parseInt(String($span.first().text()).replace(/[^\d]/g, ""), 10) || 0;
+  }
+
   const dirList = Array.isArray(window.dirAllItems)
     ? window.dirAllItems
     : typeof dirAllItems !== "undefined" && Array.isArray(dirAllItems)
@@ -2012,8 +1997,9 @@
     if (!matchesItem(item, ["submission_id", "submissionId", "id"], ["channel_id", "channelId"])) {
       return;
     }
-    const nextViews =
-      Number(item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? 0) + 1;
+    const current = Number(item.directory_views ?? item.directoryViews ?? item.views_count ?? item.views ?? baseViews);
+    baseViews = current;
+    const nextViews = current + 1;
     item.directory_views = nextViews;
     item.directoryViews = nextViews;
     item.views_count = nextViews;
@@ -2022,62 +2008,31 @@
   const cacheObj =
     typeof window.myChannelsCache === "object" && window.myChannelsCache
       ? window.myChannelsCache
-      : typeof myChannelsCache === "object" && myChannelsCache
-        ? myChannelsCache
-        : null;
+      : null;
 
   if (cacheObj) {
-    Object.keys(cacheObj).forEach((bucket) => {
+    ["linked", "published", "rejected"].forEach((bucket) => {
       if (!Array.isArray(cacheObj[bucket])) return;
       cacheObj[bucket].forEach((ch) => {
         if (!matchesItem(ch, ["submissionId", "submission_id", "id"], ["channelId", "channel_id"])) {
           return;
         }
-        const nextViews = Number(ch.directoryViews ?? ch.directory_views ?? 0) + 1;
+        const nextViews = Number(ch.directoryViews ?? ch.directory_views ?? baseViews) + 1;
         ch.directoryViews = nextViews;
         ch.directory_views = nextViews;
       });
     });
   }
 
-  const selector =
-    targetId > 0
-      ? `.dir-card-views[data-views-id="${targetId}"]`
-      : `.dir-card-views[data-channel-id="${CSS.escape(targetChId)}"]`;
+  if (typeof window.recordPendingChannelView === "function") {
+    window.recordPendingChannelView(targetId, targetChId, baseViews);
+  }
 
-  const $span = $(selector);
   if ($span.length) {
-    const current = parseInt(String($span.first().text()).replace(/[^\d]/g, ""), 10) || 0;
-    $span.text((current + 1).toLocaleString("es-ES"));
+    $span.text(`👁 ${(baseViews + 1).toLocaleString("es-ES")}`);
   }
 }
-
-$(document).on("click", ".btn-open-channel", async function () {
-  const $btn = $(this);
-  if ($btn.data("trackingBusy")) return;
-  $btn.data("trackingBusy", true);
-
-  const subId = Number($btn.data("id") || 0);
-  const channelId = String($btn.data("channel-id") || "");
-  const ref = String($btn.data("ref") || "");
-
-  bumpLocalChannelViews(subId, channelId);
-  window.vibrarDesdeHtml?.("light");
-
-  try {
-    await apiCall("track_channel_link_click", {
-      submission_id: subId || null,
-      channel_id: channelId || null,
-      ref: ref || null,
-      source: "miniapp_directory",
-    });
-  } catch (err) {
-    console.warn("No se pudo registrar la vista en backend:", err);
-  } finally {
-    setTimeout(() => $btn.data("trackingBusy", false), 400);
-  }
-});
-
+      
       function openNewsModal(title, bodyText) {
   $("#news-modal-title").text(title || "📰 Noticia");
   $("#news-modal-body").text(bodyText || "");
@@ -2105,82 +2060,89 @@ $("#news-detail-modal").on("click", function (e) {
 });
 
       function normalizeChannel(ch) {
-        const rawUser =
-          ch.usernameClean ?? ch.username_clean ?? ch.channel_username ?? ch.username ?? "";
-        const usernameClean = String(rawUser).replace(/^@/, "").trim();
-        const subs = ch.subscribersCount ?? ch.subscribers_count ?? ch.members_count ?? null;
-        const submissionId = ch.submissionId ?? ch.submission_id ?? ch.id ?? "";
-                const photoUrl = String(
-          ch.photo_url ?? ch.photoUrl ?? ch.avatar_url ?? ch.avatarUrl ?? ""
-        ).trim();
-        const votedServer = Boolean(ch.voted_today ?? ch.has_voted_today ?? ch.votedToday);
-        if (votedServer && submissionId) {
-          markChannelVoted(submissionId);
-        }
+  const src = ch && typeof ch === "object" ? ch : {};
+  const rawUser =
+    src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username ?? "";
+  const usernameClean = String(rawUser).replace(/^@/, "").trim();
+  const subs = src.subscribersCount ?? src.subscribers_count ?? src.members_count ?? null;
+  const submissionId = src.submissionId ?? src.submission_id ?? src.id ?? "";
+  const channelId = src.channel_id ?? src.channelId ?? src.chat_id ?? src.chatId ?? "";
+  const photoUrl = String(
+    src.photo_url ?? src.photoUrl ?? src.avatar_url ?? src.avatarUrl ?? ""
+  ).trim();
+  const votedServer = Boolean(src.voted_today ?? src.has_voted_today ?? src.votedToday);
+  if (votedServer && submissionId) {
+    markChannelVoted(submissionId);
+  }
 
-        return {
-          submissionId,
-          channelId: ch.channel_id ?? ch.channelId ?? ch.chat_id ?? ch.chatId ?? "",
-          title:
-            ch.title ??
-            ch.channel_title ??
-            ch.name ??
-            (usernameClean ? `@${usernameClean}` : "Canal sin título"),
-          category: ch.category ?? ch.category_name ?? "General",
-          description: ch.description ?? ch.bio ?? "",
-          usernameClean,
-          url: ch.url ?? ch.channel_url ?? ch.invite_link ?? "",
-          subscribersCount: subs,
-                    photoUrl,
-          directoryViews: Number(
-            ch.directory_views ?? ch.directoryViews ?? ch.views_count ?? ch.views ?? 0
-          ),
-          voteLevel: ch.voteLevel ?? ch.vote_level ?? 1,
-          votePoints: ch.votePoints ?? ch.vote_points ?? ch.votes ?? 0,
-          isFeatured: Boolean(ch.isFeatured ?? ch.is_featured ?? ch.featured),
-          is_featured: Boolean(ch.is_featured ?? ch.isFeatured ?? ch.featured),
-          is_sponsored: Boolean(ch.is_sponsored ?? ch.isSponsored),
-          sponsored_status: ch.sponsored_status ?? ch.sponsor_status ?? "",
-          is_favorite: Boolean(ch.is_favorite ?? ch.isFavorite ?? ch.favorite),
-          votedToday: votedServer || isChannelVoted(submissionId),
-        };
-      }
+  const rawViews = Number(
+    src.directory_views ?? src.directoryViews ?? src.views_count ?? src.views ?? 0
+  );
+  const mergedViews = mergeViewsSafe(submissionId, channelId, rawViews);
 
-      async function loadDirectory(opts = {}) {
-        const keepPage = Boolean(opts && opts.keepPage);
-        const prevPage = dirCurrentPage;
-        const category =
-          currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
-        const query = String($("#dir-search").val() || "").trim();
+  return {
+    submissionId,
+    channelId,
+    title:
+      src.title ??
+      src.channel_title ??
+      src.name ??
+      (usernameClean ? `@${usernameClean}` : "Canal sin título"),
+    category: src.category ?? src.category_name ?? "General",
+    description: src.description ?? src.bio ?? "",
+    usernameClean,
+    url: src.url ?? src.channel_url ?? src.invite_link ?? "",
+    subscribersCount: subs,
+    photoUrl,
+    directoryViews: mergedViews,
+    directory_views: mergedViews,
+    views_count: mergedViews,
+    voteLevel: src.voteLevel ?? src.vote_level ?? 1,
+    votePoints: src.votePoints ?? src.vote_points ?? src.votes ?? 0,
+    isFeatured: Boolean(src.isFeatured ?? src.is_featured ?? src.featured),
+    is_featured: Boolean(src.is_featured ?? src.isFeatured ?? src.featured),
+    is_sponsored: Boolean(src.is_sponsored ?? src.isSponsored),
+    sponsored_status: src.sponsored_status ?? src.sponsor_status ?? "",
+    is_favorite: Boolean(src.is_favorite ?? src.isFavorite ?? src.favorite),
+    votedToday: votedServer || isChannelVoted(submissionId),
+  };
+}
 
-        $("#dir-results").html('<p class="dim-note">Escaneando directorio...</p>');
-        $("#dir-pagination").hide();
+async function loadDirectory(opts = {}) {
+  const keepPage = Boolean(opts && opts.keepPage);
+  const prevPage = dirCurrentPage;
+  const category =
+    currentCategory && currentCategory !== "__ALL__" ? currentCategory : "all";
+  const query = String($("#dir-search").val() || "").trim();
 
-        try {
-          const res = await apiCall("miniapp_directory", {
-            category,
-            query,
-          });
-          const rawItems = Array.isArray(res.items)
-            ? res.items
-            : Array.isArray(res.channels)
-              ? res.channels
-              : [];
-          cachedDirectory = rawItems.map((item) => normalizeChannel(item));
-          dirAllItems = cachedDirectory;
-          window.dirAllItems = dirAllItems;
-          dirCurrentPage = keepPage ? prevPage : 1;
-          renderDirectoryPage();
-          renderFeaturedCarousel();
-        } catch (err) {
-          $("#dir-results").html(
-            `<p class="dim-note">${escapeText(
-              err && err.message ? err.message : "Error cargando directorio"
-            )}</p>`
-          );
-          $("#dir-pagination").hide();
-        }
-      }
+  $("#dir-results").html('<p class="dim-note">Escaneando directorio...</p>');
+  $("#dir-pagination").hide();
+
+  try {
+    const res = await apiCall("miniapp_directory", {
+      category,
+      query,
+    });
+    const rawItems = Array.isArray(res.items)
+      ? res.items
+      : Array.isArray(res.channels)
+        ? res.channels
+        : [];
+    cachedDirectory = rawItems.map((item) => normalizeChannel(item));
+    dirAllItems = cachedDirectory;
+    window.dirAllItems = dirAllItems;
+    dirCurrentPage = keepPage ? prevPage : 1;
+    renderDirectoryPage();
+    renderFeaturedCarousel();
+  } catch (err) {
+    $("#dir-results").html(
+      `<p class="dim-note">${escapeText(
+        err && err.message ? err.message : "Error cargando directorio"
+      )}</p>`
+    );
+    $("#dir-pagination").hide();
+  }
+}
 
       $("#dir-results, #fav-results").on("click", ".channel-title-btn", function () {
         const targetSelector = "#" + String($(this).data("target") || "");
@@ -2464,7 +2426,7 @@ function renderMyChannelsSection() {
             ch.key
           )}" data-subid="${escapeText(ch.submissionId ?? "")}" data-chid="${escapeText(
             ch.channelId ?? ""
-          )}">🔗 Abrir canal</a>`
+          )}">🔗</a>`
         : "";
 
       return `
