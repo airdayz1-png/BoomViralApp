@@ -1223,6 +1223,38 @@
   }
 }
 
+    .inj-guide-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.inj-bot-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+  color: #041018;
+  background: linear-gradient(135deg, #00f5ff, #38bdf8);
+  box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+}
+
+.inj-copy-btn {
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #e6f7ff;
+  background: rgba(168, 85, 247, 0.16);
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  cursor: pointer;
+}
+
   </style>
 </head>
 <body>
@@ -1435,7 +1467,20 @@
       <span class="inj-step-num">01</span>
       <div class="inj-step-body">
         <strong>Añade el bot como Admin</strong>
-        <p>Entra a la config de tu canal → Administradores → añade <code>@TU_BOT</code>.</p>
+        <p>Pulsa el botón <div class="inj-guide-actions">
+  <a
+    class="inj-bot-btn"
+    href="https://t.me/TU_BOT?startchannel=true&admin=post_messages+edit_messages+invite_users+pin_messages"
+    target="_blank"
+    rel="noopener noreferrer"
+  >
+    ⚡ Añadir @TU_BOT al canal
+  </a>
+  <button type="button" class="inj-copy-btn" data-copy-bot="@TU_BOT">
+    Copiar @bot
+  </button>
+</div>
+o entra a la config de tu canal → Administradores → añade <code>@TU_BOT</code>.</p>
       </div>
     </li>
 
@@ -2035,13 +2080,7 @@
         const cleanSubId = Number(subId || 0);
         const safeViews = Math.max(0, Number(views || 0));
         return `
-          <span
-            class="dir-card-views"
-            title="Vistas en el directorio"
-            data-views-id="${cleanSubId > 0 ? cleanSubId : ""}"
-            data-channel-id="${escapeText(String(channelId ?? ""))}"
-          >👁 ${safeViews.toLocaleString("es-ES")}</span>
-          <button
+           <button
             type="button"
             class="cyber-btn cyber-btn-ghost btn-ch-opts"
             title="Opciones"
