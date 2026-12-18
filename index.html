@@ -715,20 +715,19 @@
       color: var(--neon-cyan);
     }
 
-    Asegura que el hijo directo (p, div, etc.) pueda colapsar a 0 */
-.channel-desc-collapse > * {
-  overflow: hidden;
-  min-height: 0;
-  transform: translateY(-4px);
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
+    .channel-desc-collapse {
+      display: none;
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--text-dim);
+      padding-top: 4px;
+      border-top: 1px dashed rgba(0, 245, 255, 0.16);
+      word-break: break-word;
+    }
 
-.channel-desc-collapse.is-open {
-  grid-template-rows: 1fr;
-  opacity: 1;
-  padding-top: 4px;
-  border-top-color: rgba(0, 245, 255, 0.16);
-}
+    .channel-desc-collapse.is-open {
+      display: block;
+    }
 
     .channel-badges-row {
       display: flex;
