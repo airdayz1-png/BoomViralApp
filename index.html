@@ -2582,6 +2582,82 @@ if (
   };
 }
 
+      function readChannelViewsSafe(channel, fallbackMap = new Map()) {
+  const subId = channel?.submissionId ?? channel?.submission_id ?? null;
+  const chId = channel?.channelId ?? channel?.chat_id ?? channel?.channel_chat_id ?? null;
+  const ref = channel?.ref ?? channel?.channel_ref ?? channel?.channel_username ?? null;
+
+  const candidateKeys = [
+    subId !== null && subId !== "" ? `sub:${subId}` : null,
+    chId !== null && chId !== "" ? `ch:${String(chId)}` : null,
+    ref ? `ref:${String(ref).replace(/^@/, "").toLowerCase()}` : null,
+  ].filter(Boolean);
+
+  // 1. Leer deltas locales ignorando cualquier clave demo-*
+  const readLocalDelta = (storageKey, isArrayFormat = false) => {
+    try {
+      const raw = localStorage.getItem(storageKey);
+      if (!raw) return 0;
+      const parsed = JSON.parse(raw);
+
+      if (isArrayFormat && Array.isArray(parsed)) {
+        const map = new Map(parsed);
+        for (const k of candidateKeys) {
+          if (k.startsWith("demo-")) continue;
+          const v = Number(map.get(k));
+          if (Number.isFinite(v) && v > 0) return v;
+        }
+        return 0;
+      }
+
+      if (parsed && typeof parsed === "object") {
+        for (const k of candidateKeys) {
+          if (k.startsWith("demo-")) continue;
+          const entry = parsed[k];
+          const v = typeof entry === "object" ? Number(entry?.count ?? entry?.views ?? 0) : Number(entry);
+          if (Number.isFinite(v) && v > 0) return v;
+        }
+      }
+    } catch {
+      return 0;
+    }
+    return 0;
+  };
+
+  // 2. Valor desde backend / vista global / mapa en memoria
+  let backendViews = 0;
+  for (const k of candidateKeys) {
+    if (fallbackMap instanceof Map && fallbackMap.has(k)) {
+      const v = Number(fallbackMap.get(k));
+      if (Number.isFinite(v) && v > 0) {
+        backendViews = v;
+        break;
+      }
+    }
+  }
+
+  const rawBackend = Number(
+    channel?.directoryViews ?? channel?.views_count ?? channel?.global_views ?? 0
+  );
+  if (Number.isFinite(rawBackend) && rawBackend > backendViews) {
+    backendViews = rawBackend;
+  }
+
+  const extraDelta = readLocalDelta("lista-golden-vistas-extra", true);
+  const computed = backendViews + extraDelta;
+
+  // 3. Nunca bajar a 0 si ya teníamos un valor válido en caché
+  const prevValid = Number(channel?._lastValidViews ?? 0);
+  if (computed === 0 && prevValid > 0) {
+    return prevValid;
+  }
+
+  if (channel && typeof channel === "object") {
+    channel._lastValidViews = computed;
+  }
+  return computed;
+}
+
       function buildMyChannelsData() {
   const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
   const linkedRaw = Array.isArray(bs.linked_channels)
@@ -2858,6 +2934,8 @@ function renderMyChannelsSection() {
           ? `📢 ${ch.sponsoredStatus}`
           : "Patrocinado: No";
 
+      const viewsNum = readChannelViewsSafe(ch, window.globalViewsMap || new Map());
+
       const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
 
       const linkBtn = ch.url
@@ -2909,7 +2987,7 @@ function openChannelStatsModal(key) {
 
   $("#mc-modal-title").text(`📊 ${item.title}`);
   $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
-  $("#mc-stat-views").text(Number(item.directoryViews || 0).toLocaleString("es-ES"));
+  $("#mc-stat-views").text(readChannelViewsSafe(ch, window.globalViewsMap || new Map()).toLocaleString("es-ES"));
   $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
   $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
   $("#mc-stat-points-level").text(
