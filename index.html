@@ -2596,7 +2596,53 @@ function buildMyChannelsData() {
       ? bs.channel_submissions
       : [];
 
+  const viewsHelper = window.ListaGoldenViews || null;
   const byKey = new Map();
+
+  const makeKey = (obj, fallback) => {
+    if (viewsHelper && typeof viewsHelper.getChannelLookupKeys === "function") {
+      const keys = viewsHelper.getChannelLookupKeys(obj);
+      if (keys.length) return keys[0];
+    }
+    const chatId = obj.chat_id ?? obj.channel_id ?? null;
+    const rawRef = String(obj.channel_ref ?? obj.ref ?? obj.channel_username ?? "").trim();
+    return String(chatId ?? obj.id ?? rawRef ?? fallback);
+  };
+
+  const registerInMap = (item, rawObj) => {
+    const keys =
+      viewsHelper && typeof viewsHelper.getChannelLookupKeys === "function"
+        ? viewsHelper.getChannelLookupKeys({
+            ...rawObj,
+            submission_id: item.submissionId,
+            channel_chat_id: item.channelId,
+          })
+        : [item.key];
+
+    let target = null;
+    for (const k of keys) {
+      if (byKey.has(k)) {
+        target = byKey.get(k);
+        break;
+      }
+    }
+
+    if (!target) {
+      target = item;
+    } else {
+      if (!target.submissionId && item.submissionId) target.submissionId = item.submissionId;
+      if (!target.channelId && item.channelId) target.channelId = item.channelId;
+      if (!target.url && item.url) target.url = item.url;
+      target.directoryViews = Math.max(target.directoryViews || 0, item.directoryViews || 0);
+      target.linkClicks = Math.max(target.linkClicks || 0, item.linkClicks || 0);
+      target.favoritesCount = Math.max(target.favoritesCount || 0, item.favoritesCount || 0);
+    }
+
+    for (const k of [...new Set([item.key, ...keys])]) {
+      if (k) byKey.set(k, target);
+    }
+    return target;
+  };
 
   const linkedItems = linkedRaw.map((ch, idx) => {
     const usernameClean = String(ch.channel_username ?? ch.username ?? "")
@@ -2612,12 +2658,12 @@ function buildMyChannelsData() {
       ch.title ??
       (usernameClean ? `@${usernameClean}` : `Canal ${ch.chat_id ?? idx + 1}`);
     const chatId = ch.chat_id ?? ch.channel_id ?? null;
-    const key = String(chatId ?? ch.id ?? rawRef ?? `linked_${idx}`);
 
     const item = {
-      key,
+      key: makeKey(ch, `linked_${idx}`),
       submissionId: ch.submission_id ?? ch.submissionId ?? null,
       channelId: chatId,
+      origin: ch.origin ?? null,
       title,
       ref: rawRef,
       usernameClean,
@@ -2635,8 +2681,8 @@ function buildMyChannelsData() {
       favoritesCount: Number(ch.favorites_count ?? ch.fav_count ?? 0),
       linkClicks: Number(ch.link_clicks ?? ch.clicks_count ?? ch.clicks ?? 0),
     };
-    byKey.set(key, item);
-    return item;
+
+    return registerInMap(item, ch);
   });
 
   const publishedItems = [];
@@ -2651,13 +2697,13 @@ function buildMyChannelsData() {
       (usernameClean ? `@${usernameClean}` : `Envío #${sub.id ?? idx + 1}`);
     const status = String(sub.status ?? "").toLowerCase();
     const chatId = sub.chat_id ?? sub.channel_id ?? null;
-    const key = String(chatId ?? sub.id ?? rawRef ?? `sub_${idx}`);
     const subId = sub.id ?? sub.submission_id ?? null;
 
     const item = {
-      key,
+      key: makeKey({ ...sub, submission_id: subId }, `sub_${idx}`),
       submissionId: subId,
       channelId: chatId,
+      origin: sub.origin ?? null,
       title,
       ref: rawRef,
       usernameClean,
@@ -2676,30 +2722,28 @@ function buildMyChannelsData() {
       linkClicks: Number(sub.link_clicks ?? sub.clicks_count ?? sub.clicks ?? 0),
     };
 
-    if (!byKey.has(key)) {
-      byKey.set(key, item);
-    } else {
-      const existing = byKey.get(key);
-      if (!existing.submissionId && subId) existing.submissionId = subId;
-      if (!existing.url && item.url) existing.url = item.url;
-    }
+    const mergedItem = registerInMap(item, { ...sub, submission_id: subId });
 
     if (status === "published" || status === "approved") {
-      publishedItems.push(item);
+      publishedItems.push(mergedItem);
+      // Si no está en linkedRaw pero ya está publicado/aprobado, inclúyelo también si quieres verlo en "Vinculados"
+      if (!linkedItems.some((x) => x === mergedItem)) {
+        linkedItems.push(mergedItem);
+      }
     } else if (status === "rejected") {
-      rejectedItems.push(item);
+      rejectedItems.push(mergedItem);
     }
   });
 
   return {
-    hasAny: linkedRaw.length > 0 || subsRaw.length > 0,
+    hasAny: linkedItems.length > 0 || publishedItems.length > 0 || rejectedItems.length > 0,
     linked: linkedItems,
     published: publishedItems,
     rejected: rejectedItems,
     byKey,
   };
 }
-
+      
 function renderMyChannelsSection() {
   console.log("bootstrap keys:", Object.keys(bootstrapState || {}));
 console.log("linked_channels:", bootstrapState?.linked_channels);
