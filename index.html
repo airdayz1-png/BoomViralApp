@@ -1371,7 +1371,7 @@
     </button>
   </nav>
 
-  <script>
+<script>
 (function () {
   function normalizeChatId(raw) {
     if (raw === null || raw === undefined) return null;
@@ -1456,9 +1456,13 @@
         raw.views
     );
 
-    const prevViews = prevChannel
-      ? toSafeCount(prevChannel.views_count ?? prevChannel.views)
+    // Base previa SIN el pending anterior para no duplicarlo en re-syncs
+    const prevPending = prevChannel ? (toSafeCount(prevChannel.pending_views_count) ?? 0) : 0;
+    const prevRawViews = prevChannel
+      ? toSafeCount(prevChannel.server_views_count ?? prevChannel.views_count ?? prevChannel.views)
       : null;
+    const prevBaseViews =
+      prevRawViews !== null ? Math.max(0, prevRawViews - prevPending) : null;
 
     const baselineViews = toSafeCount(findByChannelKeys(baselineMap, allKeys, null));
     const pendingViews = toSafeCount(findByChannelKeys(pendingMap, allKeys, 0)) ?? 0;
@@ -1467,14 +1471,14 @@
     if (serverViews !== null) {
       if (
         serverViews === 0 &&
-        ((prevViews ?? 0) > 0 || (baselineViews ?? 0) > 0 || pendingViews > 0)
+        ((prevBaseViews ?? 0) > 0 || (baselineViews ?? 0) > 0 || pendingViews > 0)
       ) {
-        baseViews = Math.max(prevViews ?? 0, baselineViews ?? 0);
+        baseViews = Math.max(prevBaseViews ?? 0, baselineViews ?? 0);
       } else {
         baseViews = serverViews;
       }
     } else {
-      baseViews = Math.max(prevViews ?? 0, baselineViews ?? 0);
+      baseViews = Math.max(prevBaseViews ?? 0, baselineViews ?? 0);
     }
 
     const finalViews = baseViews + pendingViews;
@@ -1484,13 +1488,16 @@
         raw.channel_ref ??
         prevChannel?.channel_chat_id
     );
+    const chatIdNum = chatId !== null && Number.isSafeInteger(Number(chatId))
+      ? Number(chatId)
+      : (raw.channel_chat_id ?? null);
 
     return {
       ...prevChannel,
       ...raw,
       lookup_keys: allKeys,
       canonical_key: primaryKey,
-      channel_chat_id: chatId ? Number(chatId) : raw.channel_chat_id ?? null,
+      channel_chat_id: chatIdNum,
       server_views_count: serverViews,
       pending_views_count: pendingViews,
       views_count: finalViews,
@@ -1557,7 +1564,7 @@
   };
 })();
 </script>
-
+  
 <script>
   window.LISTAGOLDEN_BOT_USERNAME = "ListaGoldenBot"; // sin @
 </script>
@@ -2469,88 +2476,7 @@ $("#news-modal-close").on("click", closeNewsModal);
 $("#news-detail-modal").on("click", function (e) {
   if (e.target === this) closeNewsModal();
 });
-
-function normalizeChannel(ch) {
-  const src = ch && typeof ch === "object" ? ch : {};
-  const rawUser =
-    src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username ?? "";
-  const usernameClean = String(rawUser).replace(/^@/, "").trim();
-  const subs = src.subscribersCount ?? src.subscribers_count ?? src.members_count ?? null;
-  const submissionId = src.submissionId ?? src.submission_id ?? src.id ?? "";
-  const channelId = src.channel_id ?? src.channelId ?? src.chat_id ?? src.chatId ?? "";
-  const photoUrl = String(
-    src.photo_url ?? src.photoUrl ?? src.avatar_url ?? src.avatarUrl ?? ""
-  ).trim();
-  const votedServer = Boolean(src.voted_today ?? src.has_voted_today ?? src.votedToday);
-  if (votedServer && submissionId) {
-    markChannelVoted(submissionId);
-  }
-
-  const rawViews = Number(
-    src.directory_views ?? src.directoryViews ?? src.views_count ?? src.views ?? 0
-  );
-
-  const prevItem = Array.isArray(window.dirAllItems)
-    ? window.dirAllItems.find((it) => {
-        if (!it || typeof it !== "object") return false;
-        const sameId =
-          submissionId !== "" &&
-          String(it.submissionId ?? it.submission_id ?? it.id ?? "") === String(submissionId);
-        const sameCh =
-          channelId !== "" &&
-          String(it.channelId ?? it.channel_id ?? "") === String(channelId);
-        return sameId || sameCh;
-      })
-    : null;
-
-  const prevShown = Math.max(
-    0,
-    Number(prevItem?.directoryViews ?? prevItem?.directory_views ?? prevItem?.views_count ?? 0)
-  );
-
-  const mergeFn =
-    typeof mergeViewsSafe === "function"
-      ? mergeViewsSafe
-      : typeof window.mergeViewsSafe === "function"
-        ? window.mergeViewsSafe
-        : (subId, chId, serverViews) => {
-            const base = Math.max(0, Number(serverViews || 0));
-            return typeof window.mergeChannelViewsOnSync === "function"
-              ? window.mergeChannelViewsOnSync(subId, chId, base)
-              : base;
-          };
-
-  const mergedRaw = Number(mergeFn(submissionId, channelId, rawViews, prevShown) || 0);
-  const mergedViews = rawViews === 0 && prevShown > 0 ? Math.max(mergedRaw, prevShown) : Math.max(0, mergedRaw);
-
-  return {
-    submissionId,
-    channelId,
-    title:
-      src.title ??
-      src.channel_title ??
-      src.name ??
-      (usernameClean ? `@${usernameClean}` : "Canal sin título"),
-    category: src.category ?? src.category_name ?? "General",
-    description: src.description ?? src.bio ?? "",
-    usernameClean,
-    url: src.url ?? src.channel_url ?? src.invite_link ?? "",
-    subscribersCount: subs,
-    photoUrl,
-    directoryViews: mergedViews,
-    directory_views: mergedViews,
-    views_count: mergedViews,
-    voteLevel: src.voteLevel ?? src.vote_level ?? 1,
-    votePoints: src.votePoints ?? src.vote_points ?? src.votes ?? 0,
-    isFeatured: Boolean(src.isFeatured ?? src.is_featured ?? src.featured),
-    is_featured: Boolean(src.is_featured ?? src.isFeatured ?? src.featured),
-    is_sponsored: Boolean(src.is_sponsored ?? src.isSponsored),
-    sponsored_status: src.sponsored_status ?? src.sponsor_status ?? "",
-    is_favorite: Boolean(src.is_favorite ?? src.isFavorite ?? src.favorite),
-    votedToday: votedServer || isChannelVoted(submissionId),
-  };
-}
-
+  
       function renderDirectoryPage() {
   const list = Array.isArray(window.dirAllItems)
     ? window.dirAllItems
