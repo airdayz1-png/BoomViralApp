@@ -2120,7 +2120,55 @@ $("#news-detail-modal").on("click", function (e) {
     votedToday: votedServer || isChannelVoted(submissionId),
   };
 }
-      
+
+      function renderDirectoryPage() {
+  const list = Array.isArray(window.dirAllItems)
+    ? window.dirAllItems
+    : typeof dirAllItems !== "undefined" && Array.isArray(dirAllItems)
+      ? dirAllItems
+      : [];
+
+  const pageSize =
+    typeof DIR_PAGE_SIZE !== "undefined" && Number(DIR_PAGE_SIZE) > 0
+      ? Number(DIR_PAGE_SIZE)
+      : 10;
+
+  const totalItems = list.length;
+  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+
+  if (typeof dirCurrentPage === "undefined") {
+    window.dirCurrentPage = 1;
+  }
+  if (dirCurrentPage > totalPages) dirCurrentPage = totalPages;
+  if (dirCurrentPage < 1) dirCurrentPage = 1;
+
+  const startIdx = (dirCurrentPage - 1) * pageSize;
+  const pageItems = list.slice(startIdx, startIdx + pageSize);
+
+  if (!pageItems.length) {
+    $("#dir-results").html('<p class="dim-note">No se encontraron canales.</p>');
+    $("#dir-pagination").hide();
+    return;
+  }
+
+  $("#dir-results").html(
+    pageItems.map((item, i) => renderChannelCard2Col(item, startIdx + i)).join("")
+  );
+
+  if (totalItems > pageSize) {
+    $("#dir-pagination").show();
+    $("#dir-page-info").text(`Página ${dirCurrentPage} de ${totalPages}`);
+    $("#dir-prev-page").prop("disabled", dirCurrentPage <= 1);
+    $("#dir-next-page").prop("disabled", dirCurrentPage >= totalPages);
+  } else {
+    $("#dir-pagination").hide();
+  }
+
+  if (typeof window.syncChannelDirectoryViews === "function") {
+    window.syncChannelDirectoryViews();
+  }
+}
+
 async function loadDirectory(opts = {}) {
   const keepPage = Boolean(opts && opts.keepPage);
   const prevPage = dirCurrentPage;
