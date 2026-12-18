@@ -3553,7 +3553,6 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
         }
       } catch (_) {}
 
-      // Busca contenedores o tarjetas que suenen a canales / directorio / loop
       const interestingSelectors = [
         "[id*='channel']",
         "[class*='channel']",
@@ -3568,7 +3567,6 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
         return `${sel}: ${count}`;
       });
 
-      // Lista claves de window añadidas que parezcan objetos o arrays de app
       const customWinKeys = Object.keys(window).filter((k) => {
         if (["Telegram", "jQuery", "$", "navigator", "document", "location"].includes(k)) {
           return false;
@@ -3581,10 +3579,36 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
         }
       });
 
+      // Volcado de vistas (sin depender de data-views-id si no existe)
+      const viewNodes = Array.from(document.querySelectorAll("[data-views-id]"));
+      const domViews = viewNodes.length
+        ? viewNodes.map((el) => ({
+            id: el.dataset.viewsId,
+            ch: el.dataset.channelId,
+            text: el.textContent.trim(),
+          }))
+        : Array.from(document.querySelectorAll("[id*='channel'], [id*='dir'], [class*='dir']"))
+            .slice(0, 12)
+            .map((el) => ({
+              id: el.id || "",
+              ch: el.dataset?.channelId || "",
+              text: (el.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100),
+            }));
+
+      const viewDump = {
+        pending: localStorage.getItem("lista_golden_pending_views_v1"),
+        vistas24h: localStorage.getItem("lista-golden-vistas-24h"),
+        vistasExtra: localStorage.getItem("lista-golden-vistas-extra"),
+        domViews,
+      };
+
       const lines = [
         `Claves en localStorage (${lsKeys.length}): ${lsKeys.length ? lsKeys.join(", ") : "ninguna"}`,
         `Objetos/Arrays en window (${customWinKeys.length}): ${customWinKeys.length ? customWinKeys.slice(0, 20).join(", ") : "ninguno"}`,
         `Elementos en DOM -> ${matchedSummary.join(" | ")}`,
+        "",
+        "VIEWS_DUMP:",
+        JSON.stringify(viewDump, null, 2),
       ];
 
       $out.text(lines.join("\n"));
@@ -3596,6 +3620,7 @@ $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", func
     $(document).on("click", "#btn-run-dom-probe", runProbe);
   })();
 </script>
+
 <script>
   (function initPersistentViewClicksMerge() {
   const STORAGE_KEY = "lista_golden_pending_views_v1";
