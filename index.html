@@ -3013,109 +3013,113 @@ $("#mc-stats-modal").on("click", function (e) {
         `);
       }
 
-      function renderBootstrap() {
-        if (!bootstrapState) return;
-        const user = bootstrapState.user || {};
-        const limits = user.limits || {};
-        const bonus = bootstrapState.daily_bonus || {};
-        const x2 = bootstrapState.gld_x2 || {};
-        const categories = bootstrapState.categories || [];
-        const sym = bootstrapState.coin_symbol || user.coin_symbol || "GLD";
+  function renderBootstrap() {
+  if (!bootstrapState) return;
+  const user = bootstrapState.user || {};
+  const limits = user.limits || {};
+  const bonus = bootstrapState.daily_bonus || {};
+  const x2 = bootstrapState.gld_x2 || {};
+  const categories = bootstrapState.categories || [];
+  const sym = bootstrapState.coin_symbol || user.coin_symbol || "GLD";
 
-        const tgSdkUser =
-          window.Telegram &&
-          window.Telegram.WebApp &&
-          window.Telegram.WebApp.initDataUnsafe
-            ? window.Telegram.WebApp.initDataUnsafe.user
-            : null;
-        const uid = user.telegram_id ?? user.id ?? (tgSdkUser && tgSdkUser.id) ?? null;
-        const firstName = user.first_name ?? (tgSdkUser && tgSdkUser.first_name) ?? null;
-        const username = user.username ?? (tgSdkUser && tgSdkUser.username) ?? null;
+  const tgSdkUser =
+    window.Telegram &&
+    window.Telegram.WebApp &&
+    window.Telegram.WebApp.initDataUnsafe
+      ? window.Telegram.WebApp.initDataUnsafe.user
+      : null;
+  const uid = user.telegram_id ?? user.id ?? (tgSdkUser && tgSdkUser.id) ?? null;
+  const firstName = user.first_name ?? (tgSdkUser && tgSdkUser.first_name) ?? null;
+  const username = user.username ?? (tgSdkUser && tgSdkUser.username) ?? null;
 
-        const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
-        $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
+  const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
+  $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
 
-        const $badge = $("#tier-badge");
-        if (user.is_vip) {
-          $badge.addClass("vip").text("★ Plan PRO");
-        } else {
-          $badge.removeClass("vip").text("Plan Gratis");
-        }
+  const $badge = $("#tier-badge");
+  if (user.is_vip) {
+    $badge.addClass("vip").text("★ Plan PRO");
+  } else {
+    $badge.removeClass("vip").text("Plan Gratis");
+  }
 
-        const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
-        const maxChannels =
-          limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 2;
+  const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
+  const maxChannels =
+    limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 2;
 
-        const postsList = Array.isArray(bootstrapState.posts)
-          ? bootstrapState.posts
-          : Array.isArray(window.currentPosts)
-            ? window.currentPosts
-            : [];
-        const channelsList = Array.isArray(bootstrapState.linked_channels)
-          ? bootstrapState.linked_channels
-          : Array.isArray(window.currentChannels)
-            ? window.currentChannels
-            : [];
+  const postsList = Array.isArray(bootstrapState.posts)
+    ? bootstrapState.posts
+    : Array.isArray(window.currentPosts)
+      ? window.currentPosts
+      : [];
+  const channelsList = Array.isArray(bootstrapState.linked_channels)
+    ? bootstrapState.linked_channels
+    : Array.isArray(window.currentChannels)
+      ? window.currentChannels
+      : [];
 
-        const postsCount =
-          postsList.length || (limits.posts_count ?? bootstrapState.posts_count ?? 0);
-        const channelsCount =
-          channelsList.length || (limits.channels_count ?? bootstrapState.channels_count ?? 0);
+  const postsCount =
+    postsList.length || (limits.posts_count ?? bootstrapState.posts_count ?? 0);
+  const channelsCount =
+    channelsList.length || (limits.channels_count ?? bootstrapState.channels_count ?? 0);
 
-        $("#x2-banner").toggle(Boolean(x2.active));
-        $("#hud-balance").text(`${user.coin_balance ?? 0} ${sym}`);
-        $("#hud-streak").text(`${user.daily_streak_count ?? 0} DÍAS`);
-        $("#hud-posts").text(`${postsCount} / ${maxPosts}`);
-        $("#hud-channels").text(`${channelsCount} / ${maxChannels}`);
+  $("#x2-banner").toggle(Boolean(x2.active));
+  $("#hud-balance").text(`${user.coin_balance ?? 0} ${sym}`);
+  $("#hud-streak").text(`${user.daily_streak_count ?? 0} DÍAS`);
+  $("#hud-posts").text(`${postsCount} / ${maxPosts}`);
+  $("#hud-channels").text(`${channelsCount} / ${maxChannels}`);
 
-        const $bonusBtn = $("#btn-claim-bonus");
-        if (bonus.canClaim) {
-          $bonusBtn.prop("disabled", false).text(`🎁 RECLAMAR BONO DE 5 ${sym}`);
-          $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
-        } else {
-          const rem = bonus.remainingText || "24h";
-          $bonusBtn.prop("disabled", true).text(`🔒 Enfriamiento (${rem})`);
-          $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
-        }
+  const $bonusBtn = $("#btn-claim-bonus");
+  if (bonus.canClaim) {
+    $bonusBtn.prop("disabled", false).text(`🎁 RECLAMAR BONO DE 5 ${sym}`);
+    $("#bonus-hint").text("Pulso energético disponible ahora mismo.");
+  } else {
+    const rem = bonus.remainingText || "24h";
+    $bonusBtn.prop("disabled", true).text(`🔒 Enfriamiento (${rem})`);
+    $("#bonus-hint").text(`Disponible nuevamente en ${rem}.`);
+  }
 
-        const $catSelect = $("#sub-cat");
-        if (categories.length) {
-          $catSelect.html(
-            categories
-              .map(
-                (c) =>
-                  `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
-                    c.name
-                  )}</option>`
-              )
-              .join("")
-          );
-        }
+  const $catSelect = $("#sub-cat");
+  if (categories.length) {
+    $catSelect.html(
+      categories
+        .map(
+          (c) =>
+            `<option value="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
+              c.name
+            )}</option>`
+        )
+        .join("")
+    );
+  }
 
-        const chipsHtml = [
-          `<button type="button" class="cyber-chip ${
-            currentCategory === "__ALL__" ? "active" : ""
-          }" data-cat="__ALL__">◈ TODOS</button>`,
-          ...categories.map(
-            (c) =>
-              `<button type="button" class="cyber-chip ${
-                currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
-              }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
-                c.name
-              )}</button>`
-          ),
-        ].join("");
-        $("#dir-chips").html(chipsHtml);
+  const chipsHtml = [
+    `<button type="button" class="cyber-chip ${
+      currentCategory === "__ALL__" ? "active" : ""
+    }" data-cat="__ALL__">◈ TODOS</button>`,
+    ...categories.map(
+      (c) =>
+        `<button type="button" class="cyber-chip ${
+          currentCategory.toLowerCase() === String(c.name).toLowerCase() ? "active" : ""
+        }" data-cat="${escapeText(c.name)}">${escapeText(c.icon || "◈")} ${escapeText(
+          c.name
+        )}</button>`
+    ),
+  ].join("");
+  $("#dir-chips").html(chipsHtml);
 
-        renderUserProfileCard();
+  renderUserProfileCard();
 
-        if (typeof renderMyChannelsSection === "function") {
-          renderMyChannelsSection();
-        }
-        if (typeof renderLoopItems === "function") {
-          renderLoopItems();
-        }
-      }
+  if (typeof renderMyChannelsSection === "function") {
+    renderMyChannelsSection();
+    const cachedLinked = window.myChannelsCache?.linked;
+    if (Array.isArray(cachedLinked)) {
+      $("#hud-channels").text(`${cachedLinked.length} / ${maxChannels}`);
+    }
+  }
+  if (typeof renderLoopItems === "function") {
+    renderLoopItems();
+  }
+}
 
       async function syncAll() {
         try {
