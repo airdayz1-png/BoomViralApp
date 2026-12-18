@@ -3692,7 +3692,7 @@
   })();
 </script>
 
-  <script>
+<script>
 (function () {
   function setHudChannelsTotal(total) {
     const $el = document.getElementById("hud-channels-total");
@@ -3701,26 +3701,58 @@
     $el.textContent = String(n);
   }
 
-  function getChannelsTotalFromState() {
+  function normUser(v) {
+    return String(v ?? "")
+      .replace(/^https?:\/\/(t|telegram)\.me\//i, "")
+      .replace(/^@/, "")
+      .split("/")[0]
+      .trim()
+      .toLowerCase();
+  }
+
+  function pickChannelKeys(item) {
+    const src = item && typeof item === "object" ? (item.merged || item.raw || item) : null;
+    if (!src) return [];
+
+    const keys = [];
+    const chatId = String(src.chat_id ?? src.channel_id ?? src.channelId ?? "").trim();
+    const subId = String(src.submissionId ?? src.submission_id ?? "").trim();
+    const user = normUser(src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username);
+
+    // Prioriza identidad de canal (chat_id / username) antes que submission_id para no duplicar
+    if (chatId) keys.push("ch:" + chatId.replace(/^-100/, ""));
+    if (user) keys.push("u:" + user);
+    if (!chatId && !user && subId) keys.push("sub:" + subId);
+    return keys;
+  }
+
+  function getMyChannelsTotal() {
+    const cacheMap = window.myChannelsCache?.byKey;
+    if (cacheMap instanceof Map && cacheMap.size > 0) {
+      const seen = new Set();
+      for (const val of cacheMap.values()) {
+        // Si el caché guarda envíos rechazados/borrados, filtra aquí si tienes ese campo
+        const st = String(val?.status ?? val?.state ?? "").toLowerCase();
+        if (st === "deleted" || st === "removed") continue;
+
+        const ks = pickChannelKeys(val);
+        if (ks.length) seen.add(ks[0]);
+      }
+      if (seen.size > 0) return seen.size;
+    }
+
     if (typeof window.collectRawChannels === "function") {
       try {
         const raw = window.collectRawChannels();
-        if (Array.isArray(raw) && raw.length) return raw.length;
+        if (Array.isArray(raw) && raw.length) {
+          const seen = new Set();
+          for (const item of raw) {
+            const ks = pickChannelKeys(item);
+            if (ks.length) seen.add(ks[0]);
+          }
+          return seen.size;
+        }
       } catch (_) {}
-    }
-
-    if (window.myChannelsCache?.byKey instanceof Map && window.myChannelsCache.byKey.size) {
-      return window.myChannelsCache.byKey.size;
-    }
-
-    if (Array.isArray(window.dirAllItems) && window.dirAllItems.length) {
-      return window.dirAllItems.length;
-    }
-
-    const $asideTotal = document.getElementById("all-ch-aside-total");
-    if ($asideTotal) {
-      const parsed = Number($asideTotal.textContent);
-      if (Number.isFinite(parsed) && parsed > 0) return parsed;
     }
 
     return 0;
@@ -3728,18 +3760,19 @@
 
   window.setHudChannelsTotal = setHudChannelsTotal;
   window.syncHudChannelsTotal = function syncHudChannelsTotal(overrideTotal) {
-    const value =
-      overrideTotal !== undefined ? overrideTotal : getChannelsTotalFromState();
+    const value = overrideTotal !== undefined ? overrideTotal : getMyChannelsTotal();
     setHudChannelsTotal(value);
   };
 
   const origRenderAside = window.renderAllUserChannelsAside;
-  if (typeof origRenderAside === "function") {
-    window.renderAllUserChannelsAside = function wrappedRenderAllUserChannelsAside(...args) {
+  if (typeof origRenderAside === "function" && !origRenderAside.__hudWrapped) {
+    const wrapped = function wrappedRenderAllUserChannelsAside(...args) {
       const res = origRenderAside.apply(this, args);
       window.syncHudChannelsTotal();
       return res;
     };
+    wrapped.__hudWrapped = true;
+    window.renderAllUserChannelsAside = wrapped;
   }
 
   if (document.readyState === "loading") {
