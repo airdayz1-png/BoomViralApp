@@ -3574,53 +3574,86 @@
     }
 
     window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
-      const $sec = document.getElementById("all-user-channels-aside");
-      const $filters = document.getElementById("all-ch-aside-filters");
-      const $list = document.getElementById("all-ch-aside-list");
-      const $total = document.getElementById("all-ch-aside-total");
-      if (!$sec || !$filters || !$list || !$total) return;
+  const $sec = document.getElementById("all-user-channels-aside");
+  const $filters = document.getElementById("all-ch-aside-filters");
+  const $list = document.getElementById("all-ch-aside-list");
+  const $total = document.getElementById("all-ch-aside-total");
+  if (!$sec || !$filters || !$list || !$total) return;
 
-      const items = collectRawChannels();
-      $total.textContent = String(items.length);
+  const normalizeStatusKey = (rawStatus) => {
+    const raw = String(rawStatus ?? "").trim().toLowerCase();
+    if (["published", "approved", "active", "live"].includes(raw)) return "published";
+    if (["pending", "review", "in_review", "queued"].includes(raw)) return "pending";
+    if (["rejected", "denied", "declined"].includes(raw)) return "rejected";
+    if (["paused", "disabled", "inactive"].includes(raw)) return "paused";
+    if (["linked", "connected"].includes(raw)) return "linked";
+    return raw || "unknown";
+  };
 
-      if (!items.length) {
-        $sec.style.display = "none";
-        return;
-      }
-      $sec.style.display = "";
+  const items = collectRawChannels().map((it) => ({
+    ...it,
+    _statusKey: normalizeStatusKey(it?.status),
+  }));
 
-      const counts = items.reduce((acc, it) => {
-        acc[it.status] = (acc[it.status] || 0) + 1;
-        return acc;
-      }, {});
+  $total.textContent = String(items.length);
+
+  if (!items.length) {
+    $sec.style.display = "none";
+    return;
+  }
+  $sec.style.display = "";
+
+  const counts = items.reduce((acc, it) => {
+    acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
+    return acc;
+  }, {});
+
+            const normalizedFilter =
+        activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
 
       const statuses = ["all", ...Object.keys(counts)];
       $filters.innerHTML = statuses
         .map((st) => {
           const count = st === "all" ? items.length : counts[st];
           const label = st === "all" ? "Todos" : st;
-          const active = activeFilter === st ? "active" : "";
+          const active = normalizedFilter === st ? "active" : "";
           return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
         })
         .join("");
 
-      const filtered = activeFilter === "all" ? items : items.filter((it) => it.status === activeFilter);
+      const filtered =
+        normalizedFilter === "all"
+          ? items
+          : items.filter((it) => it._statusKey === normalizedFilter);
 
       $list.innerHTML = filtered
-        .map(
-          (it) => `
+        .map((it) => {
+          const src = it.merged || it.raw || it;
+          const subs = src.subscribersCount ?? src.subscribers_count ?? null;
+          const pts = src.votePoints ?? src.vote_points ?? 0;
+          const lvl = src.voteLevel ?? src.vote_level ?? 1;
+          const featured = Boolean(src.isFeatured ?? src.is_featured);
+          const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
+          const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? 0;
+
+          return `
           <article class="mc-card">
             <div class="mc-card-top">
               <div class="mc-card-title">${esc(it.title)}</div>
-              <span class="tag-pill">${esc(it.status)}</span>
+              <span class="tag-pill">${esc(it._statusKey)}</span>
             </div>
             <div class="mc-badges">
               <span class="mc-pill">origen: ${esc(it.source)}</span>
               ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
               ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
+              <span class="mc-pill">👥 ${esc(subs != null ? Number(subs).toLocaleString("es-ES") : "N/D")}</span>
+              <span class="mc-pill">⚡ ${esc(pts)} pts · Nv.${esc(lvl)}</span>
+              <span class="mc-pill">👁️ ${esc(Number(views || 0).toLocaleString("es-ES"))}</span>
+              <span class="mc-pill">${featured ? "★ Destacado" : "Destacado: No"}</span>
+              <span class="mc-pill">📢 ${esc(sponsored)}</span>
             </div>
-          </article>`
-        )
+          </article>`;
+        })
         .join("");
     };
 
