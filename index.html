@@ -5065,5 +5065,135 @@ document.addEventListener("click", (ev) => {
   setTimeout(() => renderAllCarousels(), 600);
 })();
   </script>
+  <style>
+  .lg-pane-swipe-in {
+    animation: lgPaneSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes lgPaneSlideIn {
+    from { opacity: 0.72; transform: translateX(var(--lg-slide-from, 18px)); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+</style>
+
+<script>
+(() => {
+  if (window.__lgTabSwipeInit) return;
+  window.__lgTabSwipeInit = true;
+
+  const MIN_SWIPE_X = 75;
+  const AXIS_RATIO = 1.6;
+  const IGNORE_SELECTOR = [
+    ".lg-track",
+    "[data-no-swipe]",
+    "input",
+    "textarea",
+    "select",
+    "option",
+    "a",
+    "button",
+    ".modal.is-open",
+    ".cyber-modal.open",
+  ].join(",");
+
+  let startX = 0;
+  let startY = 0;
+  let tracking = false;
+
+  function getOrderedPanes() {
+    const navItems = Array.from(document.querySelectorAll(".nav-item[data-pane]"));
+    const panes = navItems
+      .map((el) => el.getAttribute("data-pane"))
+      .filter(Boolean);
+    return Array.from(new Set(panes));
+  }
+
+  function getActivePane(order) {
+    const activeNav = document.querySelector(".nav-item.active[data-pane], .nav-item[aria-selected='true'][data-pane]");
+    if (activeNav) return activeNav.getAttribute("data-pane");
+
+    const visiblePane = Array.from(document.querySelectorAll("[id^='pane-']")).find((el) => {
+      const style = getComputedStyle(el);
+      return style.display !== "none" && !el.hidden;
+    });
+    if (visiblePane) {
+      const idPane = visiblePane.id.replace(/^pane-/, "");
+      if (order.includes(idPane)) return idPane;
+    }
+    return order[0] || null;
+  }
+
+  function animatePane(paneName, direction) {
+    const el = document.getElementById(`pane-${paneName}`) || document.querySelector(`[data-pane-content="${paneName}"]`);
+    if (!el) return;
+    el.style.setProperty("--lg-slide-from", direction > 0 ? "22px" : "-22px");
+    el.classList.remove("lg-pane-swipe-in");
+    void el.offsetWidth;
+    el.classList.add("lg-pane-swipe-in");
+  }
+
+  function switchToPane(paneName, direction) {
+    const btn = document.querySelector(`.nav-item[data-pane="${CSS.escape(paneName)}"]`);
+    if (!btn) return;
+    btn.click();
+    animatePane(paneName, direction);
+    try {
+      window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();
+    } catch (_) {}
+  }
+
+  document.addEventListener(
+    "touchstart",
+    (ev) => {
+      if (ev.touches.length !== 1) {
+        tracking = false;
+        return;
+      }
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (!target || target.closest(IGNORE_SELECTOR)) {
+        tracking = false;
+        return;
+      }
+      startX = ev.touches[0].clientX;
+      startY = ev.touches[0].clientY;
+      tracking = true;
+    },
+    { passive: true }
+  );
+
+  document.addEventListener(
+    "touchend",
+    (ev) => {
+      if (!tracking) return;
+      tracking = false;
+
+      const touch = ev.changedTouches?.[0];
+      if (!touch) return;
+
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      const absX = Math.abs(dx);
+      const absY = Math.abs(dy);
+
+      if (absX < MIN_SWIPE_X || absX <= absY * AXIS_RATIO) return;
+
+      const order = getOrderedPanes();
+      if (order.length < 2) return;
+
+      const current = getActivePane(order);
+      const currentIdx = order.indexOf(current);
+      if (currentIdx === -1) return;
+
+      // Dedo hacia la izquierda -> siguiente pestaña; dedo hacia la derecha -> anterior
+      const direction = dx < 0 ? 1 : -1;
+      const nextIdx = currentIdx + direction;
+      if (nextIdx < 0 || nextIdx >= order.length) return;
+
+      switchToPane(order[nextIdx], direction);
+    },
+    { passive: true }
+  );
+})();
+</script>
+
 </body>
 </html>
