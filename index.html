@@ -1450,6 +1450,207 @@
   font-weight: 700;
 }
 
+    .lg-track {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 2px 10px;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+}
+.lg-track::-webkit-scrollbar { display: none; }
+
+.lg-carousel-more {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+/* DISEÑO 1: Patrocinados — Holo-Deck (~250px ancho) */
+.lg-track-hero .lg-card-hero {
+  flex: 0 0 min(255px, 78vw);
+  scroll-snap-align: start;
+  border-radius: 16px;
+  overflow: hidden;
+  background: linear-gradient(165deg, rgba(255, 0, 127, 0.14), rgba(5, 7, 13, 0.94));
+  border: 1px solid rgba(255, 0, 127, 0.55);
+  box-shadow: 0 0 22px rgba(255, 0, 127, 0.18);
+  display: flex;
+  flex-direction: column;
+}
+.lg-hero-media {
+  position: relative;
+  height: 146px;
+  background: #070b16;
+  cursor: pointer;
+}
+.lg-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.lg-hero-top {
+  position: absolute;
+  inset: 8px 8px auto 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+}
+.lg-hero-title {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 24px 10px 8px;
+  background: linear-gradient(to top, rgba(5, 7, 13, 0.96), transparent);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 0 10px rgba(0, 245, 255, 0.65);
+}
+.lg-pill-subs {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(5, 7, 13, 0.85);
+  border: 1px solid rgba(0, 245, 255, 0.55);
+  color: var(--neon-cyan, #00f5ff);
+}
+.lg-pill-cat {
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 999px;
+  background: rgba(255, 208, 0, 0.18);
+  border: 1px solid rgba(255, 208, 0, 0.65);
+  color: var(--neon-gold, #ffd000);
+}
+
+/* DISEÑO 2: Categoría A — Cyber-Glass Split */
+.lg-track-glass .lg-card-glass {
+  flex: 0 0 min(240px, 74vw);
+  scroll-snap-align: start;
+  border-radius: 15px;
+  padding: 10px;
+  background: rgba(11, 16, 30, 0.84);
+  border: 1px solid rgba(0, 245, 255, 0.35);
+  box-shadow: inset 0 0 18px rgba(0, 245, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.lg-glass-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.lg-glass-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--neon-cyan, #00f5ff);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lg-glass-frame {
+  position: relative;
+  border-radius: 11px;
+  overflow: hidden;
+  height: 112px;
+  border: 1px solid rgba(157, 78, 221, 0.45);
+  cursor: pointer;
+}
+.lg-glass-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lg-glass-overlay {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: flex;
+  gap: 5px;
+}
+
+/* DISEÑO 3: Categoría B — Neon Rail Diagonal */
+.lg-track-rail .lg-card-rail {
+  flex: 0 0 min(230px, 72vw);
+  scroll-snap-align: start;
+  border-radius: 4px 16px 4px 16px;
+  padding: 10px;
+  background: linear-gradient(135deg, rgba(157, 78, 221, 0.16), rgba(5, 7, 13, 0.94));
+  border-left: 3px solid var(--neon-gold, #ffd000);
+  border-top: 1px solid rgba(0, 245, 255, 0.28);
+  border-right: 1px solid rgba(255, 0, 127, 0.28);
+  border-bottom: 1px solid rgba(0, 245, 255, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.lg-rail-banner {
+  position: relative;
+  height: 98px;
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.lg-rail-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lg-rail-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 10px;
+}
+
+/* Descripción desplegable compartida + acciones de tus tarjetas */
+.lg-desc-drawer {
+  display: none;
+  padding: 8px 10px;
+  font-size: 11px;
+  line-height: 1.38;
+  color: var(--text-main, #eef7ff);
+  background: rgba(4, 7, 14, 0.92);
+  border-top: 1px dashed rgba(0, 245, 255, 0.28);
+}
+.lg-desc-drawer.is-open { display: block; }
+
+.lg-score-row {
+  padding: 0 10px;
+  font-size: 10px;
+  color: var(--neon-gold, #ffd000);
+}
+.lg-card-actions {
+  display: flex;
+  gap: 5px;
+  padding: 0 10px 10px;
+  margin-top: auto;
+}
+.lg-card-glass .lg-score-row,
+.lg-card-glass .lg-card-actions,
+.lg-card-rail .lg-score-row,
+.lg-card-rail .lg-card-actions {
+  padding-left: 0;
+  padding-right: 0;
+  padding-bottom: 0;
+}
+.lg-card-actions .cyber-btn,
+.lg-card-actions a.cyber-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 6px 4px;
+  font-size: 11px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
   </style>
 </head>
 <body>
@@ -1624,7 +1825,7 @@
         </div>
         <div id="featured-carousel" class="h-scroll-track"></div>
       </section>
-
+ 
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
       <section id="news-slider-section" class="cyber-card">
         <div class="card-head">
@@ -1656,6 +1857,33 @@
           </article>
         </div>
       </section>
+      <!-- Carrusel 1: Patrocinados (Hero Holo-Deck ~250px) -->
+<section id="carousel-sponsored" class="cyber-card lg-carousel-sec" data-carousel-kind="sponsored">
+  <div class="card-head">
+    <div class="card-heading">📢 Patrocinados</div>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="__SPONSORED__">Ver más →</button>
+  </div>
+  <div class="lg-track lg-track-hero" role="region" aria-label="Canales patrocinados"></div>
+</section>
+
+<!-- Carrusel 2: Categoría A — Reemplazable (Cyber-Glass Tilt) -->
+<section id="carousel-cat-a" class="cyber-card lg-carousel-sec" data-carousel-category="Cripto">
+  <div class="card-head">
+    <div class="card-heading">◈ <span class="lg-cat-label">Cripto</span></div>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Cripto">Ver más →</button>
+  </div>
+  <div class="lg-track lg-track-glass" role="region" aria-label="Categoría Cripto"></div>
+</section>
+
+<!-- Carrusel 3: Categoría B — Reemplazable (Neon Rail Compact) -->
+<section id="carousel-cat-b" class="cyber-card lg-carousel-sec" data-carousel-category="Tech">
+  <div class="card-head">
+    <div class="card-heading">⚡ <span class="lg-cat-label">Tech</span></div>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tech">Ver más →</button>
+  </div>
+  <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
+</section>
+
       <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
 <div class="lg-ad-slot" data-ad-placement="home_mid">
   <span class="lg-ad-tag">PUBLICIDAD</span>
@@ -4512,5 +4740,208 @@ document.addEventListener("click", (ev) => {
 })();
 </script>
 
+<script>
+(() => {
+  const MAX_PER_CAROUSEL = 10;
+
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isSponsored(ch) {
+    const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase();
+    return Boolean(ch?.is_sponsored || ch?.isSponsored || st === "active" || st === "activo");
+  }
+
+  function channelUrl(ch) {
+    const raw = String(ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? "").trim();
+    if (raw.startsWith("http")) return raw;
+    const u = String(ch?.usernameClean ?? ch?.username_clean ?? ch?.username ?? "").replace(/^@/, "").trim();
+    return u && !/^-?\d+$/.test(u) ? `https://t.me/${u}` : "";
+  }
+
+  function actionsHtml(ch) {
+    const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
+    const chId = String(ch?.channelId ?? ch?.channel_id ?? "");
+    const title = String(ch?.title ?? ch?.channel_title ?? "Canal");
+    const url = channelUrl(ch);
+    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
+    const pts = Number(ch?.votePoints ?? ch?.vote_points ?? ch?.votes ?? 0);
+    const lvl = Number(ch?.voteLevel ?? ch?.vote_level ?? 1);
+
+    const openBtn = url
+      ? `<a class="cyber-btn cyber-btn-ghost btn-open-channel" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-id="${subId || ""}" data-channel-id="${esc(chId)}">🔗</a>`
+      : "";
+    const voteBtn = subId > 0
+      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${subId}">▲</button>`
+      : "";
+    const favBtn = subId > 0
+      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">☆</button>`
+      : "";
+    const shareBtn = `<button type="button" class="cyber-btn cyber-btn-ghost btn-ch-opts" data-id="${subId || ""}" data-channel-id="${esc(chId)}" data-title="${esc(title)}" data-url="${esc(url)}">⋯</button>`;
+
+    return `
+      <div class="lg-score-row">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts · Nv.${lvl}</div>
+      <div class="lg-card-actions">${openBtn}${voteBtn}${favBtn}${shareBtn}</div>
+    `;
+  }
+
+  function renderCardByVariant(ch, variant, idx) {
+    const title = String(ch?.title ?? ch?.channel_title ?? `Canal #${idx + 1}`);
+    const cat = String(ch?.category ?? ch?.category_name ?? "General");
+    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0).toLocaleString("es-ES");
+    const photo = String(ch?.photoUrl ?? ch?.photo_url ?? ch?.avatar_url ?? "").trim();
+    const imgTag = photo
+      ? `<img src="${esc(photo)}" alt="${esc(title)}" loading="lazy" onerror="this.style.display='none';" />`
+      : `<div style="width:100%;height:100%;display:grid;place-items:center;font-family:Orbitron,sans-serif;font-size:18px;color:var(--neon-cyan,#00f5ff);">LG</div>`;
+    const desc = esc((ch?.description ?? "").trim() || "Sin descripción disponible.");
+
+    if (variant === "hero") {
+      return `
+        <article class="lg-card-hero">
+          <div class="lg-hero-media" data-toggle-desc="1" title="Toca para ver descripción">
+            ${imgTag}
+            <div class="lg-hero-top">
+              <span class="lg-pill-subs">👥 ${subs}</span>
+              <span class="lg-pill-cat">${esc(cat)}</span>
+            </div>
+            <div class="lg-hero-title">${esc(title)}</div>
+          </div>
+          <div class="lg-desc-drawer">${desc}</div>
+          ${actionsHtml(ch)}
+        </article>`;
+    }
+
+    if (variant === "glass") {
+      return `
+        <article class="lg-card-glass">
+          <div class="lg-glass-head">
+            <span class="lg-glass-title">${esc(title)}</span>
+            <span class="lg-pill-cat">${esc(cat)}</span>
+          </div>
+          <div class="lg-glass-frame" data-toggle-desc="1" title="Toca para ver descripción">
+            ${imgTag}
+            <div class="lg-glass-overlay"><span class="lg-pill-subs">👥 ${subs}</span></div>
+          </div>
+          <div class="lg-desc-drawer">${desc}</div>
+          ${actionsHtml(ch)}
+        </article>`;
+    }
+
+    return `
+      <article class="lg-card-rail">
+        <div class="lg-rail-meta">
+          <span class="lg-pill-cat">${esc(cat)}</span>
+          <span class="lg-pill-subs">👥 ${subs}</span>
+        </div>
+        <div class="lg-glass-title">${esc(title)}</div>
+        <div class="lg-rail-banner" data-toggle-desc="1" title="Toca para ver descripción">${imgTag}</div>
+        <div class="lg-desc-drawer">${desc}</div>
+        ${actionsHtml(ch)}
+      </article>`;
+  }
+
+  function fillSection(sec, pool, variant) {
+    const track = sec.querySelector(".lg-track");
+    if (!track) return;
+
+    const kind = sec.getAttribute("data-carousel-kind");
+    const catAttr = (sec.getAttribute("data-carousel-category") || "").trim().toLowerCase();
+
+    const labelEl = sec.querySelector(".lg-cat-label");
+    const moreBtn = sec.querySelector(".lg-carousel-more");
+    if (kind !== "sponsored" && catAttr) {
+      if (labelEl) labelEl.textContent = sec.getAttribute("data-carousel-category");
+      if (moreBtn) moreBtn.setAttribute("data-filter-cat", sec.getAttribute("data-carousel-category"));
+    }
+
+    const items = (kind === "sponsored"
+      ? pool.filter(isSponsored)
+      : pool.filter((c) => String(c?.category ?? c?.category_name ?? "").trim().toLowerCase() === catAttr)
+    ).slice(0, MAX_PER_CAROUSEL);
+
+    if (!items.length) {
+      track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
+      return;
+    }
+    track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, variant, i)).join("");
+  }
+
+  function renderAllCarousels(sourceList) {
+    const pool = Array.isArray(sourceList) && sourceList.length
+      ? sourceList
+      : (Array.isArray(window.dirAllItems) ? window.dirAllItems : []);
+
+    const map = [
+      ["#carousel-sponsored", "hero"],
+      ["#carousel-cat-a", "glass"],
+      ["#carousel-cat-b", "rail"],
+    ];
+    map.forEach(([sel, variant]) => {
+      const sec = document.querySelector(sel);
+      if (sec) fillSection(sec, pool, variant);
+    });
+  }
+
+  // Desplegar descripción al tocar la imagen
+  document.addEventListener("click", (ev) => {
+    const media = ev.target instanceof Element ? ev.target.closest("[data-toggle-desc='1']") : null;
+    if (!media) return;
+    const card = media.closest("article");
+    const drawer = card?.querySelector(".lg-desc-drawer");
+    if (drawer) drawer.classList.toggle("is-open");
+  });
+
+  // Botón "Ver más →" hacia el Directorio filtrado
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest(".lg-carousel-more") : null;
+    if (!btn) return;
+    const targetFilter = btn.getAttribute("data-filter-cat") || "__ALL__";
+    const navBtn = document.querySelector('.nav-item[data-pane="directory"]');
+    if (navBtn) navBtn.click();
+
+    if (targetFilter === "__SPONSORED__") {
+      const search = document.getElementById("dir-search");
+      if (search) {
+        search.value = "";
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+      return;
+    }
+    const chip = document.querySelector(`#dir-chips .cyber-chip[data-cat="${CSS.escape(targetFilter)}"]`);
+    if (chip) chip.click();
+  });
+
+  // API para cambiar categoría en caliente (ej. lgCarousels.setCategory("#carousel-cat-a", "Gaming"))
+  window.lgCarousels = {
+    render: renderAllCarousels,
+    setCategory(selector, categoryName) {
+      const sec = document.querySelector(selector);
+      if (!sec) return;
+      sec.setAttribute("data-carousel-category", categoryName);
+      renderAllCarousels();
+    },
+  };
+
+  // Engancha tras cargar directorio en jQuery sin tocar tu función original
+  if (window.jQuery) {
+    $(document).ajaxSuccess((_e, _x, settings, data) => {
+      try {
+        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+        if (body?.action === "miniapp_directory") {
+          const raw = Array.isArray(data?.items) ? data.items : (data?.channels || []);
+          setTimeout(() => renderAllCarousels(raw.length ? raw : window.dirAllItems), 50);
+        }
+      } catch (_) {}
+    });
+  }
+
+  setTimeout(() => renderAllCarousels(), 600);
+})();
+  </script>
 </body>
 </html>
