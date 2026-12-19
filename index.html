@@ -724,17 +724,17 @@
       border-top: 1px dashed rgba(0, 245, 255, 0.16);
       word-break: break-word;
       transition:
-    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 180ms ease,
-    padding-top 240ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 220ms ease;
+        grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 180ms ease,
+        padding-top 240ms cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 220ms ease;
     }
 
     .channel-desc-collapse.is-open {
       display: block;
       opacity: 1;
-  padding-top: 0px;
-  border-top-color: rgba(0, 245, 255, 0.16);
+      padding-top: 0px;
+      border-top-color: rgba(0, 245, 255, 0.16);
       transform: translateY(0);
     }
 
@@ -1046,679 +1046,679 @@
       border-color: rgba(255, 0, 127, 0.55) !important;
       color: #ff80bf !important;
     }
-.inj-guide-card {
-  position: relative;
-  overflow: hidden;
-  margin-bottom: 14px;
-  padding: 14px;
-  border-radius: 14px;
-  background:
-    radial-gradient(120% 100% at 0% 0%, rgba(0, 245, 255, 0.12), transparent 55%),
-    radial-gradient(100% 100% at 100% 100%, rgba(168, 85, 247, 0.12), transparent 55%),
-    rgba(7, 11, 22, 0.88);
-  border: 1px solid rgba(0, 245, 255, 0.32);
-  box-shadow:
-    0 0 0 1px rgba(0, 245, 255, 0.08) inset,
-    0 0 22px rgba(0, 245, 255, 0.12),
-    0 10px 28px rgba(0, 0, 0, 0.45);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  color: #e6f7ff;
-  font-family: inherit;
-}
 
-/* Cabecera clicable dentro del <details> */
-.inj-guide-card > summary.inj-guide-head {
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: -14px;
-  padding: 14px;
-  cursor: pointer;
-  user-select: none;
-}
+    .inj-guide-card {
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 14px;
+      background:
+        radial-gradient(120% 100% at 0% 0%, rgba(0, 245, 255, 0.12), transparent 55%),
+        radial-gradient(100% 100% at 100% 100%, rgba(168, 85, 247, 0.12), transparent 55%),
+        rgba(7, 11, 22, 0.88);
+      border: 1px solid rgba(0, 245, 255, 0.32);
+      box-shadow:
+        0 0 0 1px rgba(0, 245, 255, 0.08) inset,
+        0 0 22px rgba(0, 245, 255, 0.12),
+        0 10px 28px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: #e6f7ff;
+      font-family: inherit;
+    }
 
-.inj-guide-card > summary.inj-guide-head::-webkit-details-marker {
-  display: none;
-}
+    .inj-guide-card > summary.inj-guide-head {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: -14px;
+      padding: 14px;
+      cursor: pointer;
+      user-select: none;
+    }
 
-.inj-guide-card[open] > summary.inj-guide-head {
-  margin-bottom: 12px;
-  border-bottom: 1px solid rgba(0, 245, 255, 0.14);
-}
+    .inj-guide-card > summary.inj-guide-head::-webkit-details-marker {
+      display: none;
+    }
 
-.inj-guide-chevron {
-  margin-left: auto;
-  color: #00f5ff;
-  font-size: 14px;
-  transition: transform 0.2s ease;
-}
+    .inj-guide-card[open] > summary.inj-guide-head {
+      margin-bottom: 12px;
+      border-bottom: 1px solid rgba(0, 245, 255, 0.14);
+    }
 
-.inj-guide-card[open] .inj-guide-chevron {
-  transform: rotate(180deg);
-}
+    .inj-guide-chevron {
+      margin-left: auto;
+      color: #00f5ff;
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
 
-.inj-guide-scan {
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 2px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(0, 245, 255, 0.95),
-    rgba(168, 85, 247, 0.9),
-    transparent
-  );
-  background-size: 200% 100%;
-  animation: injScanMove 4s linear infinite;
-  opacity: 0.85;
-  pointer-events: none;
-}
+    .inj-guide-card[open] .inj-guide-chevron {
+      transform: rotate(180deg);
+    }
 
-@keyframes injScanMove {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
+    .inj-guide-scan {
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 2px;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(0, 245, 255, 0.95),
+        rgba(168, 85, 247, 0.9),
+        transparent
+      );
+      background-size: 200% 100%;
+      animation: injScanMove 4s linear infinite;
+      opacity: 0.85;
+      pointer-events: none;
+    }
 
-.inj-guide-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-}
+    @keyframes injScanMove {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
 
-.inj-guide-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
-  border-radius: 999px;
-  background: #00f5ff;
-  box-shadow: 0 0 8px #00f5ff, 0 0 16px rgba(0, 245, 255, 0.7);
-  animation: injPulse 2s ease-in-out infinite;
-}
+    .inj-guide-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
 
-@keyframes injPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.8); }
-}
+    .inj-guide-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 8px;
+      border-radius: 999px;
+      background: #00f5ff;
+      box-shadow: 0 0 8px #00f5ff, 0 0 16px rgba(0, 245, 255, 0.7);
+      animation: injPulse 2s ease-in-out infinite;
+    }
 
-.inj-guide-eyebrow {
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #00f5ff;
-  opacity: 0.9;
-  line-height: 1.2;
-}
+    @keyframes injPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
 
-.inj-guide-title {
-  margin: 2px 0 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #f4fbff;
-  letter-spacing: 0.01em;
-}
+    .inj-guide-eyebrow {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: #00f5ff;
+      opacity: 0.9;
+      line-height: 1.2;
+    }
 
-.inj-guide-badge {
-  margin-left: auto;
-  padding: 3px 7px;
-  border-radius: 999px;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: #00f5ff;
-  background: rgba(0, 245, 255, 0.1);
-  border: 1px solid rgba(0, 245, 255, 0.35);
-  white-space: nowrap;
-}
+    .inj-guide-title {
+      margin: 2px 0 0;
+      font-size: 13px;
+      font-weight: 700;
+      color: #f4fbff;
+      letter-spacing: 0.01em;
+    }
 
-.inj-guide-steps {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
+    .inj-guide-badge {
+      margin-left: auto;
+      padding: 3px 7px;
+      border-radius: 999px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: #00f5ff;
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      white-space: nowrap;
+    }
 
-.inj-guide-step {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(0, 245, 255, 0.14);
-}
+    .inj-guide-steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
 
-.inj-step-num {
-  flex: 0 0 auto;
-  min-width: 24px;
-  padding: 2px 5px;
-  border-radius: 6px;
-  text-align: center;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #041018;
-  background: linear-gradient(135deg, #00f5ff, #38bdf8);
-  box-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
-}
+    .inj-guide-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(0, 245, 255, 0.14);
+    }
 
-.inj-step-body {
-  min-width: 0;
-}
+    .inj-step-num {
+      flex: 0 0 auto;
+      min-width: 24px;
+      padding: 2px 5px;
+      border-radius: 6px;
+      text-align: center;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #041018;
+      background: linear-gradient(135deg, #00f5ff, #38bdf8);
+      box-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
+    }
 
-.inj-step-body strong {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #f0faff;
-  line-height: 1.25;
-}
+    .inj-step-body {
+      min-width: 0;
+    }
 
-.inj-step-body p {
-  margin: 2px 0 0;
-  font-size: 10.5px;
-  line-height: 1.38;
-  color: rgba(210, 232, 245, 0.8);
-}
+    .inj-step-body strong {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #f0faff;
+      line-height: 1.25;
+    }
 
-.inj-step-body code {
-  padding: 1px 4px;
-  border-radius: 4px;
-  font-size: 10px;
-  color: #00f5ff;
-  background: rgba(0, 245, 255, 0.1);
-  border: 1px solid rgba(0, 245, 255, 0.25);
-}
+    .inj-step-body p {
+      margin: 2px 0 0;
+      font-size: 10.5px;
+      line-height: 1.38;
+      color: rgba(210, 232, 245, 0.8);
+    }
 
-.inj-step-body b {
-  color: #d8b4fe;
-  font-weight: 600;
-}
+    .inj-step-body code {
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 10px;
+      color: #00f5ff;
+      background: rgba(0, 245, 255, 0.1);
+      border: 1px solid rgba(0, 245, 255, 0.25);
+    }
 
-.inj-guide-foot {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px dashed rgba(0, 245, 255, 0.2);
-  font-size: 10px;
-  line-height: 1.35;
-  color: rgba(186, 224, 240, 0.78);
-}
+    .inj-step-body b {
+      color: #d8b4fe;
+      font-weight: 600;
+    }
 
-@media (prefers-reduced-motion: reduce) {
-  .inj-guide-scan,
-  .inj-guide-dot {
-    animation: none;
-  }
-}
+    .inj-guide-foot {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(0, 245, 255, 0.2);
+      font-size: 10px;
+      line-height: 1.35;
+      color: rgba(186, 224, 240, 0.78);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inj-guide-scan,
+      .inj-guide-dot {
+        animation: none;
+      }
+    }
 
     .inj-guide-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 10px;
-}
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
 
-.inj-bot-btn {
-  flex: 1 1 auto;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 8px 12px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 700;
-  text-decoration: none;
-  color: #041018;
-  background: linear-gradient(135deg, #00f5ff, #38bdf8);
-  box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
-}
+    .inj-bot-btn {
+      flex: 1 1 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      text-decoration: none;
+      color: #041018;
+      background: linear-gradient(135deg, #00f5ff, #38bdf8);
+      box-shadow: 0 0 16px rgba(0, 245, 255, 0.35);
+    }
 
-.inj-copy-btn {
-  padding: 8px 10px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 600;
-  color: #e6f7ff;
-  background: rgba(168, 85, 247, 0.16);
-  border: 1px solid rgba(168, 85, 247, 0.45);
-  cursor: pointer;
-}
+    .inj-copy-btn {
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #e6f7ff;
+      background: rgba(168, 85, 247, 0.16);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      cursor: pointer;
+    }
 
     .plan-card-container {
-  background: var(--tg-theme-secondary-bg-color, #1c242d);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 18px;
-  margin: 12px 0;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-}
+      background: var(--tg-theme-secondary-bg-color, #1c242d);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 18px;
+      margin: 12px 0;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+      transition: all 0.3s ease;
+    }
 
-.plan-view {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
+    .plan-view {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-.plan-badge {
-  display: inline-block;
-  align-self: flex-start;
-  padding: 4px 10px;
-  border-radius: 20px;
-  font-size: 0.75rem;
-  font-weight: 700;
-}
+    .plan-badge {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
 
-.free-badge {
-  background: rgba(255, 152, 0, 0.15);
-  color: #ff9800;
-}
+    .free-badge {
+      background: rgba(255, 152, 0, 0.15);
+      color: #ff9800;
+    }
 
-.pro-badge {
-  background: rgba(0, 245, 255, 0.15);
-  color: #00f5ff;
-}
+    .pro-badge {
+      background: rgba(0, 245, 255, 0.15);
+      color: #00f5ff;
+    }
 
-.plan-title {
-  margin: 0;
-  font-size: 1.2rem;
-  color: var(--tg-theme-text-color, #ffffff);
-}
+    .plan-title {
+      margin: 0;
+      font-size: 1.2rem;
+      color: var(--tg-theme-text-color, #ffffff);
+    }
 
-.plan-desc {
-  margin: 0;
-  font-size: 0.9rem;
-  color: var(--tg-theme-hint-color, #8a96a3);
-  line-height: 1.4;
-}
+    .plan-desc {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--tg-theme-hint-color, #8a96a3);
+      line-height: 1.4;
+    }
 
-.plan-benefits {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: 0.9rem;
-  color: var(--tg-theme-text-color, #ffffff);
-}
+    .plan-benefits {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      color: var(--tg-theme-text-color, #ffffff);
+    }
 
-.btn-primary {
-  background: #3390ec;
-  color: #ffffff;
-  border: none;
-  border-radius: 10px;
-  padding: 12px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s;
-  text-align: center;
-}
+    .btn-primary {
+      background: #3390ec;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-align: center;
+    }
 
-.btn-primary:active {
-  transform: scale(0.98);
-}
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
 
     .lg-ad-slot {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 14px;
-  margin: 12px 0;
-  border-radius: 14px;
-  background: rgba(11, 16, 30, 0.88);
-  border: 1px dashed rgba(255, 208, 0, 0.45);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
-}
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      margin: 12px 0;
+      border-radius: 14px;
+      background: rgba(11, 16, 30, 0.88);
+      border: 1px dashed rgba(255, 208, 0, 0.45);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
 
-.lg-ad-tag {
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
-  padding: 3px 7px;
-  border-radius: 6px;
-  background: rgba(255, 208, 0, 0.16);
-  color: var(--neon-gold, #ffd000);
-  flex-shrink: 0;
-}
+    .lg-ad-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(255, 208, 0, 0.16);
+      color: var(--neon-gold, #ffd000);
+      flex-shrink: 0;
+    }
 
-.lg-ad-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-size: 11px;
-}
+    .lg-ad-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      font-size: 11px;
+    }
 
-.lg-ad-copy strong {
-  color: var(--text-main, #eef7ff);
-  font-size: 12px;
-}
+    .lg-ad-copy strong {
+      color: var(--text-main, #eef7ff);
+      font-size: 12px;
+    }
 
-.lg-ad-copy span {
-  color: var(--text-dim, #7b8fb2);
-}
+    .lg-ad-copy span {
+      color: var(--text-dim, #7b8fb2);
+    }
 
-.lg-ad-cta {
-  flex-shrink: 0;
-  border: none;
-  border-radius: 10px;
-  padding: 8px 11px;
-  font-family: 'Orbitron', sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  cursor: pointer;
-  color: #05070d;
-  background: linear-gradient(90deg, var(--neon-gold, #ffd000), var(--neon-cyan, #00f5ff));
-}
+    .lg-ad-cta {
+      flex-shrink: 0;
+      border: none;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #05070d;
+      background: linear-gradient(90deg, var(--neon-gold, #ffd000), var(--neon-cyan, #00f5ff));
+    }
 
-.lg-pro-ads-toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 6px;
-  font-size: 12px;
-  color: var(--neon-cyan, #00f5ff);
-  cursor: pointer;
-}
+    .lg-pro-ads-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--neon-cyan, #00f5ff);
+      cursor: pointer;
+    }
 
-.lg-pro-ads-toggle input {
-  width: auto;
-  margin: 0;
-}
+    .lg-pro-ads-toggle input {
+      width: auto;
+      margin: 0;
+    }
 
     .lg-ad-pro-notice {
-  display: none;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 9px 12px;
-  margin: 10px 0 12px 0;
-  border-radius: 12px;
-  font-size: 11px;
-  color: var(--neon-cyan, #00f5ff);
-  background: rgba(0, 245, 255, 0.06);
-  border: 1px dashed rgba(0, 245, 255, 0.35);
-}
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 12px;
+      margin: 10px 0 12px 0;
+      border-radius: 12px;
+      font-size: 11px;
+      color: var(--neon-cyan, #00f5ff);
+      background: rgba(0, 245, 255, 0.06);
+      border: 1px dashed rgba(0, 245, 255, 0.35);
+    }
 
-.lg-ad-pro-notice strong {
-  color: #eef7ff;
-  font-weight: 700;
-}
+    .lg-ad-pro-notice strong {
+      color: #eef7ff;
+      font-weight: 700;
+    }
 
     .lg-track {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  scroll-behavior: smooth;
-  -webkit-overflow-scrolling: touch;
-  padding: 4px 2px 10px;
-  scrollbar-width: none;
-  mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
-}
-.lg-track::-webkit-scrollbar { display: none; }
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 2px 10px;
+      scrollbar-width: none;
+      mask-image: linear-gradient(90deg, transparent 0, #000 14px, #000 calc(100% - 14px), transparent 100%);
+    }
+    .lg-track::-webkit-scrollbar { display: none; }
 
-.lg-carousel-more {
-  width: auto;
-  padding: 6px 10px;
-  font-size: 10px;
-  white-space: nowrap;
-}
+    .lg-carousel-more {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
 
-/* DISEÑO 1: Patrocinados — Holo-Deck (~250px ancho) */
-.lg-track-hero .lg-card-hero {
-  flex: 0 0 min(255px, 78vw);
-  scroll-snap-align: start;
-  border-radius: 16px;
-  overflow: hidden;
-  background: linear-gradient(165deg, rgba(255, 0, 127, 0.14), rgba(5, 7, 13, 0.94));
-  border: 1px solid rgba(255, 0, 127, 0.55);
-  box-shadow: 0 0 22px rgba(255, 0, 127, 0.18);
-  display: flex;
-  flex-direction: column;
-}
-.lg-hero-media {
-  position: relative;
-  height: 146px;
-  background: #070b16;
-  cursor: pointer;
-}
-.lg-hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.lg-hero-top {
-  position: absolute;
-  inset: 8px 8px auto 8px;
-  display: flex;
-  justify-content: space-between;
-  gap: 6px;
-  pointer-events: none;
-}
-.lg-hero-title {
-  position: absolute;
-  inset: auto 0 0 0;
-  padding: 24px 10px 8px;
-  background: linear-gradient(to top, rgba(5, 7, 13, 0.96), transparent);
-  font-family: 'Orbitron', sans-serif;
-  font-size: 12px;
-  font-weight: 800;
-  color: #fff;
-  text-shadow: 0 0 10px rgba(0, 245, 255, 0.65);
-}
-.lg-pill-subs {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: rgba(5, 7, 13, 0.85);
-  border: 1px solid rgba(0, 245, 255, 0.55);
-  color: var(--neon-cyan, #00f5ff);
-}
-.lg-pill-cat {
-  font-size: 9px;
-  font-weight: 700;
-  padding: 3px 7px;
-  border-radius: 999px;
-  background: rgba(255, 208, 0, 0.18);
-  border: 1px solid rgba(255, 208, 0, 0.65);
-  color: var(--neon-gold, #ffd000);
-}
+    /* DISEÑO 1: Patrocinados — Holo-Deck (~250px ancho) */
+    .lg-track-hero .lg-card-hero {
+      flex: 0 0 min(255px, 78vw);
+      scroll-snap-align: start;
+      border-radius: 16px;
+      overflow: hidden;
+      background: linear-gradient(165deg, rgba(255, 0, 127, 0.14), rgba(5, 7, 13, 0.94));
+      border: 1px solid rgba(255, 0, 127, 0.55);
+      box-shadow: 0 0 22px rgba(255, 0, 127, 0.18);
+      display: flex;
+      flex-direction: column;
+    }
+    .lg-hero-media {
+      position: relative;
+      height: 146px;
+      background: #070b16;
+      cursor: pointer;
+    }
+    .lg-hero-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .lg-hero-top {
+      position: absolute;
+      inset: 8px 8px auto 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+    .lg-hero-title {
+      position: absolute;
+      inset: auto 0 0 0;
+      padding: 24px 10px 8px;
+      background: linear-gradient(to top, rgba(5, 7, 13, 0.96), transparent);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 0 10px rgba(0, 245, 255, 0.65);
+    }
+    .lg-pill-subs {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(5, 7, 13, 0.85);
+      border: 1px solid rgba(0, 245, 255, 0.55);
+      color: var(--neon-cyan, #00f5ff);
+    }
+    .lg-pill-cat {
+      font-size: 9px;
+      font-weight: 700;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(255, 208, 0, 0.18);
+      border: 1px solid rgba(255, 208, 0, 0.65);
+      color: var(--neon-gold, #ffd000);
+    }
 
-/* DISEÑO 2: Categoría A — Cyber-Glass Split */
-.lg-track-glass .lg-card-glass {
-  flex: 0 0 min(240px, 74vw);
-  scroll-snap-align: start;
-  border-radius: 15px;
-  padding: 10px;
-  background: rgba(11, 16, 30, 0.84);
-  border: 1px solid rgba(0, 245, 255, 0.35);
-  box-shadow: inset 0 0 18px rgba(0, 245, 255, 0.08);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-.lg-glass-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-}
-.lg-glass-title {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--neon-cyan, #00f5ff);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.lg-glass-frame {
-  position: relative;
-  border-radius: 11px;
-  overflow: hidden;
-  height: 112px;
-  border: 1px solid rgba(157, 78, 221, 0.45);
-  cursor: pointer;
-}
-.lg-glass-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lg-glass-overlay {
-  position: absolute;
-  left: 6px;
-  bottom: 6px;
-  display: flex;
-  gap: 5px;
-}
+    /* DISEÑO 2: Categoría A — Cyber-Glass Split */
+    .lg-track-glass .lg-card-glass {
+      flex: 0 0 min(240px, 74vw);
+      scroll-snap-align: start;
+      border-radius: 15px;
+      padding: 10px;
+      background: rgba(11, 16, 30, 0.84);
+      border: 1px solid rgba(0, 245, 255, 0.35);
+      box-shadow: inset 0 0 18px rgba(0, 245, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .lg-glass-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .lg-glass-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--neon-cyan, #00f5ff);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .lg-glass-frame {
+      position: relative;
+      border-radius: 11px;
+      overflow: hidden;
+      height: 112px;
+      border: 1px solid rgba(157, 78, 221, 0.45);
+      cursor: pointer;
+    }
+    .lg-glass-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lg-glass-overlay {
+      position: absolute;
+      left: 6px;
+      bottom: 6px;
+      display: flex;
+      gap: 5px;
+    }
 
-/* DISEÑO 3: Categoría B — Neon Rail Diagonal */
-.lg-track-rail .lg-card-rail {
-  flex: 0 0 min(230px, 72vw);
-  scroll-snap-align: start;
-  border-radius: 4px 16px 4px 16px;
-  padding: 10px;
-  background: linear-gradient(135deg, rgba(157, 78, 221, 0.16), rgba(5, 7, 13, 0.94));
-  border-left: 3px solid var(--neon-gold, #ffd000);
-  border-top: 1px solid rgba(0, 245, 255, 0.28);
-  border-right: 1px solid rgba(255, 0, 127, 0.28);
-  border-bottom: 1px solid rgba(0, 245, 255, 0.28);
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-.lg-rail-banner {
-  position: relative;
-  height: 98px;
-  border-radius: 10px;
-  overflow: hidden;
-  cursor: pointer;
-}
-.lg-rail-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.lg-rail-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  font-size: 10px;
-}
+    /* DISEÑO 3: Categoría B — Neon Rail Diagonal */
+    .lg-track-rail .lg-card-rail {
+      flex: 0 0 min(230px, 72vw);
+      scroll-snap-align: start;
+      border-radius: 4px 16px 4px 16px;
+      padding: 10px;
+      background: linear-gradient(135deg, rgba(157, 78, 221, 0.16), rgba(5, 7, 13, 0.94));
+      border-left: 3px solid var(--neon-gold, #ffd000);
+      border-top: 1px solid rgba(0, 245, 255, 0.28);
+      border-right: 1px solid rgba(255, 0, 127, 0.28);
+      border-bottom: 1px solid rgba(0, 245, 255, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .lg-rail-banner {
+      position: relative;
+      height: 98px;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .lg-rail-banner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .lg-rail-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+    }
 
-/* Descripción desplegable compartida + acciones de tus tarjetas */
-.lg-desc-drawer {
-  display: none;
-  padding: 8px 10px;
-  font-size: 11px;
-  line-height: 1.38;
-  color: var(--text-main, #eef7ff);
-  background: rgba(4, 7, 14, 0.92);
-  border-top: 1px dashed rgba(0, 245, 255, 0.28);
-}
-.lg-desc-drawer.is-open { display: block; }
+    /* Descripción desplegable compartida + acciones de tus tarjetas */
+    .lg-desc-drawer {
+      display: none;
+      padding: 8px 10px;
+      font-size: 11px;
+      line-height: 1.38;
+      color: var(--text-main, #eef7ff);
+      background: rgba(4, 7, 14, 0.92);
+      border-top: 1px dashed rgba(0, 245, 255, 0.28);
+    }
+    .lg-desc-drawer.is-open { display: block; }
 
-.lg-score-row {
-  padding: 0 10px;
-  font-size: 10px;
-  color: var(--neon-gold, #ffd000);
-}
-.lg-card-actions {
-  display: flex;
-  gap: 5px;
-  padding: 0 10px 10px;
-  margin-top: auto;
-}
-.lg-card-glass .lg-score-row,
-.lg-card-glass .lg-card-actions,
-.lg-card-rail .lg-score-row,
-.lg-card-rail .lg-card-actions {
-  padding-left: 0;
-  padding-right: 0;
-  padding-bottom: 0;
-}
-.lg-card-actions .cyber-btn,
-.lg-card-actions a.cyber-btn {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 6px 4px;
-  font-size: 11px;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
+    .lg-score-row {
+      padding: 0 10px;
+      font-size: 10px;
+      color: var(--neon-gold, #ffd000);
+    }
+    .lg-card-actions {
+      display: flex;
+      gap: 5px;
+      padding: 0 10px 10px;
+      margin-top: auto;
+    }
+    .lg-card-glass .lg-score-row,
+    .lg-card-glass .lg-card-actions,
+    .lg-card-rail .lg-score-row,
+    .lg-card-rail .lg-card-actions {
+      padding-left: 0;
+      padding-right: 0;
+      padding-bottom: 0;
+    }
+    .lg-card-actions .cyber-btn,
+    .lg-card-actions a.cyber-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      padding: 6px 4px;
+      font-size: 11px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
 
     .lg-tour-launcher-title {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
 
-.lg-tour-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  font-family: "Orbitron", sans-serif;
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  border: 1px solid currentColor;
-}
+    .lg-tour-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: "Orbitron", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border: 1px solid currentColor;
+    }
 
-.lg-tour-dot-pulse {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: lgBadgeBlink 1.35s ease-in-out infinite;
-}
+    .lg-tour-dot-pulse {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: lgBadgeBlink 1.35s ease-in-out infinite;
+    }
 
-/* false -> Naranja neón */
-.lg-tour-badge.is-pending {
-  color: #ff9e00;
-  background: rgba(255, 158, 0, 0.14);
-  box-shadow: 0 0 14px rgba(255, 158, 0, 0.38);
-}
+    /* false -> Naranja neón */
+    .lg-tour-badge.is-pending {
+      color: #ff9e00;
+      background: rgba(255, 158, 0, 0.14);
+      box-shadow: 0 0 14px rgba(255, 158, 0, 0.38);
+    }
 
-/* true -> Verde neón */
-.lg-tour-badge.is-done {
-  color: #00ff9d;
-  background: rgba(0, 255, 157, 0.14);
-  box-shadow: 0 0 14px rgba(0, 255, 157, 0.38);
-}
+    /* true -> Verde neón */
+    .lg-tour-badge.is-done {
+      color: #00ff9d;
+      background: rgba(0, 255, 157, 0.14);
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.38);
+    }
 
-.lg-tour-mini-btn {
-  width: auto;
-  padding: 6px 10px;
-  font-size: 10px;
-  white-space: nowrap;
-}
+    .lg-tour-mini-btn {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 10px;
+      white-space: nowrap;
+    }
 
-.lg-tour-launcher-actions {
-  margin-top: 10px;
-  display: flex;
-  gap: 8px;
-}
+    .lg-tour-launcher-actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+    }
 
-@keyframes lgBadgeBlink {
-  0%, 100% {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow: 0 0 10px currentColor;
-  }
-  50% {
-    opacity: 0.25;
-    transform: scale(0.72);
-    box-shadow: 0 0 2px currentColor;
-  }
-}
+    @keyframes lgBadgeBlink {
+      0%, 100% {
+        opacity: 1;
+        transform: scale(1);
+        box-shadow: 0 0 10px currentColor;
+      }
+      50% {
+        opacity: 0.25;
+        transform: scale(0.72);
+        box-shadow: 0 0 2px currentColor;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1773,10 +1773,10 @@
             <div class="hud-label">Canales LOOP</div>
             <div id="hud-channels" class="hud-value">0 / 1</div>
           </div>
-           <div class="hud-cell">
-    <div class="hud-label">Total Canales</div>
-    <div id="hud-channels-total" class="hud-value cyan">0</div>
-  </div>
+          <div class="hud-cell">
+            <div class="hud-label">Total Canales</div>
+            <div id="hud-channels-total" class="hud-value cyan">0</div>
+          </div>
         </div>
 
         <div class="btn-row">
@@ -1791,15 +1791,16 @@
         </div>
         <div id="user-profile-details" class="user-meta-grid"></div>
       </section>
-<section id="all-user-channels-aside" class="cyber-card" style="display: none;">
-  <div class="card-head">
-    <div class="card-heading">🗂️ Todos mis canales (cualquier estado)</div>
-    <span id="all-ch-aside-total" class="tag-pill">0</span>
-  </div>
-  <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
-  <div id="all-ch-aside-list" class="mc-grid"></div>
-</section>
-      
+
+      <section id="all-user-channels-aside" class="cyber-card" style="display: none;">
+        <div class="card-head">
+          <div class="card-heading">🗂️ Todos mis canales (cualquier estado)</div>
+          <span id="all-ch-aside-total" class="tag-pill">0</span>
+        </div>
+        <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
+        <div id="all-ch-aside-list" class="mc-grid"></div>
+      </section>
+
       <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
       <section id="my-channels-section" class="cyber-card" style="display: none;">
         <div class="card-head">
@@ -1814,58 +1815,58 @@
       </section>
 
       <div id="dynamic-plan-card" class="plan-card-container">
-  <!-- Vista Gratis -->
-  <div id="view-free" class="plan-view" style="display: none;">
-    <div class="plan-badge free-badge">Acceso Estándar</div>
-    <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
-    <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
-    <button class="btn-primary" onclick="launchBuyBot()">
-      🚀 Activar PRO ahora
-    </button>
-  </div>
+        <!-- Vista Gratis -->
+        <div id="view-free" class="plan-view" style="display: none;">
+          <div class="plan-badge free-badge">Acceso Estándar</div>
+          <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
+          <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
+          <button class="btn-primary" onclick="launchBuyBot()">
+            🚀 Activar PRO ahora
+          </button>
+        </div>
 
-  <!-- Vista PRO / VIP -->
-  <div id="view-pro" class="plan-view" style="display: none;">
-    <div class="plan-badge pro-badge">✨ Miembro PRO Activo</div>
-    <h3 class="plan-title">¡Bienvenido al Nivel Superior!</h3>
-    <ul class="plan-benefits">
-      <li>✓ Sin anuncios ni interrupciones</li>
-      <li>✓ Inyección automática de canales</li>
-      <li>✓ Acceso a estadísticas avanzadas</li>
-      <li>✓ Soporte VIP prioritario</li>
-    </ul>
-  </div>
-</div>
+        <!-- Vista PRO / VIP -->
+        <div id="view-pro" class="plan-view" style="display: none;">
+          <div class="plan-badge pro-badge">✨ Miembro PRO Activo</div>
+          <h3 class="plan-title">¡Bienvenido al Nivel Superior!</h3>
+          <ul class="plan-benefits">
+            <li>✓ Sin anuncios ni interrupciones</li>
+            <li>✓ Inyección automática de canales</li>
+            <li>✓ Acceso a estadísticas avanzadas</li>
+            <li>✓ Soporte VIP prioritario</li>
+          </ul>
+        </div>
+      </div>
 
       <label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
-  <input id="toggle-hide-ads-pro" type="checkbox" checked />
-  <span>Desactivar anuncios en mi cuenta PRO</span>
-</label>
+        <input id="toggle-hide-ads-pro" type="checkbox" checked />
+        <span>Desactivar anuncios en mi cuenta PRO</span>
+      </label>
 
       <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
-  <div class="card-head">
-    <div class="lg-tour-launcher-title">
-      <span class="card-heading">✦ Tour Holográfico</span>
-      <span id="lg-tour-status-badge" class="lg-tour-badge is-pending" role="status" aria-live="polite">
-        <span class="lg-tour-dot-pulse"></span>
-        <span id="lg-tour-status-text">NO COMPLETADO · false</span>
-      </span>
-    </div>
-    <button id="lg-tour-toggle-state" type="button" class="cyber-btn cyber-btn-ghost lg-tour-mini-btn">
-      Marcar true
-    </button>
-  </div>
+        <div class="card-head">
+          <div class="lg-tour-launcher-title">
+            <span class="card-heading">✦ Tour Holográfico</span>
+            <span id="lg-tour-status-badge" class="lg-tour-badge is-pending" role="status" aria-live="polite">
+              <span class="lg-tour-dot-pulse"></span>
+              <span id="lg-tour-status-text">NO COMPLETADO · false</span>
+            </span>
+          </div>
+          <button id="lg-tour-toggle-state" type="button" class="cyber-btn cyber-btn-ghost lg-tour-mini-btn">
+            Marcar true
+          </button>
+        </div>
 
-  <p id="lg-tour-launcher-desc" class="dim-note">
-    Recorre los carruseles, carpetas y plan PRO paso a paso.
-  </p>
+        <p id="lg-tour-launcher-desc" class="dim-note">
+          Recorre los carruseles, carpetas y plan PRO paso a paso.
+        </p>
 
-  <div class="lg-tour-launcher-actions">
-    <button id="lg-tour-start-btn" type="button" class="cyber-btn">
-      ▶ Iniciar tour
-    </button>
-  </div>
-</section>
+        <div class="lg-tour-launcher-actions">
+          <button id="lg-tour-start-btn" type="button" class="cyber-btn">
+            ▶ Iniciar tour
+          </button>
+        </div>
+      </section>
 
       <div id="dir-channel-audit-card" class="cyber-card" style="margin-top: 12px;">
         <div class="card-head">
@@ -1918,7 +1919,7 @@
         </div>
         <div id="featured-carousel" class="h-scroll-track"></div>
       </section>
- 
+
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
       <section id="news-slider-section" class="cyber-card">
         <div class="card-head">
@@ -1950,73 +1951,69 @@
           </article>
         </div>
       </section>
+
       <!-- Carrusel 1: Patrocinados (Hero Holo-Deck ~250px) -->
-<section id="carousel-sponsored" class="cyber-card lg-carousel-sec" data-carousel-kind="sponsored">
-  <div class="card-head">
-    <div class="card-heading">📢 Patrocinados</div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="__SPONSORED__">Ver más →</button>
-  </div>
-  <div class="lg-track lg-track-hero" role="region" aria-label="Canales patrocinados"></div>
-</section>
+      <section id="carousel-sponsored" class="cyber-card lg-carousel-sec" data-carousel-kind="sponsored">
+        <div class="card-head">
+          <div class="card-heading">📢 Patrocinados</div>
+          <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="__SPONSORED__">Ver más →</button>
+        </div>
+        <div class="lg-track lg-track-hero" role="region" aria-label="Canales patrocinados"></div>
+      </section>
 
-<!-- Carrusel 2: Categoría A — Reemplazable (Cyber-Glass Tilt) -->
-<section id="carousel-cat-a" class="cyber-card lg-carousel-sec" data-carousel-category="Cripto">
-  <div class="card-head">
-    <div class="card-heading">◈ <span class="lg-cat-label">Cripto</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Cripto">Ver más →</button>
-  </div>
-  <div class="lg-track lg-track-glass" role="region" aria-label="Categoría Cripto"></div>
-</section>
+      <!-- Carrusel 2: Categoría A — Reemplazable (Cyber-Glass Tilt) -->
+      <section id="carousel-cat-a" class="cyber-card lg-carousel-sec" data-carousel-category="Cripto">
+        <div class="card-head">
+          <div class="card-heading">◈ <span class="lg-cat-label">Cripto</span></div>
+          <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Cripto">Ver más →</button>
+        </div>
+        <div class="lg-track lg-track-glass" role="region" aria-label="Categoría Cripto"></div>
+      </section>
 
-<!-- Carrusel 3: Categoría B — Reemplazable (Neon Rail Compact) -->
-<section id="carousel-cat-b" class="cyber-card lg-carousel-sec" data-carousel-category="Tech">
-  <div class="card-head">
-    <div class="card-heading">⚡ <span class="lg-cat-label">Tech</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tech">Ver más →</button>
-  </div>
-  <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
-</section>
+      <!-- Carrusel 3: Categoría B — Reemplazable (Neon Rail Compact) -->
+      <section id="carousel-cat-b" class="cyber-card lg-carousel-sec" data-carousel-category="Tech">
+        <div class="card-head">
+          <div class="card-heading">⚡ <span class="lg-cat-label">Tech</span></div>
+          <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tech">Ver más →</button>
+        </div>
+        <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
+      </section>
 
-      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
-<div class="lg-ad-slot" data-ad-placement="home_mid">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Sube tu canal más rápido con PRO</strong>
-    <span>Sin banners y con prioridad en el directorio.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
-</div>
+      <div class="lg-ad-slot" data-ad-placement="home_mid">
+        <span class="lg-ad-tag">PUBLICIDAD</span>
+        <div class="lg-ad-copy">
+          <strong>Sube tu canal más rápido con PRO</strong>
+          <span>Sin banners y con prioridad en el directorio.</span>
+        </div>
+        <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
+      </div>
 
-<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
-<div class="lg-ad-slot" data-ad-placement="directory_mid">
-  <span class="lg-ad-tag">PATROCINADO</span>
-  <div class="lg-ad-copy">
-    <strong>¿Quieres destacar en el carrusel?</strong>
-    <span>Activa el pase PRO desde el bot.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
-</div>
+      <div class="lg-ad-slot" data-ad-placement="directory_mid">
+        <span class="lg-ad-tag">PATROCINADO</span>
+        <div class="lg-ad-copy">
+          <strong>¿Quieres destacar en el carrusel?</strong>
+          <span>Activa el pase PRO desde el bot.</span>
+        </div>
+        <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
+      </div>
 
-<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
-<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Favoritos ilimitados y alertas VIP</strong>
-    <span>Elimina este bloque pasando a PRO.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
-</div>
+      <div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+        <span class="lg-ad-tag">PUBLICIDAD</span>
+        <div class="lg-ad-copy">
+          <strong>Favoritos ilimitados y alertas VIP</strong>
+          <span>Elimina este bloque pasando a PRO.</span>
+        </div>
+        <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+      </div>
 
-<!-- En #pane-loop (antes de la tarjeta de Bucles Activos) -->
-<div class="lg-ad-slot" data-ad-placement="loop_top">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Más repeticiones en Post LOOP</strong>
-    <span>Desbloquea límites superiores con PRO.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Mejorar</button>
-</div>
-
+      <div class="lg-ad-slot" data-ad-placement="loop_top">
+        <span class="lg-ad-tag">PUBLICIDAD</span>
+        <div class="lg-ad-copy">
+          <strong>Más repeticiones en Post LOOP</strong>
+          <span>Desbloquea límites superiores con PRO.</span>
+        </div>
+        <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Mejorar</button>
+      </div>
     </section>
 
     <!-- 3. FAVORITOS -->
@@ -2036,63 +2033,63 @@
     <!-- 4. ENVIAR CANAL -->
     <section id="pane-submit" class="view-pane">
       <details class="inj-guide-card" aria-label="Requisitos previos para vincular canal">
-  <summary class="inj-guide-head">
-    <span class="inj-guide-dot" aria-hidden="true"></span>
-    <div class="inj-guide-head-text">
-      <div class="inj-guide-eyebrow">PROTOCOLO DE VINCULACIÓN</div>
-      <h3 class="inj-guide-title">Prepara tu canal antes de enviarlo</h3>
-    </div>
-    <span class="inj-guide-badge">REQUISITO</span>
-    <span class="inj-guide-chevron" aria-hidden="true">▾</span>
-  </summary>
-
-  <div class="inj-guide-content">
-    <div class="inj-guide-scan" aria-hidden="true"></div>
-
-    <ol class="inj-guide-steps">
-      <li class="inj-guide-step">
-        <span class="inj-step-num">01</span>
-        <div class="inj-step-body">
-          <strong>Añade el bot como Admin</strong>
-          <p>Pulsa el botón para abrir Telegram o entra en la config de tu canal → Administradores → añade <code>@ListaGoldenBot</code>.</p>
-          <div class="inj-guide-actions">
-            <a
-              class="inj-bot-btn"
-              href="https://t.me/ListaGoldenBot?startchannel=true&admin=post_messages+edit_messages+invite_users+pin_messages"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              ⚡ Añadir @ListaGoldenBot al canal
-            </a>
-            <button type="button" class="inj-copy-btn" data-copy-bot="@ListaGoldenBot">
-              Copiar @ListaGoldenBot
-            </button>
+        <summary class="inj-guide-head">
+          <span class="inj-guide-dot" aria-hidden="true"></span>
+          <div class="inj-guide-head-text">
+            <div class="inj-guide-eyebrow">PROTOCOLO DE VINCULACIÓN</div>
+            <h3 class="inj-guide-title">Prepara tu canal antes de enviarlo</h3>
           </div>
-        </div>
-      </li>
+          <span class="inj-guide-badge">REQUISITO</span>
+          <span class="inj-guide-chevron" aria-hidden="true">▾</span>
+        </summary>
 
-      <li class="inj-guide-step">
-        <span class="inj-step-num">02</span>
-        <div class="inj-step-body">
-          <strong>Activa los permisos clave</strong>
-          <p>Permite <b>Publicar mensajes</b>, <b>Editar mensajes</b> y <b>Añadir/Ver estadísticas</b> (si aplica).</p>
-        </div>
-      </li>
+        <div class="inj-guide-content">
+          <div class="inj-guide-scan" aria-hidden="true"></div>
 
-      <li class="inj-guide-step">
-        <span class="inj-step-num">03</span>
-        <div class="inj-step-body">
-          <strong>Envía el formulario</strong>
-          <p>La vinculación queda activa al instante; luego aprobamos o rechazamos la ficha del directorio.</p>
-        </div>
-      </li>
-    </ol>
+          <ol class="inj-guide-steps">
+            <li class="inj-guide-step">
+              <span class="inj-step-num">01</span>
+              <div class="inj-step-body">
+                <strong>Añade el bot como Admin</strong>
+                <p>Pulsa el botón para abrir Telegram o entra en la config de tu canal → Administradores → añade <code>@ListaGoldenBot</code>.</p>
+                <div class="inj-guide-actions">
+                  <a
+                    class="inj-bot-btn"
+                    href="https://t.me/ListaGoldenBot?startchannel=true&admin=post_messages+edit_messages+invite_users+pin_messages"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    ⚡ Añadir @ListaGoldenBot al canal
+                  </a>
+                  <button type="button" class="inj-copy-btn" data-copy-bot="@ListaGoldenBot">
+                    Copiar @ListaGoldenBot
+                  </button>
+                </div>
+              </div>
+            </li>
 
-    <footer class="inj-guide-foot">
-      <span>⚡ Si el canal ya fue rechazado antes, no hace falta re-agregar el bot.</span>
-    </footer>
-  </div>
-</details>
+            <li class="inj-guide-step">
+              <span class="inj-step-num">02</span>
+              <div class="inj-step-body">
+                <strong>Activa los permisos clave</strong>
+                <p>Permite <b>Publicar mensajes</b>, <b>Editar mensajes</b> y <b>Añadir/Ver estadísticas</b> (si aplica).</p>
+              </div>
+            </li>
+
+            <li class="inj-guide-step">
+              <span class="inj-step-num">03</span>
+              <div class="inj-step-body">
+                <strong>Envía el formulario</strong>
+                <p>La vinculación queda activa al instante; luego aprobamos o rechazamos la ficha del directorio.</p>
+              </div>
+            </li>
+          </ol>
+
+          <footer class="inj-guide-foot">
+            <span>⚡ Si el canal ya fue rechazado antes, no hace falta re-agregar el bot.</span>
+          </footer>
+        </div>
+      </details>
 
       <div class="cyber-card">
         <div class="card-head">
@@ -2155,14 +2152,13 @@
           </div>
 
           <label for="loop-title">Título interno del Post LOOP</label>
-<input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
+          <input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
 
-<label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
-<input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
+          <label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
+          <input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
 
-<label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
-<input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
-
+          <label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
+          <input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
         </form>
       </div>
 
@@ -2690,7 +2686,7 @@
         const cleanSubId = Number(subId || 0);
         const safeViews = Math.max(0, Number(views || 0));
         return `
-           <button
+          <button
             type="button"
             class="cyber-btn cyber-btn-ghost btn-ch-opts"
             title="Opciones"
@@ -2956,32 +2952,31 @@
           dirAllItems = cachedDirectory;
           window.dirAllItems = dirAllItems;
 
-          // Poblar window.globalViewsMap para Mis canales y el modal de estadísticas
           const nextViewsMap = new Map(
-  window.globalViewsMap instanceof Map ? window.globalViewsMap : []
-);
+            window.globalViewsMap instanceof Map ? window.globalViewsMap : []
+          );
 
-for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
-  const rawViews = ch?.directoryViews ?? ch?.directory_views ?? ch?.views_count;
-  const views = Number(rawViews);
-  if (!Number.isFinite(views) || views < 0) continue;
+          for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
+            const rawViews = ch?.directoryViews ?? ch?.directory_views ?? ch?.views_count;
+            const views = Number(rawViews);
+            if (!Number.isFinite(views) || views < 0) continue;
 
-  const subId = ch?.submissionId ?? ch?.submission_id;
-  const chatId = ch?.channelId ?? ch?.channel_id ?? ch?.chat_id;
+            const subId = ch?.submissionId ?? ch?.submission_id;
+            const chatId = ch?.channelId ?? ch?.channel_id ?? ch?.chat_id;
 
-  if (subId !== undefined && subId !== null && String(subId) !== "") {
-    const key = `sub:${String(subId)}`;
-    const prev = nextViewsMap.get(key) ?? 0;
-    nextViewsMap.set(key, Math.max(prev, views));
-  }
+            if (subId !== undefined && subId !== null && String(subId) !== "") {
+              const key = `sub:${String(subId)}`;
+              const prev = nextViewsMap.get(key) ?? 0;
+              nextViewsMap.set(key, Math.max(prev, views));
+            }
 
-  if (chatId !== undefined && chatId !== null && String(chatId) !== "") {
-    const key = `ch:${String(chatId)}`;
-    const prev = nextViewsMap.get(key) ?? 0;
-    nextViewsMap.set(key, Math.max(prev, views));
-  }
-}
-          
+            if (chatId !== undefined && chatId !== null && String(chatId) !== "") {
+              const key = `ch:${String(chatId)}`;
+              const prev = nextViewsMap.get(key) ?? 0;
+              nextViewsMap.set(key, Math.max(prev, views));
+            }
+          }
+
           window.globalViewsMap = nextViewsMap;
 
           dirCurrentPage = keepPage ? prevPage : 1;
@@ -3600,139 +3595,139 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         renderLoopItems();
       }
 
-     let syncInFlight = null;
-let directoryReqSeq = 0;
+      let syncInFlight = null;
+      let directoryReqSeq = 0;
 
-async function syncAll({ showSuccessToast = false } = {}) {
-  if (syncInFlight) return syncInFlight;
+      async function syncAll({ showSuccessToast = false } = {}) {
+        if (syncInFlight) return syncInFlight;
 
-  syncInFlight = (async () => {
-    try {
-      const nextState = await apiCall("bootstrap");
-      bootstrapState = nextState;
-      window.bootstrapState = nextState;
+        syncInFlight = (async () => {
+          try {
+            const nextState = await apiCall("bootstrap");
+            bootstrapState = nextState;
+            window.bootstrapState = nextState;
 
-      renderBootstrap();
-      window.renderAllUserChannelsAside?.();
-      window.syncHudChannelsTotal?.();
+            renderBootstrap();
+            window.renderAllUserChannelsAside?.();
+            window.syncHudChannelsTotal?.();
 
-      if (typeof window.lgCarousels?.render === "function") {
-        window.lgCarousels.render();
+            if (typeof window.lgCarousels?.render === "function") {
+              window.lgCarousels.render();
+            }
+
+            if (showSuccessToast) {
+              toast("Núcleo sincronizado", "ok");
+            }
+            return nextState;
+          } catch (err) {
+            toast(err?.message || "Error al sincronizar", "err");
+            return null;
+          } finally {
+            syncInFlight = null;
+          }
+        })();
+
+        return syncInFlight;
       }
 
-      if (showSuccessToast) {
-        toast("Núcleo sincronizado", "ok");
+      $("#btn-sync").on("click", function () {
+        toast("Sincronizando núcleo...", "info");
+        syncAll({ showSuccessToast: true });
+      });
+
+      $("#btn-claim-bonus").on("click", async function () {
+        const $btn = $(this).prop("disabled", true);
+        try {
+          const res = await apiCall("miniapp_claim_daily_bonus");
+          toast(res.message || "¡Bono acreditado!", "ok");
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+          $btn.prop("disabled", false);
+        }
+      });
+
+      $("#dir-chips").on("click", ".cyber-chip", function () {
+        currentCategory = String($(this).data("cat") || "__ALL__");
+        $("#dir-chips .cyber-chip").removeClass("active");
+        $(this).addClass("active");
+        loadDirectory();
+      });
+
+      $("#dir-search").on("input", function () {
+        clearTimeout(searchDebounce);
+        searchDebounce = setTimeout(loadDirectory, 250);
+      });
+
+      function favoriteKeyOf(ch) {
+        if (!ch || typeof ch !== "object") return "";
+        const subId = String(ch.submissionId ?? ch.submission_id ?? "").trim();
+        if (subId && subId !== "0") return `sub:${subId}`;
+        const chId = String(ch.channelId ?? ch.channel_id ?? "").trim();
+        if (chId) return `ch:${chId}`;
+        const user = String(ch.usernameClean ?? ch.username_clean ?? ch.username ?? "")
+          .replace(/^@/, "")
+          .trim()
+          .toLowerCase();
+        return user ? `u:${user}` : "";
       }
-      return nextState;
-    } catch (err) {
-      toast(err?.message || "Error al sincronizar", "err");
-      return null;
-    } finally {
-      syncInFlight = null;
-    }
-  })();
 
-  return syncInFlight;
-}
+      function renderFavoritesList() {
+        const $list = $("#fav-results");
+        const q = String($("#fav-search").val() || "").trim().toLowerCase();
 
-$("#btn-sync").on("click", function () {
-  toast("Sincronizando núcleo...", "info");
-  syncAll({ showSuccessToast: true });
-});
+        const filtered = cachedFavorites.filter((ch) => {
+          if (!q) return true;
+          const hay = `${ch.title || ""} ${ch.usernameClean || ""} ${ch.category || ""} ${ch.description || ""}`.toLowerCase();
+          return hay.includes(q);
+        });
 
-$("#btn-claim-bonus").on("click", async function () {
-  const $btn = $(this).prop("disabled", true);
-  try {
-    const res = await apiCall("miniapp_claim_daily_bonus");
-    toast(res.message || "¡Bono acreditado!", "ok");
-    await syncAll();
-  } catch (err) {
-    toast(err.message, "err");
-    $btn.prop("disabled", false);
-  }
-});
+        if (!filtered.length) {
+          $list.html(
+            '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
+          );
+          return;
+        }
 
-$("#dir-chips").on("click", ".cyber-chip", function () {
-  currentCategory = String($(this).data("cat") || "__ALL__");
-  $("#dir-chips .cyber-chip").removeClass("active");
-  $(this).addClass("active");
-  loadDirectory();
-});
+        $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
+      }
 
-$("#dir-search").on("input", function () {
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(loadDirectory, 250);
-});
+      async function loadFavorites() {
+        const $list = $("#fav-results");
+        $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
 
-function favoriteKeyOf(ch) {
-  if (!ch || typeof ch !== "object") return "";
-  const subId = String(ch.submissionId ?? ch.submission_id ?? "").trim();
-  if (subId && subId !== "0") return `sub:${subId}`;
-  const chId = String(ch.channelId ?? ch.channel_id ?? "").trim();
-  if (chId) return `ch:${chId}`;
-  const user = String(ch.usernameClean ?? ch.username_clean ?? ch.username ?? "")
-    .replace(/^@/, "")
-    .trim()
-    .toLowerCase();
-  return user ? `u:${user}` : "";
-}
+        try {
+          const res = await apiCall("list_favorites", {});
+          const rawList = Array.isArray(res.items)
+            ? res.items
+            : Array.isArray(res.favorites)
+              ? res.favorites
+              : Array.isArray(res.channels)
+                ? res.channels
+                : [];
 
-function renderFavoritesList() {
-  const $list = $("#fav-results");
-  const q = String($("#fav-search").val() || "").trim().toLowerCase();
+          cachedFavorites = rawList.map((item) => {
+            const norm = normalizeChannel(item);
+            norm.is_favorite = true;
+            return norm;
+          });
 
-  const filtered = cachedFavorites.filter((ch) => {
-    if (!q) return true;
-    const hay = `${ch.title || ""} ${ch.usernameClean || ""} ${ch.category || ""} ${ch.description || ""}`.toLowerCase();
-    return hay.includes(q);
-  });
+          const nextIds = new Set();
+          cachedFavorites.forEach((c) => {
+            if (c.submissionId) nextIds.add(String(c.submissionId));
+            const fk = favoriteKeyOf(c);
+            if (fk) nextIds.add(fk);
+          });
+          favoriteIds = nextIds;
 
-  if (!filtered.length) {
-    $list.html(
-      '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
-    );
-    return;
-  }
+          renderFavoritesList();
+        } catch (err) {
+          $list.html(
+            `<p class="dim-note">Error cargando favoritos: ${escapeText(err?.message || "Error")}</p>`
+          );
+        }
+      }
 
-  $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
-}
-
-async function loadFavorites() {
-  const $list = $("#fav-results");
-  $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
-
-  try {
-    const res = await apiCall("list_favorites", {});
-    const rawList = Array.isArray(res.items)
-      ? res.items
-      : Array.isArray(res.favorites)
-        ? res.favorites
-        : Array.isArray(res.channels)
-          ? res.channels
-          : [];
-
-    cachedFavorites = rawList.map((item) => {
-      const norm = normalizeChannel(item);
-      norm.is_favorite = true;
-      return norm;
-    });
-
-    const nextIds = new Set();
-    cachedFavorites.forEach((c) => {
-      if (c.submissionId) nextIds.add(String(c.submissionId));
-      const fk = favoriteKeyOf(c);
-      if (fk) nextIds.add(fk);
-    });
-    favoriteIds = nextIds;
-
-    renderFavoritesList();
-  } catch (err) {
-    $list.html(
-      `<p class="dim-note">Error cargando favoritos: ${escapeText(err?.message || "Error")}</p>`
-    );
-  }
-} 
-        
       async function toggleFavorite(submissionId) {
         const cleanId = Number(submissionId);
         if (!Number.isFinite(cleanId) || cleanId <= 0) {
@@ -3795,344 +3790,344 @@ async function loadFavorites() {
       });
 
       (() => {
-  const LOOP_API = {
-    save: "save_post",
-    toggle: "miniapp_toggle_post_loop",
-    publishNow: "publish_post_now",
-    deletePost: "delete_post",
-    measureReach: "measure_post_reach",
-  };
+        const LOOP_API = {
+          save: "save_post",
+          toggle: "miniapp_toggle_post_loop",
+          publishNow: "publish_post_now",
+          deletePost: "delete_post",
+          measureReach: "measure_post_reach",
+        };
 
-  function parseJsonSafe(val, fallback) {
-    if (Array.isArray(val) || (val && typeof val === "object")) return val;
-    if (typeof val !== "string" || !val.trim()) return fallback;
-    try { return JSON.parse(val); } catch (_) { return fallback; }
-  }
+        function parseJsonSafe(val, fallback) {
+          if (Array.isArray(val) || (val && typeof val === "object")) return val;
+          if (typeof val !== "string" || !val.trim()) return fallback;
+          try { return JSON.parse(val); } catch (_) { return fallback; }
+        }
 
-  function cleanTgHtml(str) {
-    return String(str || "")
-      .replace(/<br\s*\/?>/gi, "\n")
-      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
-  }
+        function cleanTgHtml(str) {
+          return String(str || "")
+            .replace(/<br\s*\/?>/gi, "\n")
+            .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+        }
 
-  function getLoopPostsRaw() {
-    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
-    if (Array.isArray(bs.user_posts)) return bs.user_posts;
-    if (Array.isArray(bs.posts)) return bs.posts;
-    if (Array.isArray(window.currentPosts)) return window.currentPosts;
-    return [];
-  }
+        function getLoopPostsRaw() {
+          const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+          if (Array.isArray(bs.user_posts)) return bs.user_posts;
+          if (Array.isArray(bs.posts)) return bs.posts;
+          if (Array.isArray(window.currentPosts)) return window.currentPosts;
+          return [];
+        }
 
-  function normalizeLoopPost(row) {
-    const adv = parseJsonSafe(row?.advanced_opts, {});
-    const buttons = parseJsonSafe(row?.buttons_json, []);
-    const targets = parseJsonSafe(row?.target_chat_ids, []);
-    const starsPrice = Number(row?.stars_price ?? adv?.stars_price ?? 0);
+        function normalizeLoopPost(row) {
+          const adv = parseJsonSafe(row?.advanced_opts, {});
+          const buttons = parseJsonSafe(row?.buttons_json, []);
+          const targets = parseJsonSafe(row?.target_chat_ids, []);
+          const starsPrice = Number(row?.stars_price ?? adv?.stars_price ?? 0);
 
-    return {
-      ...row,
-      title: cleanTgHtml(row?.title || "POST LOOP").split("\n")[0].slice(0, 80),
-      body_text: cleanTgHtml(row?.body_text || ""),
-      buttons_json: Array.isArray(buttons) ? buttons : [],
-      target_chat_ids: Array.isArray(targets) ? targets.map((x) => Number(x)).filter(Number.isFinite) : [],
-      advanced_opts: adv && typeof adv === "object" ? adv : {},
-      stars_price: Number.isFinite(starsPrice) ? starsPrice : 0,
-      has_spoiler: Boolean(row?.has_spoiler),
-      is_active: Boolean(row?.is_active),
-    };
-  }
+          return {
+            ...row,
+            title: cleanTgHtml(row?.title || "POST LOOP").split("\n")[0].slice(0, 80),
+            body_text: cleanTgHtml(row?.body_text || ""),
+            buttons_json: Array.isArray(buttons) ? buttons : [],
+            target_chat_ids: Array.isArray(targets) ? targets.map((x) => Number(x)).filter(Number.isFinite) : [],
+            advanced_opts: adv && typeof adv === "object" ? adv : {},
+            stars_price: Number.isFinite(starsPrice) ? starsPrice : 0,
+            has_spoiler: Boolean(row?.has_spoiler),
+            is_active: Boolean(row?.is_active),
+          };
+        }
 
-  function getPlanInfo() {
-    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
-    const user = bs.user || {};
-    const limits = user.limits || {};
-    const isVip = Boolean(user.is_vip);
-    const maxChannels = Math.max(
-      1,
-      Number(limits.max_channels_loop ?? limits.max_channels ?? bs.max_channels ?? (isVip ? 10 : 2))
-    );
-    return { isVip, maxChannels };
-  }
+        function getPlanInfo() {
+          const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+          const user = bs.user || {};
+          const limits = user.limits || {};
+          const isVip = Boolean(user.is_vip);
+          const maxChannels = Math.max(
+            1,
+            Number(limits.max_channels_loop ?? limits.max_channels ?? bs.max_channels ?? (isVip ? 10 : 2))
+          );
+          return { isVip, maxChannels };
+        }
 
-  function getLinkedChannelsList() {
-    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
-    if (Array.isArray(bs.linked_channels)) return bs.linked_channels;
-    if (Array.isArray(window.currentChannels)) return window.currentChannels;
-    return [];
-  }
+        function getLinkedChannelsList() {
+          const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+          if (Array.isArray(bs.linked_channels)) return bs.linked_channels;
+          if (Array.isArray(window.currentChannels)) return window.currentChannels;
+          return [];
+        }
 
-  function getSelectedTargetChatIds() {
-    const checked = $(".loop-ch-cb:checked")
-      .map((_, el) => Number($(el).val()))
-      .get()
-      .filter(Number.isFinite);
-    if (checked.length) return checked;
+        function getSelectedTargetChatIds() {
+          const checked = $(".loop-ch-cb:checked")
+            .map((_, el) => Number($(el).val()))
+            .get()
+            .filter(Number.isFinite);
+          if (checked.length) return checked;
 
-    const { maxChannels } = getPlanInfo();
-    return getLinkedChannelsList()
-      .map((ch) => Number(ch.chat_id ?? ch.chatId ?? ch.id))
-      .filter(Number.isFinite)
-      .slice(0, maxChannels);
-  }
+          const { maxChannels } = getPlanInfo();
+          return getLinkedChannelsList()
+            .map((ch) => Number(ch.chat_id ?? ch.chatId ?? ch.id))
+            .filter(Number.isFinite)
+            .slice(0, maxChannels);
+        }
 
-  function renderLoopItems() {
-    const $container = $("#loop-list");
-    const posts = getLoopPostsRaw().map(normalizeLoopPost);
-    window.currentPosts = posts;
+        function renderLoopItems() {
+          const $container = $("#loop-list");
+          const posts = getLoopPostsRaw().map(normalizeLoopPost);
+          window.currentPosts = posts;
 
-    const channels = getLinkedChannelsList();
-    const chMap = new Map(
-      channels.map((ch) => [
-        String(ch.chat_id ?? ch.chatId ?? ch.id),
-        ch.title || ch.channel_username || ch.chat_id,
-      ])
-    );
+          const channels = getLinkedChannelsList();
+          const chMap = new Map(
+            channels.map((ch) => [
+              String(ch.chat_id ?? ch.chatId ?? ch.id),
+              ch.title || ch.channel_username || ch.chat_id,
+            ])
+          );
 
-    if (!posts.length) {
-      $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
-      return;
-    }
+          if (!posts.length) {
+            $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
+            return;
+          }
 
-    const html = posts
-      .map((p) => {
-        const isActive = p.is_active;
-        const publishedNow = Boolean(p.published_now || p.advanced_opts?.last_publish_mode === "now");
-        const statusBadge = publishedNow
-          ? "⚡ Publicado ahora"
-          : isActive
-            ? "🟢 Activo"
-            : "⏸️ Pausado";
+          const html = posts
+            .map((p) => {
+              const isActive = p.is_active;
+              const publishedNow = Boolean(p.published_now || p.advanced_opts?.last_publish_mode === "now");
+              const statusBadge = publishedNow
+                ? "⚡ Publicado ahora"
+                : isActive
+                  ? "🟢 Activo"
+                  : "⏸️ Pausado";
 
-        const freq =
-          p.loop_mode === "every_hours"
-            ? `CADA ${p.interval_hours || 12}H`
-            : `${p.daily_repeats || 1}X / DÍA`;
+              const freq =
+                p.loop_mode === "every_hours"
+                  ? `CADA ${p.interval_hours || 12}H`
+                  : `${p.daily_repeats || 1}X / DÍA`;
 
-        const channelNames = p.target_chat_ids.length
-          ? p.target_chat_ids.map((id) => chMap.get(String(id)) || id).join(", ")
-          : "Sin canales";
+              const channelNames = p.target_chat_ids.length
+                ? p.target_chat_ids.map((id) => chMap.get(String(id)) || id).join(", ")
+                : "Sin canales";
 
-        const starsTag = p.stars_price > 0 ? `<span class="tag-pill">⭐ ${p.stars_price} XTR</span>` : "";
-        const mediaTag = p.media_type
-          ? `<span class="tag-pill">${escapeText(p.media_type)}${p.has_spoiler ? " · spoiler" : ""}</span>`
-          : "";
+              const starsTag = p.stars_price > 0 ? `<span class="tag-pill">⭐ ${p.stars_price} XTR</span>` : "";
+              const mediaTag = p.media_type
+                ? `<span class="tag-pill">${escapeText(p.media_type)}${p.has_spoiler ? " · spoiler" : ""}</span>`
+                : "";
 
-        const views = p.views_count ?? "—";
-        const interactions = p.interactions_count ?? "—";
-        const clicks = p.clicks_count ?? "—";
+              const views = p.views_count ?? "—";
+              const interactions = p.interactions_count ?? "—";
+              const clicks = p.clicks_count ?? "—";
 
-        return `
-          <div class="cyber-item" data-post-id="${escapeText(p.id)}">
-            <div class="item-top">
-              <span>${statusBadge} · #${escapeText(p.id)} // ${escapeText(p.title)}</span>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                ${starsTag}
-                ${mediaTag}
-                <span class="tag-pill">${escapeText(freq)}</span>
-              </div>
-            </div>
-            <div class="item-sub">Canales: ${escapeText(channelNames)}</div>
-            <div class="item-desc">${escapeText(p.body_text.slice(0, 180))}</div>
-            <div class="lg-loop-meta">
-              <span class="mc-pill">👁️ ${escapeText(views)}</span>
-              <span class="mc-pill">💬 ${escapeText(interactions)}</span>
-              <span class="mc-pill">🔗 ${escapeText(clicks)}</span>
-            </div>
-            <div class="btn-row lg-loop-actions">
-              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-toggle" data-id="${escapeText(p.id)}">${isActive ? "⏸ PAUSAR" : "▶ ACTIVAR"}</button>
-              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-publish-now" data-id="${escapeText(p.id)}">⚡ PUBLICAR AHORA</button>
-              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-edit" data-id="${escapeText(p.id)}">✏️ EDITAR</button>
-              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-reach" data-id="${escapeText(p.id)}">📏 ALCANCE</button>
-              <button type="button" class="cyber-btn cyber-btn-ghost ch-opts-danger btn-loop-delete" data-id="${escapeText(p.id)}">🗑️ ELIMINAR</button>
-            </div>
-          </div>
-        `;
-      })
-      .join("");
+              return `
+                <div class="cyber-item" data-post-id="${escapeText(p.id)}">
+                  <div class="item-top">
+                    <span>${statusBadge} · #${escapeText(p.id)} // ${escapeText(p.title)}</span>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                      ${starsTag}
+                      ${mediaTag}
+                      <span class="tag-pill">${escapeText(freq)}</span>
+                    </div>
+                  </div>
+                  <div class="item-sub">Canales: ${escapeText(channelNames)}</div>
+                  <div class="item-desc">${escapeText(p.body_text.slice(0, 180))}</div>
+                  <div class="lg-loop-meta">
+                    <span class="mc-pill">👁️ ${escapeText(views)}</span>
+                    <span class="mc-pill">💬 ${escapeText(interactions)}</span>
+                    <span class="mc-pill">🔗 ${escapeText(clicks)}</span>
+                  </div>
+                  <div class="btn-row lg-loop-actions">
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-toggle" data-id="${escapeText(p.id)}">${isActive ? "⏸ PAUSAR" : "▶ ACTIVAR"}</button>
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-publish-now" data-id="${escapeText(p.id)}">⚡ PUBLICAR AHORA</button>
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-edit" data-id="${escapeText(p.id)}">✏️ EDITAR</button>
+                    <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-reach" data-id="${escapeText(p.id)}">📏 ALCANCE</button>
+                    <button type="button" class="cyber-btn cyber-btn-ghost ch-opts-danger btn-loop-delete" data-id="${escapeText(p.id)}">🗑️ ELIMINAR</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
 
-    $container.html(html);
-  }
+          $container.html(html);
+        }
 
-  window.renderLoopItems = renderLoopItems;
+        window.renderLoopItems = renderLoopItems;
 
-  $("#form-create-loop").on("submit", async function (e) {
-    e.preventDefault();
-    const $btn = $("#btn-create-loop").prop("disabled", true);
+        $("#form-create-loop").on("submit", async function (e) {
+          e.preventDefault();
+          const $btn = $("#btn-create-loop").prop("disabled", true);
 
-    try {
-      const editId = String($("#loop-edit-id").val() || "").trim();
-      const rawTitle = cleanTgHtml($("#loop-title").val() || "");
-      const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
-      if (!bodyText) throw new Error("Escribe el contenido del Post LOOP.");
+          try {
+            const editId = String($("#loop-edit-id").val() || "").trim();
+            const rawTitle = cleanTgHtml($("#loop-title").val() || "");
+            const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
+            if (!bodyText) throw new Error("Escribe el contenido del Post LOOP.");
 
-      const buttonText = String($("#loop-btn-text").val() || "").trim();
-      const buttonUrl = String($("#loop-btn-url").val() || "").trim();
-      const buttonsJson = buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
+            const buttonText = String($("#loop-btn-text").val() || "").trim();
+            const buttonUrl = String($("#loop-btn-url").val() || "").trim();
+            const buttonsJson = buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
 
-      const { isVip, maxChannels } = getPlanInfo();
-      const targetChatIds = getSelectedTargetChatIds().slice(0, maxChannels);
+            const { isVip, maxChannels } = getPlanInfo();
+            const targetChatIds = getSelectedTargetChatIds().slice(0, maxChannels);
 
-      const mediaTypeVal = String($("#loop-media-type").val() || "none");
-      const mediaRef = String($("#loop-media-url").val() || "").trim();
-      const isUrl = /^https?:\/\//i.test(mediaRef);
+            const mediaTypeVal = String($("#loop-media-type").val() || "none");
+            const mediaRef = String($("#loop-media-url").val() || "").trim();
+            const isUrl = /^https?:\/\//i.test(mediaRef);
 
-      const starsChecked = isVip && $("#loop-stars-enabled").is(":checked");
-      const starsPrice = starsChecked
-        ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
-        : 0;
+            const starsChecked = isVip && $("#loop-stars-enabled").is(":checked");
+            const starsPrice = starsChecked
+              ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
+              : 0;
 
-      const payload = {
-        ...(editId ? { post_id: editId } : {}),
-        title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
-        body_text: bodyText,
-        parse_mode: "HTML",
-        loop_mode: $("#loop-mode").val() || "daily_count",
-        daily_repeats: Number($("#loop-daily").val() || 1),
-        interval_hours: Number($("#loop-hours").val() || 12),
-        buttons_json: buttonsJson,
-        target_chat_ids: targetChatIds,
-        media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
-        media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
-        media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
-        has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
-        pin_hours: Math.max(0, Number($("#loop-pin-hours").val() || 0)),
-        delete_after_hours: Math.max(0, Number($("#loop-delete-hours").val() || 0)),
-        advanced_opts: { stars_enabled: starsChecked, stars_price: starsPrice },
-        stars_price: starsPrice,
-        is_active: true,
-      };
+            const payload = {
+              ...(editId ? { post_id: editId } : {}),
+              title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
+              body_text: bodyText,
+              parse_mode: "HTML",
+              loop_mode: $("#loop-mode").val() || "daily_count",
+              daily_repeats: Number($("#loop-daily").val() || 1),
+              interval_hours: Number($("#loop-hours").val() || 12),
+              buttons_json: buttonsJson,
+              target_chat_ids: targetChatIds,
+              media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
+              media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
+              media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
+              has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
+              pin_hours: Math.max(0, Number($("#loop-pin-hours").val() || 0)),
+              delete_after_hours: Math.max(0, Number($("#loop-delete-hours").val() || 0)),
+              advanced_opts: { stars_enabled: starsChecked, stars_price: starsPrice },
+              stars_price: starsPrice,
+              is_active: true,
+            };
 
-      await apiCall(LOOP_API.save, payload);
+            await apiCall(LOOP_API.save, payload);
 
-      toast(editId ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
-      this.reset();
-      $("#loop-edit-id").val("");
-      $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
-      $("#wrap-daily").show();
-      $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
+            toast(editId ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
+            this.reset();
+            $("#loop-edit-id").val("");
+            $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
+            $("#wrap-daily").show();
+            $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
 
-      if (typeof syncAll === "function") await syncAll();
-      renderLoopItems();
-    } catch (err) {
-      toast(err.message, "err");
-    } finally {
-      $btn.prop("disabled", false);
-    }
-  });
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  $("#loop-list").on("click", ".btn-loop-toggle", async function () {
-    const $btn = $(this);
-    const id = $btn.data("id");
-    if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-toggle", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-    $btn.prop("disabled", true);
-    try {
-      const res = await apiCall(LOOP_API.toggle, { post_id: id });
-      toast(res?.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
-      if (typeof syncAll === "function") await syncAll();
-      renderLoopItems();
-    } catch (err) {
-      toast(err.message, "err");
-    } finally {
-      $btn.prop("disabled", false);
-    }
-  });
+          $btn.prop("disabled", true);
+          try {
+            const res = await apiCall(LOOP_API.toggle, { post_id: id });
+            toast(res?.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  $("#loop-list").on("click", ".btn-loop-publish-now", async function () {
-    const $btn = $(this);
-    const id = $btn.data("id");
-    if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-publish-now", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-    $btn.prop("disabled", true);
-    try {
-      await apiCall(LOOP_API.publishNow, { post_id: id });
-      toast("Publicado ahora en los canales del bucle", "ok");
-      if (typeof syncAll === "function") await syncAll();
-      renderLoopItems();
-    } catch (err) {
-      toast(err.message, "err");
-    } finally {
-      $btn.prop("disabled", false);
-    }
-  });
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.publishNow, { post_id: id });
+            toast("Publicado ahora en los canales del bucle", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  $("#loop-list").on("click", ".btn-loop-edit", function () {
-    const id = String($(this).data("id") || "");
-    const post = getLoopPostsRaw().map(normalizeLoopPost).find((p) => String(p.id) === id);
-    if (!post) return;
+        $("#loop-list").on("click", ".btn-loop-edit", function () {
+          const id = String($(this).data("id") || "");
+          const post = getLoopPostsRaw().map(normalizeLoopPost).find((p) => String(p.id) === id);
+          if (!post) return;
 
-    $("#loop-edit-id").val(post.id);
-    $("#loop-title").val(post.title);
-    $("#loop-body").val(post.body_text);
-    $("#loop-mode").val(post.loop_mode || "daily_count").trigger("change");
-    $("#loop-daily").val(post.daily_repeats || 1);
-    $("#loop-hours").val(post.interval_hours || 12);
-    $("#loop-media-type").val(post.media_type || "none").trigger("change");
-    $("#loop-media-url").val(post.media_file_url || post.media_file_id || "");
-    $("#loop-media-spoiler").prop("checked", post.has_spoiler);
-    $("#loop-pin-hours").val(post.pin_hours || 0);
-    $("#loop-delete-hours").val(post.delete_after_hours || 0);
+          $("#loop-edit-id").val(post.id);
+          $("#loop-title").val(post.title);
+          $("#loop-body").val(post.body_text);
+          $("#loop-mode").val(post.loop_mode || "daily_count").trigger("change");
+          $("#loop-daily").val(post.daily_repeats || 1);
+          $("#loop-hours").val(post.interval_hours || 12);
+          $("#loop-media-type").val(post.media_type || "none").trigger("change");
+          $("#loop-media-url").val(post.media_file_url || post.media_file_id || "");
+          $("#loop-media-spoiler").prop("checked", post.has_spoiler);
+          $("#loop-pin-hours").val(post.pin_hours || 0);
+          $("#loop-delete-hours").val(post.delete_after_hours || 0);
 
-    const firstBtn = post.buttons_json[0] || {};
-    $("#loop-btn-text").val(firstBtn.text || "");
-    $("#loop-btn-url").val(firstBtn.url || "");
+          const firstBtn = post.buttons_json[0] || {};
+          $("#loop-btn-text").val(firstBtn.text || "");
+          $("#loop-btn-url").val(firstBtn.url || "");
 
-    const { isVip } = getPlanInfo();
-    $("#loop-stars-enabled")
-      .prop("checked", isVip && post.stars_price > 0)
-      .trigger("change");
-    if (post.stars_price > 0) $("#loop-stars-price").val(post.stars_price);
+          const { isVip } = getPlanInfo();
+          $("#loop-stars-enabled")
+            .prop("checked", isVip && post.stars_price > 0)
+            .trigger("change");
+          if (post.stars_price > 0) $("#loop-stars-price").val(post.stars_price);
 
-    if (typeof renderLoopChannelPicker === "function") {
-      renderLoopChannelPicker(post.target_chat_ids);
-    }
-    if (typeof renderLoopPreview === "function") {
-      renderLoopPreview();
-    }
+          if (typeof renderLoopChannelPicker === "function") {
+            renderLoopChannelPicker(post.target_chat_ids);
+          }
+          if (typeof renderLoopPreview === "function") {
+            renderLoopPreview();
+          }
 
-    $("#loop-cancel-edit").show();
-    $("#btn-create-loop").text("💾 GUARDAR CAMBIOS");
-    document.getElementById("form-create-loop")?.scrollIntoView({ behavior: "smooth", block: "start" });
-  });
+          $("#loop-cancel-edit").show();
+          $("#btn-create-loop").text("💾 GUARDAR CAMBIOS");
+          document.getElementById("form-create-loop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
 
-  $("#loop-list").on("click", ".btn-loop-reach", async function () {
-    const $btn = $(this);
-    const id = $btn.data("id");
-    if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-reach", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-    $btn.prop("disabled", true);
-    try {
-      await apiCall(LOOP_API.measureReach, { post_id: id });
-      toast("Alcance actualizado", "ok");
-      if (typeof syncAll === "function") await syncAll();
-      renderLoopItems();
-    } catch (err) {
-      toast(err.message, "err");
-    } finally {
-      $btn.prop("disabled", false);
-    }
-  });
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.measureReach, { post_id: id });
+            toast("Alcance actualizado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  $("#loop-list").on("click", ".btn-loop-delete", async function () {
-    const $btn = $(this);
-    const id = $btn.data("id");
-    if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-delete", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-    if (!window.confirm(`¿Eliminar el Post LOOP #${id}? Esta acción no se puede deshacer.`)) return;
+          if (!window.confirm(`¿Eliminar el Post LOOP #${id}? Esta acción no se puede deshacer.`)) return;
 
-    $btn.prop("disabled", true);
-    try {
-      await apiCall(LOOP_API.deletePost, { post_id: id });
-      toast("Post LOOP eliminado", "ok");
-      if (typeof syncAll === "function") await syncAll();
-      renderLoopItems();
-    } catch (err) {
-      toast(err.message, "err");
-    } finally {
-      $btn.prop("disabled", false);
-    }
-  });
-})();
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.deletePost, { post_id: id });
+            toast("Post LOOP eliminado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
+      })();
 
       async function bootMiniApp() {
         if (typeof window.limpiarDemo3Movil === "function") {
@@ -4699,1192 +4694,1171 @@ async function loadFavorites() {
       }
     };
   </script>
+
   <script>
-  (function initAllUserChannelsAside() {
-    let activeFilter = "all";
+    (function initAllUserChannelsAside() {
+      let activeFilter = "all";
 
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
 
-    function collectRawChannels() {
-      const state = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
-      const buckets = [
-        { source: "linked_channels", list: state.linked_channels },
-        { source: "channels", list: state.channels },
-        { source: "user_channels", list: state.user_channels },
-        { source: "my_channels", list: state.my_channels },
-        { source: "currentChannels", list: window.currentChannels },
-        { source: "submissions", list: state.submissions },
-        { source: "channel_submissions", list: state.channel_submissions },
-      ];
+      function collectRawChannels() {
+        const state = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+        const buckets = [
+          { source: "linked_channels", list: state.linked_channels },
+          { source: "channels", list: state.channels },
+          { source: "user_channels", list: state.user_channels },
+          { source: "my_channels", list: state.my_channels },
+          { source: "currentChannels", list: window.currentChannels },
+          { source: "submissions", list: state.submissions },
+          { source: "channel_submissions", list: state.channel_submissions },
+        ];
 
-      const seen = new Map();
-      const out = [];
+        const seen = new Map();
+        const out = [];
 
-      buckets.forEach(({ source, list }) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((raw, i) => {
-          if (!raw || typeof raw !== "object") return;
-          const subId = raw.submission_id ?? raw.submissionId ?? (raw.channel_ref ? raw.id : null);
-          const chatId = raw.chat_id ?? raw.channel_id ?? raw.channel_chat_id ?? null;
-          const ref = String(raw.channel_ref ?? raw.ref ?? raw.channel_username ?? raw.username ?? "").trim();
-          const key =
-            (subId ? `sub:${subId}` : "") ||
-            (chatId ? `ch:${chatId}` : "") ||
-            (ref ? `ref:${ref.toLowerCase()}` : "") ||
-            `${source}:${i}`;
+        buckets.forEach(({ source, list }) => {
+          if (!Array.isArray(list)) return;
+          list.forEach((raw, i) => {
+            if (!raw || typeof raw !== "object") return;
+            const subId = raw.submission_id ?? raw.submissionId ?? (raw.channel_ref ? raw.id : null);
+            const chatId = raw.chat_id ?? raw.channel_id ?? raw.channel_chat_id ?? null;
+            const ref = String(raw.channel_ref ?? raw.ref ?? raw.channel_username ?? raw.username ?? "").trim();
+            const key =
+              (subId ? `sub:${subId}` : "") ||
+              (chatId ? `ch:${chatId}` : "") ||
+              (ref ? `ref:${ref.toLowerCase()}` : "") ||
+              `${source}:${i}`;
 
-          const status = String(raw.status ?? raw.review_status ?? raw.state ?? (source === "submissions" || source === "channel_submissions" ? "unknown" : "linked"))
-            .trim()
-            .toLowerCase() || "unknown";
+            const status = String(raw.status ?? raw.review_status ?? raw.state ?? (source === "submissions" || source === "channel_submissions" ? "unknown" : "linked"))
+              .trim()
+              .toLowerCase() || "unknown";
 
-          const title =
-            raw.title ??
-            raw.channel_title ??
-            raw.name ??
-            (ref ? (ref.startsWith("@") ? ref : `@${ref}`) : `Canal ${chatId || subId || i + 1}`);
+            const title =
+              raw.title ??
+              raw.channel_title ??
+              raw.name ??
+              (ref ? (ref.startsWith("@") ? ref : `@${ref}`) : `Canal ${chatId || subId || i + 1}`);
 
-          if (!seen.has(key)) {
-            const item = { key, title, status, source, subId, chatId, ref, raw };
-            seen.set(key, item);
-            out.push(item);
-          } else {
-            const existing = seen.get(key);
-            if (existing.status === "linked" && status !== "linked") existing.status = status;
-          }
+            if (!seen.has(key)) {
+              const item = { key, title, status, source, subId, chatId, ref, raw };
+              seen.set(key, item);
+              out.push(item);
+            } else {
+              const existing = seen.get(key);
+              if (existing.status === "linked" && status !== "linked") existing.status = status;
+            }
+          });
         });
+
+        return out;
+      }
+
+      window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
+        const $sec = document.getElementById("all-user-channels-aside");
+        const $filters = document.getElementById("all-ch-aside-filters");
+        const $list = document.getElementById("all-ch-aside-list");
+        const $total = document.getElementById("all-ch-aside-total");
+        if (!$sec || !$filters || !$list || !$total) return;
+
+        const normalizeStatusKey = (rawStatus) => {
+          const raw = String(rawStatus ?? "").trim().toLowerCase();
+          if (["published", "approved", "active", "live"].includes(raw)) return "published";
+          if (["pending", "review", "in_review", "queued"].includes(raw)) return "pending";
+          if (["rejected", "denied", "declined"].includes(raw)) return "rejected";
+          if (["paused", "disabled", "inactive"].includes(raw)) return "paused";
+          if (["linked", "connected"].includes(raw)) return "linked";
+          return raw || "unknown";
+        };
+
+        const items = collectRawChannels().map((it) => ({
+          ...it,
+          _statusKey: normalizeStatusKey(it?.status),
+        }));
+
+        $total.textContent = String(items.length);
+
+        if (!items.length) {
+          $sec.style.display = "none";
+          return;
+        }
+        $sec.style.display = "";
+
+        const counts = items.reduce((acc, it) => {
+          acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
+          return acc;
+        }, {});
+
+        const normalizedFilter =
+          activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
+
+        const statuses = ["all", ...Object.keys(counts)];
+        $filters.innerHTML = statuses
+          .map((st) => {
+            const count = st === "all" ? items.length : counts[st];
+            const label = st === "all" ? "Todos" : st;
+            const active = normalizedFilter === st ? "active" : "";
+            return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
+          })
+          .join("");
+
+        const filtered =
+          normalizedFilter === "all"
+            ? items
+            : items.filter((it) => it._statusKey === normalizedFilter);
+
+        $list.innerHTML = filtered
+          .map((it) => {
+            const src = it.merged || it.raw || it;
+            const subs = src.subscribersCount ?? src.subscribers_count ?? null;
+            const pts = src.votePoints ?? src.vote_points ?? 0;
+            const lvl = src.voteLevel ?? src.vote_level ?? 1;
+            const featured = Boolean(src.isFeatured ?? src.is_featured);
+            const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
+            const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? 0;
+
+            return `
+            <article class="mc-card">
+              <div class="mc-card-top">
+                <div class="mc-card-title">${esc(it.title)}</div>
+                <span class="tag-pill">${esc(it._statusKey)}</span>
+              </div>
+              <div class="mc-badges">
+                <span class="mc-pill">origen: ${esc(it.source)}</span>
+                ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
+                ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
+                <span class="mc-pill">👥 ${esc(subs != null ? Number(subs).toLocaleString("es-ES") : "N/D")}</span>
+                <span class="mc-pill">⚡ ${esc(pts)} pts · Nv.${esc(lvl)}</span>
+                <span class="mc-pill">👁️ ${esc(Number(views || 0).toLocaleString("es-ES"))}</span>
+                <span class="mc-pill">${featured ? "★ Destacado" : "Destacado: No"}</span>
+                <span class="mc-pill">📢 ${esc(sponsored)}</span>
+              </div>
+            </article>`;
+          })
+          .join("");
+      };
+
+      document.addEventListener("click", function (ev) {
+        const btn = ev.target instanceof Element ? ev.target.closest("[data-aside-status]") : null;
+        if (!btn) return;
+        activeFilter = btn.getAttribute("data-aside-status") || "all";
+        window.renderAllUserChannelsAside();
       });
 
-      return out;
-    }
+      const observer = new MutationObserver(() => {
+        if (document.getElementById("my-channels-list")?.children.length) {
+          window.renderAllUserChannelsAside();
+        }
+      });
+      const target = document.getElementById("my-channels-list");
+      if (target) observer.observe(target, { childList: true, subtree: false });
 
-    window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
-  const $sec = document.getElementById("all-user-channels-aside");
-  const $filters = document.getElementById("all-ch-aside-filters");
-  const $list = document.getElementById("all-ch-aside-list");
-  const $total = document.getElementById("all-ch-aside-total");
-  if (!$sec || !$filters || !$list || !$total) return;
+      setTimeout(() => window.renderAllUserChannelsAside(), 1200);
+    })();
+  </script>
 
-  const normalizeStatusKey = (rawStatus) => {
-    const raw = String(rawStatus ?? "").trim().toLowerCase();
-    if (["published", "approved", "active", "live"].includes(raw)) return "published";
-    if (["pending", "review", "in_review", "queued"].includes(raw)) return "pending";
-    if (["rejected", "denied", "declined"].includes(raw)) return "rejected";
-    if (["paused", "disabled", "inactive"].includes(raw)) return "paused";
-    if (["linked", "connected"].includes(raw)) return "linked";
-    return raw || "unknown";
-  };
-
-  const items = collectRawChannels().map((it) => ({
-    ...it,
-    _statusKey: normalizeStatusKey(it?.status),
-  }));
-
-  $total.textContent = String(items.length);
-
-  if (!items.length) {
-    $sec.style.display = "none";
-    return;
-  }
-  $sec.style.display = "";
-
-  const counts = items.reduce((acc, it) => {
-    acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
-    return acc;
-  }, {});
-
-            const normalizedFilter =
-        activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
-
-      const statuses = ["all", ...Object.keys(counts)];
-      $filters.innerHTML = statuses
-        .map((st) => {
-          const count = st === "all" ? items.length : counts[st];
-          const label = st === "all" ? "Todos" : st;
-          const active = normalizedFilter === st ? "active" : "";
-          return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
-        })
-        .join("");
-
-      const filtered =
-        normalizedFilter === "all"
-          ? items
-          : items.filter((it) => it._statusKey === normalizedFilter);
-
-      $list.innerHTML = filtered
-        .map((it) => {
-          const src = it.merged || it.raw || it;
-          const subs = src.subscribersCount ?? src.subscribers_count ?? null;
-          const pts = src.votePoints ?? src.vote_points ?? 0;
-          const lvl = src.voteLevel ?? src.vote_level ?? 1;
-          const featured = Boolean(src.isFeatured ?? src.is_featured);
-          const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
-          const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? 0;
-
-          return `
-          <article class="mc-card">
-            <div class="mc-card-top">
-              <div class="mc-card-title">${esc(it.title)}</div>
-              <span class="tag-pill">${esc(it._statusKey)}</span>
-            </div>
-            <div class="mc-badges">
-              <span class="mc-pill">origen: ${esc(it.source)}</span>
-              ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
-              ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
-              <span class="mc-pill">👥 ${esc(subs != null ? Number(subs).toLocaleString("es-ES") : "N/D")}</span>
-              <span class="mc-pill">⚡ ${esc(pts)} pts · Nv.${esc(lvl)}</span>
-              <span class="mc-pill">👁️ ${esc(Number(views || 0).toLocaleString("es-ES"))}</span>
-              <span class="mc-pill">${featured ? "★ Destacado" : "Destacado: No"}</span>
-              <span class="mc-pill">📢 ${esc(sponsored)}</span>
-            </div>
-          </article>`;
-        })
-        .join("");
-    };
-
-    document.addEventListener("click", function (ev) {
-      const btn = ev.target instanceof Element ? ev.target.closest("[data-aside-status]") : null;
-      if (!btn) return;
-      activeFilter = btn.getAttribute("data-aside-status") || "all";
-      window.renderAllUserChannelsAside();
-    });
-
-    // Refresca tras sincronizar sin tocar renderBootstrap
-    const origAjax = window.jQuery && window.jQuery.ajaxSettings;
-    const observer = new MutationObserver(() => {
-      if (document.getElementById("my-channels-list")?.children.length) {
-        window.renderAllUserChannelsAside();
+  <script>
+    (function () {
+      function setHudChannelsTotal(total) {
+        const $el = document.getElementById("hud-channels-total");
+        if (!$el) return;
+        const n = Math.max(0, Number(total) || 0);
+        $el.textContent = String(n);
       }
-    });
-    const target = document.getElementById("my-channels-list");
-    if (target) observer.observe(target, { childList: true, subtree: false });
 
-    setTimeout(() => window.renderAllUserChannelsAside(), 1200);
-    if (origAjax) setInterval(() => window.renderAllUserChannelsAside(), 5000);
-  })();
-</script>
-
-<script>
-(function () {
-  function setHudChannelsTotal(total) {
-    const $el = document.getElementById("hud-channels-total");
-    if (!$el) return;
-    const n = Math.max(0, Number(total) || 0);
-    $el.textContent = String(n);
-  }
-
-  function normUser(v) {
-    return String(v ?? "")
-      .replace(/^https?:\/\/(t|telegram)\.me\//i, "")
-      .replace(/^@/, "")
-      .split("/")[0]
-      .trim()
-      .toLowerCase();
-  }
-
-  function pickChannelKeys(item) {
-    const src = item && typeof item === "object" ? (item.merged || item.raw || item) : null;
-    if (!src) return [];
-
-    const keys = [];
-    const chatId = String(src.chat_id ?? src.channel_id ?? src.channelId ?? "").trim();
-    const subId = String(src.submissionId ?? src.submission_id ?? "").trim();
-    const user = normUser(src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username);
-
-    // Prioriza identidad de canal (chat_id / username) antes que submission_id para no duplicar
-    if (chatId) keys.push("ch:" + chatId.replace(/^-100/, ""));
-    if (user) keys.push("u:" + user);
-    if (!chatId && !user && subId) keys.push("sub:" + subId);
-    return keys;
-  }
-
-  function getMyChannelsTotal() {
-    const cacheMap = window.myChannelsCache?.byKey;
-    if (cacheMap instanceof Map && cacheMap.size > 0) {
-      const seen = new Set();
-      for (const val of cacheMap.values()) {
-        // Si el caché guarda envíos rechazados/borrados, filtra aquí si tienes ese campo
-        const st = String(val?.status ?? val?.state ?? "").toLowerCase();
-        if (st === "deleted" || st === "removed") continue;
-
-        const ks = pickChannelKeys(val);
-        if (ks.length) seen.add(ks[0]);
+      function normUser(v) {
+        return String(v ?? "")
+          .replace(/^https?:\/\/(t|telegram)\.me\//i, "")
+          .replace(/^@/, "")
+          .split("/")[0]
+          .trim()
+          .toLowerCase();
       }
-      if (seen.size > 0) return seen.size;
-    }
 
-    if (typeof window.collectRawChannels === "function") {
-      try {
-        const raw = window.collectRawChannels();
-        if (Array.isArray(raw) && raw.length) {
+      function pickChannelKeys(item) {
+        const src = item && typeof item === "object" ? (item.merged || item.raw || item) : null;
+        if (!src) return [];
+
+        const keys = [];
+        const chatId = String(src.chat_id ?? src.channel_id ?? src.channelId ?? "").trim();
+        const subId = String(src.submissionId ?? src.submission_id ?? "").trim();
+        const user = normUser(src.usernameClean ?? src.username_clean ?? src.channel_username ?? src.username);
+
+        if (chatId) keys.push("ch:" + chatId.replace(/^-100/, ""));
+        if (user) keys.push("u:" + user);
+        if (!chatId && !user && subId) keys.push("sub:" + subId);
+        return keys;
+      }
+
+      function getMyChannelsTotal() {
+        const cacheMap = window.myChannelsCache?.byKey;
+        if (cacheMap instanceof Map && cacheMap.size > 0) {
           const seen = new Set();
-          for (const item of raw) {
-            const ks = pickChannelKeys(item);
+          for (const val of cacheMap.values()) {
+            const st = String(val?.status ?? val?.state ?? "").toLowerCase();
+            if (st === "deleted" || st === "removed") continue;
+
+            const ks = pickChannelKeys(val);
             if (ks.length) seen.add(ks[0]);
           }
-          return seen.size;
+          if (seen.size > 0) return seen.size;
         }
-      } catch (_) {}
-    }
 
-    return 0;
-  }
+        if (typeof window.collectRawChannels === "function") {
+          try {
+            const raw = window.collectRawChannels();
+            if (Array.isArray(raw) && raw.length) {
+              const seen = new Set();
+              for (const item of raw) {
+                const ks = pickChannelKeys(item);
+                if (ks.length) seen.add(ks[0]);
+              }
+              return seen.size;
+            }
+          } catch (_) {}
+        }
 
-  window.setHudChannelsTotal = setHudChannelsTotal;
-  window.syncHudChannelsTotal = function syncHudChannelsTotal(overrideTotal) {
-    const value = overrideTotal !== undefined ? overrideTotal : getMyChannelsTotal();
-    setHudChannelsTotal(value);
-  };
+        return 0;
+      }
 
-  const origRenderAside = window.renderAllUserChannelsAside;
-  if (typeof origRenderAside === "function" && !origRenderAside.__hudWrapped) {
-    const wrapped = function wrappedRenderAllUserChannelsAside(...args) {
-      const res = origRenderAside.apply(this, args);
-      window.syncHudChannelsTotal();
-      return res;
-    };
-    wrapped.__hudWrapped = true;
-    window.renderAllUserChannelsAside = wrapped;
-  }
+      window.setHudChannelsTotal = setHudChannelsTotal;
+      window.syncHudChannelsTotal = function syncHudChannelsTotal(overrideTotal) {
+        const value = overrideTotal !== undefined ? overrideTotal : getMyChannelsTotal();
+        setHudChannelsTotal(value);
+      };
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => window.syncHudChannelsTotal(), { once: true });
-  } else {
-    window.syncHudChannelsTotal();
-  }
-})();
-</script>
+      const origRenderAside = window.renderAllUserChannelsAside;
+      if (typeof origRenderAside === "function" && !origRenderAside.__hudWrapped) {
+        const wrapped = function wrappedRenderAllUserChannelsAside(...args) {
+          const res = origRenderAside.apply(this, args);
+          window.syncHudChannelsTotal();
+          return res;
+        };
+        wrapped.__hudWrapped = true;
+        window.renderAllUserChannelsAside = wrapped;
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => window.syncHudChannelsTotal(), { once: true });
+      } else {
+        window.syncHudChannelsTotal();
+      }
+    })();
+  </script>
 
   <!-- 1. Definir launchBuyBot -->
-<script>
-(() => {
-  if (typeof window.launchBuyBot === "function") return;
-  window.launchBuyBot = function launchBuyBot() {
-    const tg = window.Telegram?.WebApp;
-    const rawBot =
-      window.LG_BOT_USERNAME ||
-      window.LISTAGOLDEN_BOT_USERNAME ||
-      "ListaGoldenBot";
-    const botUrl = `https://t.me/${String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot"}?start=comprar`;
-    try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
-    if (tg?.openTelegramLink) tg.openTelegramLink(botUrl);
-    else if (tg?.openLink) tg.openLink(botUrl);
-    else window.open(botUrl, "_blank", "noopener,noreferrer");
-  };
-})();
-</script>
-<!-- 3. Listener con respaldo -->
-<script>
-document.addEventListener("click", (ev) => {
-  const btn = ev.target instanceof Element ? ev.target.closest("#btn-activate-pro") : null;
-  if (!btn) return;
-  ev.preventDefault();
-  if (typeof window.launchBuyBot === "function") {
-    window.launchBuyBot();
-  } else {
-    window.open("https://t.me/ListaGoldenBot?start=vip", "_blank", "noopener,noreferrer");
-  }
-});
-</script>
+  <script>
+    (() => {
+      if (typeof window.launchBuyBot === "function") return;
+      window.launchBuyBot = function launchBuyBot() {
+        const tg = window.Telegram?.WebApp;
+        const rawBot =
+          window.LG_BOT_USERNAME ||
+          window.LISTAGOLDEN_BOT_USERNAME ||
+          "ListaGoldenBot";
+        const botUrl = `https://t.me/${String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot"}?start=comprar`;
+        try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
+        if (tg?.openTelegramLink) tg.openTelegramLink(botUrl);
+        else if (tg?.openLink) tg.openLink(botUrl);
+        else window.open(botUrl, "_blank", "noopener,noreferrer");
+      };
+    })();
+  </script>
 
-<script>
-(() => {
-  const PLAN_KEY = "lg_user_plan";
-  const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
-  const NOTICE_CLASS = "lg-ad-pro-notice";
-
-  function detectIsPro() {
-    // 1. Si existe bootstrapState en el ámbito global/cerrado, prioriza is_vip del servidor
-    if (typeof window.__LG_IS_VIP__ === "boolean") {
-      return window.__LG_IS_VIP__;
-    }
-    // 2. Fallback al badge ya pintado en cabecera
-    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
-    if (badgeText.includes("PRO") || badgeText.includes("VIP")) {
-      return true;
-    }
-    // 3. Caché local
-    return localStorage.getItem(PLAN_KEY) === "pro";
-  }
-
-  function ensureProNotice(adEl) {
-    let next = adEl.nextElementSibling;
-    if (next && next.classList.contains(NOTICE_CLASS)) return next;
-
-    const placement = adEl.getAttribute("data-ad-placement") || adEl.id || "slot";
-    const notice = document.createElement("div");
-    notice.className = NOTICE_CLASS;
-    notice.setAttribute("data-for-placement", placement);
-    notice.innerHTML = `
-      <span>✨ <strong>No ves el anuncio porque eres PRO</strong></span>
-      <span style="opacity:0.7;">${placement}</span>
-    `;
-    adEl.insertAdjacentElement("afterend", notice);
-    return notice;
-  }
-
-  function syncPlanAndAds(forceIsPro) {
-    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
-    const plan = isPro ? "pro" : "free";
-    localStorage.setItem(PLAN_KEY, plan);
-
-    // Tarjeta dinámica
-    const viewFree = document.getElementById("view-free");
-    const viewPro = document.getElementById("view-pro");
-    if (viewFree && viewPro) {
-      viewFree.style.display = isPro ? "none" : "flex";
-      viewPro.style.display = isPro ? "flex" : "none";
-    }
-
-    // Preferencia de anuncios en PRO
-    const toggleWrap = document.getElementById("pro-ads-toggle-wrap");
-    const toggleInput = document.getElementById("toggle-hide-ads-pro");
-    let hideAds = false;
-
-    if (isPro) {
-      const savedPref = localStorage.getItem(PRO_HIDE_ADS_KEY);
-      hideAds = savedPref === null ? true : savedPref === "1";
-      if (toggleWrap) toggleWrap.style.display = "flex";
-      if (toggleInput) toggleInput.checked = hideAds;
-    } else {
-      localStorage.removeItem(PRO_HIDE_ADS_KEY);
-      if (toggleWrap) toggleWrap.style.display = "none";
-      if (toggleInput) toggleInput.checked = true;
-      hideAds = false;
-    }
-
-    // Anuncios + avisos PRO
-    document.querySelectorAll(".lg-ad-slot, #ad-container").forEach((el) => {
-      const notice = ensureProNotice(el);
-      if (hideAds) {
-        el.style.setProperty("display", "none", "important");
-        notice.style.setProperty("display", "flex", "important");
+  <!-- 3. Listener con respaldo -->
+  <script>
+    document.addEventListener("click", (ev) => {
+      const btn = ev.target instanceof Element ? ev.target.closest("#btn-activate-pro") : null;
+      if (!btn) return;
+      ev.preventDefault();
+      if (typeof window.launchBuyBot === "function") {
+        window.launchBuyBot();
       } else {
-        el.style.setProperty("display", el.id === "ad-container" ? "block" : "flex", "important");
-        notice.style.setProperty("display", "none", "important");
+        window.open("https://t.me/ListaGoldenBot?start=vip", "_blank", "noopener,noreferrer");
       }
     });
-  }
-
-  // Engancha respuestas AJAX de bootstrap y stats_summary sin tocar tu lógica principal
-  if (window.jQuery) {
-    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
-      try {
-        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
-        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
-          window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
-          syncPlanAndAds(window.__LG_IS_VIP__);
-        }
-        if (body?.action === "stats_summary" && data?.plan && typeof data.plan.is_pro === "boolean") {
-          window.__LG_IS_VIP__ = Boolean(data.plan.is_pro);
-          syncPlanAndAds(window.__LG_IS_VIP__);
-        }
-      } catch (_) {}
-    });
-  }
-
-  window.addEventListener("lg:stats-loaded", (ev) => {
-    if (typeof ev?.detail?.plan?.is_pro === "boolean") {
-      window.__LG_IS_VIP__ = Boolean(ev.detail.plan.is_pro);
-      syncPlanAndAds(window.__LG_IS_VIP__);
-    }
-  });
-
-  // Observa cambios en #tier-badge por si renderBootstrap() corre sin ajaxSuccess
-  const badge = document.getElementById("tier-badge");
-  if (badge) {
-    new MutationObserver(() => syncPlanAndAds()).observe(badge, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-  }
-
-  document.addEventListener("change", (ev) => {
-    const input = ev.target instanceof Element ? ev.target.closest("#toggle-hide-ads-pro") : null;
-    if (!input) return;
-    if (!detectIsPro()) {
-      syncPlanAndAds(false);
-      return;
-    }
-    localStorage.setItem(PRO_HIDE_ADS_KEY, input.checked ? "1" : "0");
-    syncPlanAndAds(true);
-  });
-
-  window.syncPlanAndAds = syncPlanAndAds;
-  syncPlanAndAds();
-})();
-</script>
-  
-  <script>
-(() => {
-  const card = document.getElementById("dynamic-plan-card");
-  if (card) {
-    card.style.background = getComputedStyle(document.documentElement)
-      .getPropertyValue("--tg-bg-color") || "#18222d";
-    card.style.color = "#ffffff";
-    card.style.minHeight = "80px";
-  }
-
-  window.addEventListener("error", (e) => {
-    const box = document.getElementById("dynamic-plan-card");
-    if (box) {
-      box.innerHTML = `<pre style="white-space:pre-wrap;font-size:12px;color:#ffb4b4;">Error JS: ${e.message}</pre>`;
-    }
-  });
-})();
-</script>
-
-<script>
-(() => {
-  if (window.lgCarousels) return;
-
-  const MAX_PER_CAROUSEL = 10;
-  const OVERRIDES_KEY = "lg_carousel_category_overrides_v1";
-  const DEFAULT_CAROUSELS = [
-    { selector: "#carousel-sponsored", kind: "sponsored", variant: "hero", includeExpired: false },
-    { selector: "#carousel-cat-a", category: "Cripto", variant: "glass" },
-    { selector: "#carousel-cat-b", category: "Tech", variant: "rail" },
-  ];
-
-  let lastPool = [];
-
-  function esc(v) {
-    return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  function normCat(v) {
-    return String(v ?? "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim()
-      .toLowerCase();
-  }
-
-  function loadCategoryOverrides() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (_) {
-      return {};
-    }
-  }
-
-  function saveCategoryOverride(selector, categoryName) {
-    const map = loadCategoryOverrides();
-    map[selector] = categoryName;
-    try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(map)); } catch (_) {}
-  }
-
-  function clearCategoryOverrides() {
-    try { localStorage.removeItem(OVERRIDES_KEY); } catch (_) {}
-  }
-
-  function getCarouselConfigs() {
-    const overrides = loadCategoryOverrides();
-    return DEFAULT_CAROUSELS.map((cfg) => {
-      if (cfg.kind === "sponsored") return { ...cfg };
-      const sec = document.querySelector(cfg.selector);
-      const attrCat = sec?.getAttribute("data-carousel-category");
-      const category = overrides[cfg.selector] || attrCat || cfg.category;
-      return { ...cfg, category };
-    });
-  }
-
-  function isApprovedOrActive(ch) {
-    const st = String(ch?.status ?? ch?.review_status ?? "approved").toLowerCase().trim();
-    return !["rejected", "denied", "deleted", "removed"].includes(st);
-  }
-
-  function isSponsored(ch, { includeExpired = false } = {}) {
-    const hasFlag = Boolean(ch?.is_sponsored || ch?.isSponsored);
-    const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
-    const statusOk = ["active", "activo", "approved"].includes(st);
-    if (!hasFlag && !statusOk) return false;
-    if (includeExpired) return true;
-    const now = Date.now();
-    const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
-    const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
-    return startOk && endOk;
-  }
-
-  function resolveCardUrl(ch) {
-    const rawRef = String(
-      ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? ch?.ref ?? ch?.channel_ref ?? ch?.username ?? ""
-    ).trim();
-    if (rawRef.startsWith("http")) return rawRef;
-    const cleanUser = String(
-      ch?.username ?? ch?.username_clean ?? ch?.usernameClean ?? rawRef
-    ).replace(/^@/, "").trim();
-    return cleanUser && !/^-?\d+$/.test(cleanUser) ? `https://t.me/${cleanUser}` : "";
-  }
-
-  function actionsHtml(ch) {
-    const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
-    const chId = String(ch?.channelId ?? ch?.channel_id ?? "");
-    const title = String(ch?.title ?? ch?.channel_title ?? "Canal");
-    const url = resolveCardUrl(ch);
-    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
-    const pts = Number(ch?.votePoints ?? ch?.vote_points ?? ch?.votes ?? 0);
-    const lvl = Number(ch?.voteLevel ?? ch?.vote_level ?? 1);
-
-    const openBtn = url
-      ? `<a class="cyber-btn cyber-btn-ghost btn-open-channel" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-id="${subId || ""}" data-channel-id="${esc(chId)}">🔗</a>`
-      : "";
-    const voteBtn = subId > 0
-      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${subId}">▲</button>`
-      : "";
-    const favBtn = subId > 0
-      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">☆</button>`
-      : "";
-    const shareBtn = `<button type="button" class="cyber-btn cyber-btn-ghost btn-ch-opts" data-id="${subId || ""}" data-channel-id="${esc(chId)}" data-title="${esc(title)}" data-url="${esc(url)}">⋯</button>`;
-
-    return `
-      <div class="lg-score-row">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts · Nv.${lvl}</div>
-      <div class="lg-card-actions">${openBtn}${voteBtn}${favBtn}${shareBtn}</div>
-    `;
-  }
-
-  function renderCardByVariant(ch, variant, idx) {
-    const title = String(ch?.title ?? ch?.channel_title ?? `Canal #${idx + 1}`);
-    const cat = String(ch?.category ?? ch?.category_name ?? "General");
-    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
-    const photo = String(ch?.photoUrl ?? ch?.photo_url ?? ch?.avatarUrl ?? ch?.avatar_url ?? "").trim();
-    const desc = String(ch?.description ?? "").trim() || "Sin descripción disponible.";
-    const imgTag = photo
-      ? `<img src="${esc(photo)}" alt="${esc(title)}" loading="lazy" onerror="this.remove();" />`
-      : "";
-    const drawer = `<div class="lg-desc-drawer">${esc(desc)}</div>`;
-
-    if (variant === "hero") {
-      return `
-        <article class="lg-card-hero">
-          <div class="lg-hero-media" data-toggle-desc="1">
-            ${imgTag}
-            <div class="lg-hero-top">
-              <span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span>
-              <span class="lg-pill-cat">${esc(cat)}</span>
-            </div>
-            <div class="lg-hero-title">${esc(title)}</div>
-          </div>
-          ${drawer}
-          ${actionsHtml(ch)}
-        </article>`;
-    }
-
-    if (variant === "rail") {
-      return `
-        <article class="lg-card-rail">
-          <div class="lg-rail-banner" data-toggle-desc="1">${imgTag}</div>
-          <div class="lg-rail-meta">
-            <span class="lg-glass-title">${esc(title)}</span>
-            <span class="tag-pill">${esc(cat)}</span>
-          </div>
-          ${drawer}
-          ${actionsHtml(ch)}
-        </article>`;
-    }
-
-    return `
-      <article class="lg-card-glass">
-        <div class="lg-glass-head">
-          <span class="lg-glass-title">${esc(title)}</span>
-          <span class="tag-pill">${esc(cat)}</span>
-        </div>
-        <div class="lg-glass-frame" data-toggle-desc="1">
-          ${imgTag}
-          <div class="lg-glass-overlay"><span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span></div>
-        </div>
-        ${drawer}
-        ${actionsHtml(ch)}
-      </article>`;
-  }
-
-  function fillSection(cfg, pool) {
-    const sec = document.querySelector(cfg.selector);
-    if (!sec) return;
-    const track = sec.querySelector(".lg-track");
-    if (!track) return;
-
-    const isSponsoredSec = cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
-    const categoryName = String(cfg.category || "").trim();
-    const catKey = normCat(categoryName);
-    const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
-
-    if (!isSponsoredSec) {
-      sec.setAttribute("data-carousel-category", categoryName);
-      const labelEl = sec.querySelector(".lg-cat-label");
-      const moreBtn = sec.querySelector(".lg-carousel-more");
-      if (labelEl) labelEl.textContent = categoryName;
-      if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
-      track.setAttribute("aria-label", `Categoría ${categoryName}`);
-    } else {
-      track.setAttribute("aria-label", "Canales patrocinados");
-    }
-
-    const items = (
-      isSponsoredSec
-        ? activePool.filter((ch) => isSponsored(ch, { includeExpired: Boolean(cfg.includeExpired) }))
-        : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
-    ).slice(0, MAX_PER_CAROUSEL);
-
-    if (!items.length) {
-      track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
-      return;
-    }
-
-    track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
-  }
-
-  function resolvePool(sourceList) {
-    if (Array.isArray(sourceList) && sourceList.length) {
-      lastPool = sourceList;
-      return sourceList;
-    }
-    if (Array.isArray(window.dirAllItems) && window.dirAllItems.length) {
-      lastPool = window.dirAllItems;
-      return window.dirAllItems;
-    }
-    return lastPool;
-  }
-
-  function renderAllCarousels(sourceList) {
-    const pool = resolvePool(sourceList);
-    getCarouselConfigs().forEach((cfg) => fillSection(cfg, pool));
-  }
-
-  document.addEventListener("click", (ev) => {
-    const media = ev.target instanceof Element ? ev.target.closest("[data-toggle-desc='1']") : null;
-    if (!media) return;
-    const drawer = media.closest("article")?.querySelector(".lg-desc-drawer");
-    if (drawer) drawer.classList.toggle("is-open");
-  });
-
-  document.addEventListener("click", (ev) => {
-    const btn = ev.target instanceof Element ? ev.target.closest(".lg-carousel-more") : null;
-    if (!btn) return;
-    const targetFilter = btn.getAttribute("data-filter-cat") || "__ALL__";
-    document.querySelector('.nav-item[data-pane="directory"]')?.click();
-
-    if (targetFilter === "__SPONSORED__") {
-      const search = document.getElementById("dir-search");
-      if (search) {
-        search.value = "";
-        search.dispatchEvent(new Event("input", { bubbles: true }));
-      }
-      return;
-    }
-
-    const targetKey = normCat(targetFilter);
-    const match = Array.from(document.querySelectorAll("#dir-chips .cyber-chip")).find(
-      (chip) => normCat(chip.getAttribute("data-cat") || chip.textContent) === targetKey
-    );
-    if (match) match.click();
-  });
-
-  window.lgCarousels = {
-    render: renderAllCarousels,
-    setCategory(selector, categoryName, { persist = true } = {}) {
-      const clean = String(categoryName || "").trim();
-      if (!clean) return;
-      if (persist) saveCategoryOverride(selector, clean);
-      const sec = document.querySelector(selector);
-      if (sec) sec.setAttribute("data-carousel-category", clean);
-      renderAllCarousels();
-    },
-    setCategories(mapping = {}, { persist = true } = {}) {
-      Object.entries(mapping).forEach(([selector, categoryName]) => {
-        const clean = String(categoryName || "").trim();
-        if (!clean) return;
-        if (persist) saveCategoryOverride(selector, clean);
-        const sec = document.querySelector(selector);
-        if (sec) sec.setAttribute("data-carousel-category", clean);
-      });
-      renderAllCarousels();
-    },
-    resetCategories() {
-      clearCategoryOverrides();
-      DEFAULT_CAROUSELS.forEach((cfg) => {
-        if (cfg.kind === "sponsored") return;
-        const sec = document.querySelector(cfg.selector);
-        if (sec) sec.setAttribute("data-carousel-category", cfg.category);
-      });
-      renderAllCarousels();
-    },
-  };
-
-  if (window.jQuery) {
-    $(document).ajaxSuccess((_e, _x, settings, data) => {
-      try {
-        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
-        if (body?.action === "miniapp_directory") {
-          const raw = Array.isArray(data?.items) ? data.items : (data?.channels || []);
-          setTimeout(() => renderAllCarousels(raw.length ? raw : window.dirAllItems), 50);
-        }
-      } catch (_) {}
-    });
-  }
-
-  setTimeout(() => renderAllCarousels(), 600);
-})();
-</script>
-    
-  <style>
-  .lg-pane-swipe-in {
-    animation: lgPaneSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes lgPaneSlideIn {
-    from { opacity: 0.72; transform: translateX(var(--lg-slide-from, 18px)); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-</style>
-
-<script>
-(() => {
-  if (window.__lgTabSwipeInit) return;
-  window.__lgTabSwipeInit = true;
-
-  const MIN_SWIPE_X = 75;
-  const AXIS_RATIO = 1.6;
-  const IGNORE_SELECTOR = [
-    ".lg-track",
-    "[data-no-swipe]",
-    "input",
-    "textarea",
-    "select",
-    "option",
-    "a",
-    "button",
-    ".modal.is-open",
-    ".cyber-modal.open",
-  ].join(",");
-
-  let startX = 0;
-  let startY = 0;
-  let tracking = false;
-
-  function getOrderedPanes() {
-    const navItems = Array.from(document.querySelectorAll(".nav-item[data-pane]"));
-    const panes = navItems
-      .map((el) => el.getAttribute("data-pane"))
-      .filter(Boolean);
-    return Array.from(new Set(panes));
-  }
-
-  function getActivePane(order) {
-    const activeNav = document.querySelector(".nav-item.active[data-pane], .nav-item[aria-selected='true'][data-pane]");
-    if (activeNav) return activeNav.getAttribute("data-pane");
-
-    const visiblePane = Array.from(document.querySelectorAll("[id^='pane-']")).find((el) => {
-      const style = getComputedStyle(el);
-      return style.display !== "none" && !el.hidden;
-    });
-    if (visiblePane) {
-      const idPane = visiblePane.id.replace(/^pane-/, "");
-      if (order.includes(idPane)) return idPane;
-    }
-    return order[0] || null;
-  }
-
-  function animatePane(paneName, direction) {
-    const el = document.getElementById(`pane-${paneName}`) || document.querySelector(`[data-pane-content="${paneName}"]`);
-    if (!el) return;
-    el.style.setProperty("--lg-slide-from", direction > 0 ? "22px" : "-22px");
-    el.classList.remove("lg-pane-swipe-in");
-    void el.offsetWidth;
-    el.classList.add("lg-pane-swipe-in");
-  }
-
-  function switchToPane(paneName, direction) {
-    const btn = document.querySelector(`.nav-item[data-pane="${CSS.escape(paneName)}"]`);
-    if (!btn) return;
-    btn.click();
-    animatePane(paneName, direction);
-    try {
-      window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();
-    } catch (_) {}
-  }
-
-  document.addEventListener(
-    "touchstart",
-    (ev) => {
-      if (ev.touches.length !== 1) {
-        tracking = false;
-        return;
-      }
-      const target = ev.target instanceof Element ? ev.target : null;
-      if (!target || target.closest(IGNORE_SELECTOR)) {
-        tracking = false;
-        return;
-      }
-      startX = ev.touches[0].clientX;
-      startY = ev.touches[0].clientY;
-      tracking = true;
-    },
-    { passive: true }
-  );
-
-  document.addEventListener(
-    "touchend",
-    (ev) => {
-      if (!tracking) return;
-      tracking = false;
-
-      const touch = ev.changedTouches?.[0];
-      if (!touch) return;
-
-      const dx = touch.clientX - startX;
-      const dy = touch.clientY - startY;
-      const absX = Math.abs(dx);
-      const absY = Math.abs(dy);
-
-      if (absX < MIN_SWIPE_X || absX <= absY * AXIS_RATIO) return;
-
-      const order = getOrderedPanes();
-      if (order.length < 2) return;
-
-      const current = getActivePane(order);
-      const currentIdx = order.indexOf(current);
-      if (currentIdx === -1) return;
-
-      // Dedo hacia la izquierda -> siguiente pestaña; dedo hacia la derecha -> anterior
-      const direction = dx < 0 ? 1 : -1;
-      const nextIdx = currentIdx + direction;
-      if (nextIdx < 0 || nextIdx >= order.length) return;
-
-      switchToPane(order[nextIdx], direction);
-    },
-    { passive: true }
-  );
-})();
-</script>
+  </script>
 
   <script>
-(() => {
-  if (window.lgTour) return;
+    (() => {
+      const PLAN_KEY = "lg_user_plan";
+      const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
+      const NOTICE_CLASS = "lg-ad-pro-notice";
 
-  const STEPS = [
-    { id: "hud",       pane: "home",      selector: "#pane-home .hud-grid",       badge: "CORE · 01", title: "Núcleo y HUD",          text: "Saldo, racha, límites LOOP y #hud-channels-total." },
-    { id: "plan",      pane: "home",      selector: "#dynamic-plan-card",          badge: "CORE · 02", title: "Plan Gratis / PRO",     text: "Alterna entre #view-free y #view-pro y lanza launchBuyBot()." },
-    { id: "mych",      pane: "home",      selector: "#my-channels-section",      badge: "CORE · 03", title: "Mis Canales",           text: "Pestañas Vinculados, Publicados y Rechazados." },
-    { id: "sponsored", pane: "directory", selector: "#carousel-sponsored",         badge: "DECK · 04", title: "Carrusel Patrocinados", text: "Holo-Deck con canales patrocinados." },
-    { id: "cat-a",     pane: "directory", selector: "#carousel-cat-a",             badge: "DECK · 05", title: "Categoría A",           text: "Cyber-Glass sincronizado con lgCarousels." },
-    { id: "cat-b",     pane: "directory", selector: "#carousel-cat-b",             badge: "DECK · 06", title: "Categoría B",           text: "Neon Rail con acceso directo a Ver más." },
-    { id: "favs",      pane: "favorites", selector: "#pane-favorites .cyber-card", badge: "VAULT · 07",title: "Canales Favoritos",     text: "Filtra y actualiza tus guardados." },
-    { id: "submit",    pane: "submit",    selector: "#form-submit-channel",        badge: "LINK · 08", title: "Inyectar Canal",        text: "Envía tu canal tras añadir @ListaGoldenBot." },
-    { id: "loop",      pane: "loop",      selector: "#form-create-loop",           badge: "LOOP · 09", title: "Programar Post LOOP",   text: "Configura repeticiones y revisa #loop-list." },
-  ];
-
-  let idx = -1;
-  let backdrop, spotlight, card;
-
-  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-
-  function switchPaneSafe(pane) {
-    const btn = document.querySelector(`.nav-item[data-pane="${pane}"]`);
-    if (btn) btn.click();
-  }
-
-  function ensureNodes() {
-  if (backdrop) return;
-
-  backdrop = document.createElement("div");
-  backdrop.className = "lg-tour-backdrop";
-  backdrop.style.cssText = [
-    "position:fixed",
-    "inset:0",
-    "z-index:9990",
-    "background:rgba(4,7,15,.45)",
-    "display:none",
-  ].join(";");
-
-  spotlight = document.createElement("div");
-  spotlight.className = "lg-tour-spotlight";
-  spotlight.style.cssText = [
-    "position:fixed",
-    "z-index:9992",
-    "pointer-events:none",
-    "border-radius:16px",
-    "border:2px solid #00f5ff",
-    "box-shadow:0 0 0 9999px rgba(4,7,15,.68),0 0 24px rgba(0,245,255,.6)",
-    "display:none",
-  ].join(";");
-
-  card = document.createElement("div");
-  card.className = "lg-tour-card";
-  card.style.cssText = [
-    "position:fixed",
-    "z-index:10000",
-    "width:min(350px,calc(100vw - 24px))",
-    "border-radius:16px",
-    "padding:14px",
-    "background:#0b101e",
-    "border:1px solid rgba(0,245,255,.6)",
-    "box-shadow:0 16px 40px rgba(0,0,0,.75)",
-    "display:none",
-  ].join(";");
-
-  document.body.append(backdrop, spotlight, card);
-
-  card.addEventListener("click", (ev) => {
-    const btn = ev.target instanceof Element ? ev.target.closest("[data-act]") : null;
-    if (!btn) return;
-    const act = btn.getAttribute("data-act");
-    if (act === "next") next();
-    else if (act === "prev") prev();
-    else if (act === "done" || act === "skip") stop({ markDone: act === "done" });
-  });
-}
-
-  function positionCard(selector) {
-    const el = document.querySelector(selector);
-    card.style.display = "block";
-    if (!el || getComputedStyle(el).display === "none") {
-      spotlight.style.display = "none";
-      card.style.top = "50%";
-      card.style.left = "50%";
-      card.style.transform = "translate(-50%,-50%)";
-      return;
-    }
-    const r = el.getBoundingClientRect();
-    const pad = 6;
-    const top = Math.max(8, r.top - pad);
-    const left = Math.max(8, r.left - pad);
-    const width = Math.min(window.innerWidth - 16, r.width + pad * 2);
-    const height = Math.min(window.innerHeight - 16, r.height + pad * 2);
-    spotlight.style.display = "block";
-    Object.assign(spotlight.style, { top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px` });
-    card.style.transform = "none";
-    const w = Math.min(350, window.innerWidth - 24);
-    const h = card.offsetHeight || 170;
-    const below = window.innerHeight - (top + height);
-    card.style.top = `${below >= h + 16 ? top + height + 10 : Math.max(12, top - h - 10)}px`;
-    card.style.left = `${Math.min(Math.max(12, left + width / 2 - w / 2), window.innerWidth - w - 12)}px`;
-  }
-
-    function goTo(i) {
-    ensureNodes();
-    idx = Math.max(0, Math.min(STEPS.length - 1, i));
-    const s = STEPS[idx];
-    switchPaneSafe(s.pane);
-
-    const last = idx === STEPS.length - 1;
-    card.innerHTML = `
-      <div style="display:flex;justify-content:space-between;font-size:10px;color:#ffd000;margin-bottom:4px;"><span>${esc(s.badge)}</span><span>${idx + 1}/${STEPS.length}</span></div>
-      <div style="font-family:Orbitron,sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;">${esc(s.title)}</div>
-      <div style="font-size:12px;color:#eef7ff;margin-bottom:12px;">${esc(s.text)}</div>
-      <div style="display:flex;gap:8px;align-items:center;">
-        <button type="button" class="cyber-btn cyber-btn-ghost" data-act="skip">Saltar</button>
-        ${idx > 0 ? `<button type="button" class="cyber-btn cyber-btn-ghost" data-act="prev">←</button>` : ""}
-        <button type="button" class="cyber-btn" data-act="${last ? "done" : "next"}">${last ? "Guardar ✓" : "Siguiente →"}</button>
-      </div>`;
-
-    backdrop.style.display = "block";
-    card.style.display = "block";
-    card.style.zIndex = "10000";
-    card.style.top = "50%";
-    card.style.left = "50%";
-    card.style.transform = "translate(-50%,-50%)";
-
-    requestAnimationFrame(() => {
-      const target = document.querySelector(s.selector);
-      const visible = target && getComputedStyle(target).display !== "none" && target.getBoundingClientRect().height > 10;
-
-      if (visible) {
-        target.scrollIntoView({ behavior: "auto", block: "center" });
+      function detectIsPro() {
+        if (typeof window.__LG_IS_VIP__ === "boolean") {
+          return window.__LG_IS_VIP__;
+        }
+        const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
+        if (badgeText.includes("PRO") || badgeText.includes("VIP")) {
+          return true;
+        }
+        return localStorage.getItem(PLAN_KEY) === "pro";
       }
 
-      setTimeout(() => {
+      function ensureProNotice(adEl) {
+        let next = adEl.nextElementSibling;
+        if (next && next.classList.contains(NOTICE_CLASS)) return next;
+
+        const placement = adEl.getAttribute("data-ad-placement") || adEl.id || "slot";
+        const notice = document.createElement("div");
+        notice.className = NOTICE_CLASS;
+        notice.setAttribute("data-for-placement", placement);
+        notice.innerHTML = `
+          <span>✨ <strong>No ves el anuncio porque eres PRO</strong></span>
+          <span style="opacity:0.7;">${placement}</span>
+        `;
+        adEl.insertAdjacentElement("afterend", notice);
+        return notice;
+      }
+
+      function syncPlanAndAds(forceIsPro) {
+        const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+        const plan = isPro ? "pro" : "free";
+        localStorage.setItem(PLAN_KEY, plan);
+
+        const viewFree = document.getElementById("view-free");
+        const viewPro = document.getElementById("view-pro");
+        if (viewFree && viewPro) {
+          viewFree.style.display = isPro ? "none" : "flex";
+          viewPro.style.display = isPro ? "flex" : "none";
+        }
+
+        const toggleWrap = document.getElementById("pro-ads-toggle-wrap");
+        const toggleInput = document.getElementById("toggle-hide-ads-pro");
+        let hideAds = false;
+
+        if (isPro) {
+          const savedPref = localStorage.getItem(PRO_HIDE_ADS_KEY);
+          hideAds = savedPref === null ? true : savedPref === "1";
+          if (toggleWrap) toggleWrap.style.display = "flex";
+          if (toggleInput) toggleInput.checked = hideAds;
+        } else {
+          localStorage.removeItem(PRO_HIDE_ADS_KEY);
+          if (toggleWrap) toggleWrap.style.display = "none";
+          if (toggleInput) toggleInput.checked = true;
+          hideAds = false;
+        }
+
+        document.querySelectorAll(".lg-ad-slot, #ad-container").forEach((el) => {
+          const notice = ensureProNotice(el);
+          if (hideAds) {
+            el.style.setProperty("display", "none", "important");
+            notice.style.setProperty("display", "flex", "important");
+          } else {
+            el.style.setProperty("display", el.id === "ad-container" ? "block" : "flex", "important");
+            notice.style.setProperty("display", "none", "important");
+          }
+        });
+      }
+
+      if (window.jQuery) {
+        $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+          try {
+            const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+            if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+              window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
+              syncPlanAndAds(window.__LG_IS_VIP__);
+            }
+            if (body?.action === "stats_summary" && data?.plan && typeof data.plan.is_pro === "boolean") {
+              window.__LG_IS_VIP__ = Boolean(data.plan.is_pro);
+              syncPlanAndAds(window.__LG_IS_VIP__);
+            }
+          } catch (_) {}
+        });
+      }
+
+      window.addEventListener("lg:stats-loaded", (ev) => {
+        if (typeof ev?.detail?.plan?.is_pro === "boolean") {
+          window.__LG_IS_VIP__ = Boolean(ev.detail.plan.is_pro);
+          syncPlanAndAds(window.__LG_IS_VIP__);
+        }
+      });
+
+      const badge = document.getElementById("tier-badge");
+      if (badge) {
+        new MutationObserver(() => syncPlanAndAds()).observe(badge, {
+          childList: true,
+          characterData: true,
+          subtree: true,
+        });
+      }
+
+      document.addEventListener("change", (ev) => {
+        const input = ev.target instanceof Element ? ev.target.closest("#toggle-hide-ads-pro") : null;
+        if (!input) return;
+        if (!detectIsPro()) {
+          syncPlanAndAds(false);
+          return;
+        }
+        localStorage.setItem(PRO_HIDE_ADS_KEY, input.checked ? "1" : "0");
+        syncPlanAndAds(true);
+      });
+
+      window.syncPlanAndAds = syncPlanAndAds;
+      syncPlanAndAds();
+    })();
+  </script>
+
+  <script>
+    (() => {
+      const card = document.getElementById("dynamic-plan-card");
+      if (card) {
+        card.style.background = getComputedStyle(document.documentElement)
+          .getPropertyValue("--tg-bg-color") || "#18222d";
+        card.style.color = "#ffffff";
+        card.style.minHeight = "80px";
+      }
+    })();
+  </script>
+
+  <script>
+    (() => {
+      if (window.lgCarousels) return;
+
+      const MAX_PER_CAROUSEL = 10;
+      const OVERRIDES_KEY = "lg_carousel_category_overrides_v1";
+      const DEFAULT_CAROUSELS = [
+        { selector: "#carousel-sponsored", kind: "sponsored", variant: "hero", includeExpired: false },
+        { selector: "#carousel-cat-a", category: "Cripto", variant: "glass" },
+        { selector: "#carousel-cat-b", category: "Tech", variant: "rail" },
+      ];
+
+      let lastPool = [];
+
+      function esc(v) {
+        return String(v ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function normCat(v) {
+        return String(v ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .trim()
+          .toLowerCase();
+      }
+
+      function loadCategoryOverrides() {
         try {
-          positionCard(s.selector);
+          const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
+          return parsed && typeof parsed === "object" ? parsed : {};
         } catch (_) {
+          return {};
+        }
+      }
+
+      function saveCategoryOverride(selector, categoryName) {
+        const map = loadCategoryOverrides();
+        map[selector] = categoryName;
+        try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(map)); } catch (_) {}
+      }
+
+      function clearCategoryOverrides() {
+        try { localStorage.removeItem(OVERRIDES_KEY); } catch (_) {}
+      }
+
+      function getCarouselConfigs() {
+        const overrides = loadCategoryOverrides();
+        return DEFAULT_CAROUSELS.map((cfg) => {
+          if (cfg.kind === "sponsored") return { ...cfg };
+          const sec = document.querySelector(cfg.selector);
+          const attrCat = sec?.getAttribute("data-carousel-category");
+          const category = overrides[cfg.selector] || attrCat || cfg.category;
+          return { ...cfg, category };
+        });
+      }
+
+      function isApprovedOrActive(ch) {
+        const st = String(ch?.status ?? ch?.review_status ?? "approved").toLowerCase().trim();
+        return !["rejected", "denied", "deleted", "removed"].includes(st);
+      }
+
+      function isSponsored(ch, { includeExpired = false } = {}) {
+        const hasFlag = Boolean(ch?.is_sponsored || ch?.isSponsored);
+        const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
+        const statusOk = ["active", "activo", "approved"].includes(st);
+        if (!hasFlag && !statusOk) return false;
+        if (includeExpired) return true;
+        const now = Date.now();
+        const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
+        const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+        return startOk && endOk;
+      }
+
+      function resolveCardUrl(ch) {
+        const rawRef = String(
+          ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? ch?.ref ?? ch?.channel_ref ?? ch?.username ?? ""
+        ).trim();
+        if (rawRef.startsWith("http")) return rawRef;
+        const cleanUser = String(
+          ch?.username ?? ch?.username_clean ?? ch?.usernameClean ?? rawRef
+        ).replace(/^@/, "").trim();
+        return cleanUser && !/^-?\d+$/.test(cleanUser) ? `https://t.me/${cleanUser}` : "";
+      }
+
+      function actionsHtml(ch) {
+        const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
+        const chId = String(ch?.channelId ?? ch?.channel_id ?? "");
+        const title = String(ch?.title ?? ch?.channel_title ?? "Canal");
+        const url = resolveCardUrl(ch);
+        const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
+        const pts = Number(ch?.votePoints ?? ch?.vote_points ?? ch?.votes ?? 0);
+        const lvl = Number(ch?.voteLevel ?? ch?.vote_level ?? 1);
+
+        const openBtn = url
+          ? `<a class="cyber-btn cyber-btn-ghost btn-open-channel" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-id="${subId || ""}" data-channel-id="${esc(chId)}">🔗</a>`
+          : "";
+        const voteBtn = subId > 0
+          ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${subId}">▲</button>`
+          : "";
+        const favBtn = subId > 0
+          ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">☆</button>`
+          : "";
+        const shareBtn = `<button type="button" class="cyber-btn cyber-btn-ghost btn-ch-opts" data-id="${subId || ""}" data-channel-id="${esc(chId)}" data-title="${esc(title)}" data-url="${esc(url)}">⋯</button>`;
+
+        return `
+          <div class="lg-score-row">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts · Nv.${lvl}</div>
+          <div class="lg-card-actions">${openBtn}${voteBtn}${favBtn}${shareBtn}</div>
+        `;
+      }
+
+      function renderCardByVariant(ch, variant, idx) {
+        const title = String(ch?.title ?? ch?.channel_title ?? `Canal #${idx + 1}`);
+        const cat = String(ch?.category ?? ch?.category_name ?? "General");
+        const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
+        const photo = String(ch?.photoUrl ?? ch?.photo_url ?? ch?.avatarUrl ?? ch?.avatar_url ?? "").trim();
+        const desc = String(ch?.description ?? "").trim() || "Sin descripción disponible.";
+        const imgTag = photo
+          ? `<img src="${esc(photo)}" alt="${esc(title)}" loading="lazy" onerror="this.remove();" />`
+          : "";
+        const drawer = `<div class="lg-desc-drawer">${esc(desc)}</div>`;
+
+        if (variant === "hero") {
+          return `
+            <article class="lg-card-hero">
+              <div class="lg-hero-media" data-toggle-desc="1">
+                ${imgTag}
+                <div class="lg-hero-top">
+                  <span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span>
+                  <span class="lg-pill-cat">${esc(cat)}</span>
+                </div>
+                <div class="lg-hero-title">${esc(title)}</div>
+              </div>
+              ${drawer}
+              ${actionsHtml(ch)}
+            </article>`;
+        }
+
+        if (variant === "rail") {
+          return `
+            <article class="lg-card-rail">
+              <div class="lg-rail-banner" data-toggle-desc="1">${imgTag}</div>
+              <div class="lg-rail-meta">
+                <span class="lg-glass-title">${esc(title)}</span>
+                <span class="tag-pill">${esc(cat)}</span>
+              </div>
+              ${drawer}
+              ${actionsHtml(ch)}
+            </article>`;
+        }
+
+        return `
+          <article class="lg-card-glass">
+            <div class="lg-glass-head">
+              <span class="lg-glass-title">${esc(title)}</span>
+              <span class="tag-pill">${esc(cat)}</span>
+            </div>
+            <div class="lg-glass-frame" data-toggle-desc="1">
+              ${imgTag}
+              <div class="lg-glass-overlay"><span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span></div>
+            </div>
+            ${drawer}
+            ${actionsHtml(ch)}
+          </article>`;
+      }
+
+      function fillSection(cfg, pool) {
+        const sec = document.querySelector(cfg.selector);
+        if (!sec) return;
+        const track = sec.querySelector(".lg-track");
+        if (!track) return;
+
+        const isSponsoredSec = cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
+        const categoryName = String(cfg.category || "").trim();
+        const catKey = normCat(categoryName);
+        const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
+
+        if (!isSponsoredSec) {
+          sec.setAttribute("data-carousel-category", categoryName);
+          const labelEl = sec.querySelector(".lg-cat-label");
+          const moreBtn = sec.querySelector(".lg-carousel-more");
+          if (labelEl) labelEl.textContent = categoryName;
+          if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
+          track.setAttribute("aria-label", `Categoría ${categoryName}`);
+        } else {
+          track.setAttribute("aria-label", "Canales patrocinados");
+        }
+
+        const items = (
+          isSponsoredSec
+            ? activePool.filter((ch) => isSponsored(ch, { includeExpired: Boolean(cfg.includeExpired) }))
+            : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
+        ).slice(0, MAX_PER_CAROUSEL);
+
+        if (!items.length) {
+          track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
+          return;
+        }
+
+        track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
+      }
+
+      function resolvePool(sourceList) {
+        if (Array.isArray(sourceList) && sourceList.length) {
+          lastPool = sourceList;
+          return sourceList;
+        }
+        if (Array.isArray(window.dirAllItems) && window.dirAllItems.length) {
+          lastPool = window.dirAllItems;
+          return window.dirAllItems;
+        }
+        return lastPool;
+      }
+
+      function renderAllCarousels(sourceList) {
+        const pool = resolvePool(sourceList);
+        getCarouselConfigs().forEach((cfg) => fillSection(cfg, pool));
+      }
+
+      document.addEventListener("click", (ev) => {
+        const media = ev.target instanceof Element ? ev.target.closest("[data-toggle-desc='1']") : null;
+        if (!media) return;
+        const drawer = media.closest("article")?.querySelector(".lg-desc-drawer");
+        if (drawer) drawer.classList.toggle("is-open");
+      });
+
+      document.addEventListener("click", (ev) => {
+        const btn = ev.target instanceof Element ? ev.target.closest(".lg-carousel-more") : null;
+        if (!btn) return;
+        const targetFilter = btn.getAttribute("data-filter-cat") || "__ALL__";
+        document.querySelector('.nav-item[data-pane="directory"]')?.click();
+
+        if (targetFilter === "__SPONSORED__") {
+          const search = document.getElementById("dir-search");
+          if (search) {
+            search.value = "";
+            search.dispatchEvent(new Event("input", { bubbles: true }));
+          }
+          return;
+        }
+
+        const targetKey = normCat(targetFilter);
+        const match = Array.from(document.querySelectorAll("#dir-chips .cyber-chip")).find(
+          (chip) => normCat(chip.getAttribute("data-cat") || chip.textContent) === targetKey
+        );
+        if (match) match.click();
+      });
+
+      window.lgCarousels = {
+        render: renderAllCarousels,
+        setCategory(selector, categoryName, { persist = true } = {}) {
+          const clean = String(categoryName || "").trim();
+          if (!clean) return;
+          if (persist) saveCategoryOverride(selector, clean);
+          const sec = document.querySelector(selector);
+          if (sec) sec.setAttribute("data-carousel-category", clean);
+          renderAllCarousels();
+        },
+        setCategories(mapping = {}, { persist = true } = {}) {
+          Object.entries(mapping).forEach(([selector, categoryName]) => {
+            const clean = String(categoryName || "").trim();
+            if (!clean) return;
+            if (persist) saveCategoryOverride(selector, clean);
+            const sec = document.querySelector(selector);
+            if (sec) sec.setAttribute("data-carousel-category", clean);
+          });
+          renderAllCarousels();
+        },
+        resetCategories() {
+          clearCategoryOverrides();
+          DEFAULT_CAROUSELS.forEach((cfg) => {
+            if (cfg.kind === "sponsored") return;
+            const sec = document.querySelector(cfg.selector);
+            if (sec) sec.setAttribute("data-carousel-category", cfg.category);
+          });
+          renderAllCarousels();
+        },
+      };
+
+      if (window.jQuery) {
+        $(document).ajaxSuccess((_e, _x, settings, data) => {
+          try {
+            const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+            if (body?.action === "miniapp_directory") {
+              const raw = Array.isArray(data?.items) ? data.items : (data?.channels || []);
+              setTimeout(() => renderAllCarousels(raw.length ? raw : window.dirAllItems), 50);
+            }
+          } catch (_) {}
+        });
+      }
+
+      setTimeout(() => renderAllCarousels(), 600);
+    })();
+  </script>
+
+  <style>
+    .lg-pane-swipe-in {
+      animation: lgPaneSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes lgPaneSlideIn {
+      from { opacity: 0.72; transform: translateX(var(--lg-slide-from, 18px)); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+  </style>
+
+  <script>
+    (() => {
+      if (window.__lgTabSwipeInit) return;
+      window.__lgTabSwipeInit = true;
+
+      const MIN_SWIPE_X = 75;
+      const AXIS_RATIO = 1.6;
+      const IGNORE_SELECTOR = [
+        ".lg-track",
+        "[data-no-swipe]",
+        "input",
+        "textarea",
+        "select",
+        "option",
+        "a",
+        "button",
+        ".modal.is-open",
+        ".cyber-modal.open",
+      ].join(",");
+
+      let startX = 0;
+      let startY = 0;
+      let tracking = false;
+
+      function getOrderedPanes() {
+        const navItems = Array.from(document.querySelectorAll(".nav-item[data-pane]"));
+        const panes = navItems
+          .map((el) => el.getAttribute("data-pane"))
+          .filter(Boolean);
+        return Array.from(new Set(panes));
+      }
+
+      function getActivePane(order) {
+        const activeNav = document.querySelector(".nav-item.active[data-pane], .nav-item[aria-selected='true'][data-pane]");
+        if (activeNav) return activeNav.getAttribute("data-pane");
+
+        const visiblePane = Array.from(document.querySelectorAll("[id^='pane-']")).find((el) => {
+          const style = getComputedStyle(el);
+          return style.display !== "none" && !el.hidden;
+        });
+        if (visiblePane) {
+          const idPane = visiblePane.id.replace(/^pane-/, "");
+          if (order.includes(idPane)) return idPane;
+        }
+        return order[0] || null;
+      }
+
+      function animatePane(paneName, direction) {
+        const el = document.getElementById(`pane-${paneName}`) || document.querySelector(`[data-pane-content="${paneName}"]`);
+        if (!el) return;
+        el.style.setProperty("--lg-slide-from", direction > 0 ? "22px" : "-22px");
+        el.classList.remove("lg-pane-swipe-in");
+        void el.offsetWidth;
+        el.classList.add("lg-pane-swipe-in");
+      }
+
+      function switchToPane(paneName, direction) {
+        const btn = document.querySelector(`.nav-item[data-pane="${CSS.escape(paneName)}"]`);
+        if (!btn) return;
+        btn.click();
+        animatePane(paneName, direction);
+        try {
+          window.Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();
+        } catch (_) {}
+      }
+
+      document.addEventListener(
+        "touchstart",
+        (ev) => {
+          if (ev.touches.length !== 1) {
+            tracking = false;
+            return;
+          }
+          const target = ev.target instanceof Element ? ev.target : null;
+          if (!target || target.closest(IGNORE_SELECTOR)) {
+            tracking = false;
+            return;
+          }
+          startX = ev.touches[0].clientX;
+          startY = ev.touches[0].clientY;
+          tracking = true;
+        },
+        { passive: true }
+      );
+
+      document.addEventListener(
+        "touchend",
+        (ev) => {
+          if (!tracking) return;
+          tracking = false;
+
+          const touch = ev.changedTouches?.[0];
+          if (!touch) return;
+
+          const dx = touch.clientX - startX;
+          const dy = touch.clientY - startY;
+          const absX = Math.abs(dx);
+          const absY = Math.abs(dy);
+
+          if (absX < MIN_SWIPE_X || absX <= absY * AXIS_RATIO) return;
+
+          const order = getOrderedPanes();
+          if (order.length < 2) return;
+
+          const current = getActivePane(order);
+          const currentIdx = order.indexOf(current);
+          if (currentIdx === -1) return;
+
+          const direction = dx < 0 ? 1 : -1;
+          const nextIdx = currentIdx + direction;
+          if (nextIdx < 0 || nextIdx >= order.length) return;
+
+          switchToPane(order[nextIdx], direction);
+        },
+        { passive: true }
+      );
+    })();
+  </script>
+
+  <script>
+    (() => {
+      if (window.lgTour) return;
+
+      const STEPS = [
+        { id: "hud",       pane: "home",      selector: "#pane-home .hud-grid",       badge: "CORE · 01", title: "Núcleo y HUD",          text: "Saldo, racha, límites LOOP y #hud-channels-total." },
+        { id: "plan",      pane: "home",      selector: "#dynamic-plan-card",          badge: "CORE · 02", title: "Plan Gratis / PRO",     text: "Alterna entre #view-free y #view-pro y lanza launchBuyBot()." },
+        { id: "mych",      pane: "home",      selector: "#my-channels-section",      badge: "CORE · 03", title: "Mis Canales",           text: "Pestañas Vinculados, Publicados y Rechazados." },
+        { id: "sponsored", pane: "directory", selector: "#carousel-sponsored",         badge: "DECK · 04", title: "Carrusel Patrocinados", text: "Holo-Deck con canales patrocinados." },
+        { id: "cat-a",     pane: "directory", selector: "#carousel-cat-a",             badge: "DECK · 05", title: "Categoría A",           text: "Cyber-Glass sincronizado con lgCarousels." },
+        { id: "cat-b",     pane: "directory", selector: "#carousel-cat-b",             badge: "DECK · 06", title: "Categoría B",           text: "Neon Rail con acceso directo a Ver más." },
+        { id: "favs",      pane: "favorites", selector: "#pane-favorites .cyber-card", badge: "VAULT · 07",title: "Canales Favoritos",     text: "Filtra y actualiza tus guardados." },
+        { id: "submit",    pane: "submit",    selector: "#form-submit-channel",        badge: "LINK · 08", title: "Inyectar Canal",        text: "Envía tu canal tras añadir @ListaGoldenBot." },
+        { id: "loop",      pane: "loop",      selector: "#form-create-loop",           badge: "LOOP · 09", title: "Programar Post LOOP",   text: "Configura repeticiones y revisa #loop-list." },
+      ];
+
+      let idx = -1;
+      let backdrop, spotlight, card;
+
+      const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+      function switchPaneSafe(pane) {
+        const btn = document.querySelector(`.nav-item[data-pane="${pane}"]`);
+        if (btn) btn.click();
+      }
+
+      function ensureNodes() {
+        if (backdrop) return;
+
+        backdrop = document.createElement("div");
+        backdrop.className = "lg-tour-backdrop";
+        backdrop.style.cssText = [
+          "position:fixed",
+          "inset:0",
+          "z-index:9990",
+          "background:rgba(4,7,15,.45)",
+          "display:none",
+        ].join(";");
+
+        spotlight = document.createElement("div");
+        spotlight.className = "lg-tour-spotlight";
+        spotlight.style.cssText = [
+          "position:fixed",
+          "z-index:9992",
+          "pointer-events:none",
+          "border-radius:16px",
+          "border:2px solid #00f5ff",
+          "box-shadow:0 0 0 9999px rgba(4,7,15,.68),0 0 24px rgba(0,245,255,.6)",
+          "display:none",
+        ].join(";");
+
+        card = document.createElement("div");
+        card.className = "lg-tour-card";
+        card.style.cssText = [
+          "position:fixed",
+          "z-index:10000",
+          "width:min(350px,calc(100vw - 24px))",
+          "border-radius:16px",
+          "padding:14px",
+          "background:#0b101e",
+          "border:1px solid rgba(0,245,255,.6)",
+          "box-shadow:0 16px 40px rgba(0,0,0,.75)",
+          "display:none",
+        ].join(";");
+
+        document.body.append(backdrop, spotlight, card);
+
+        card.addEventListener("click", (ev) => {
+          const btn = ev.target instanceof Element ? ev.target.closest("[data-act]") : null;
+          if (!btn) return;
+          const act = btn.getAttribute("data-act");
+          if (act === "next") next();
+          else if (act === "prev") prev();
+          else if (act === "done" || act === "skip") stop({ markDone: act === "done" });
+        });
+      }
+
+      function positionCard(selector) {
+        const el = document.querySelector(selector);
+        card.style.display = "block";
+        if (!el || getComputedStyle(el).display === "none") {
           spotlight.style.display = "none";
-          card.style.display = "block";
           card.style.top = "50%";
           card.style.left = "50%";
           card.style.transform = "translate(-50%,-50%)";
+          return;
         }
-      }, 120);
-    });
-  }
-
-  function next() { idx + 1 >= STEPS.length ? stop({ markDone: true }) : goTo(idx + 1); }
-  function prev() { if (idx > 0) goTo(idx - 1); }
-  function stop() {
-    idx = -1;
-    if (backdrop) backdrop.style.display = "none";
-    if (spotlight) spotlight.style.display = "none";
-    if (card) card.style.display = "none";
-  }
-
-  window.lgTour = { start: (n = 0) => goTo(n), next, prev, stop };
-})();
-
-</script>
-
-<script>
-(() => {
-  const STORAGE_KEY = "lg_tour_done_v1";
-
-  function haptic(fn) {
-    try {
-      const hb = window.Telegram?.WebApp?.HapticFeedback;
-      if (!hb) return;
-      fn(hb);
-    } catch (_) {}
-  }
-
-  function hapticToggle(nextDone) {
-    haptic((hb) => {
-      if (typeof hb.notificationOccurred === "function") {
-        hb.notificationOccurred(nextDone ? "success" : "warning");
-      } else if (typeof hb.impactOccurred === "function") {
-        hb.impactOccurred("light");
+        const r = el.getBoundingClientRect();
+        const pad = 6;
+        const top = Math.max(8, r.top - pad);
+        const left = Math.max(8, r.left - pad);
+        const width = Math.min(window.innerWidth - 16, r.width + pad * 2);
+        const height = Math.min(window.innerHeight - 16, r.height + pad * 2);
+        spotlight.style.display = "block";
+        Object.assign(spotlight.style, { top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px` });
+        card.style.transform = "none";
+        const w = Math.min(350, window.innerWidth - 24);
+        const h = card.offsetHeight || 170;
+        const below = window.innerHeight - (top + height);
+        card.style.top = `${below >= h + 16 ? top + height + 10 : Math.max(12, top - h - 10)}px`;
+        card.style.left = `${Math.min(Math.max(12, left + width / 2 - w / 2), window.innerWidth - w - 12)}px`;
       }
-    });
-  }
 
-  function hapticStart() {
-    haptic((hb) => {
-      if (typeof hb.impactOccurred === "function") {
-        hb.impactOccurred("medium");
-      } else if (typeof hb.selectionChanged === "function") {
-        hb.selectionChanged();
+      function goTo(i) {
+        ensureNodes();
+        idx = Math.max(0, Math.min(STEPS.length - 1, i));
+        const s = STEPS[idx];
+        switchPaneSafe(s.pane);
+
+        const last = idx === STEPS.length - 1;
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;font-size:10px;color:#ffd000;margin-bottom:4px;"><span>${esc(s.badge)}</span><span>${idx + 1}/${STEPS.length}</span></div>
+          <div style="font-family:Orbitron,sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;">${esc(s.title)}</div>
+          <div style="font-size:12px;color:#eef7ff;margin-bottom:12px;">${esc(s.text)}</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="cyber-btn cyber-btn-ghost" data-act="skip">Saltar</button>
+            ${idx > 0 ? `<button type="button" class="cyber-btn cyber-btn-ghost" data-act="prev">←</button>` : ""}
+            <button type="button" class="cyber-btn" data-act="${last ? "done" : "next"}">${last ? "Guardar ✓" : "Siguiente →"}</button>
+          </div>`;
+
+        backdrop.style.display = "block";
+        card.style.display = "block";
+        card.style.zIndex = "10000";
+        card.style.top = "50%";
+        card.style.left = "50%";
+        card.style.transform = "translate(-50%,-50%)";
+
+        requestAnimationFrame(() => {
+          const target = document.querySelector(s.selector);
+          const visible = target && getComputedStyle(target).display !== "none" && target.getBoundingClientRect().height > 10;
+
+          if (visible) {
+            target.scrollIntoView({ behavior: "auto", block: "center" });
+          }
+
+          setTimeout(() => {
+            try {
+              positionCard(s.selector);
+            } catch (_) {
+              spotlight.style.display = "none";
+              card.style.display = "block";
+              card.style.top = "50%";
+              card.style.left = "50%";
+              card.style.transform = "translate(-50%,-50%)";
+            }
+          }, 120);
+        });
       }
-    });
-  }
 
-  function hapticTourSaved() {
-    haptic((hb) => {
-      if (typeof hb.notificationOccurred === "function") {
-        hb.notificationOccurred("success");
-      } else if (typeof hb.selectionChanged === "function") {
-        hb.selectionChanged();
+      function next() { idx + 1 >= STEPS.length ? stop({ markDone: true }) : goTo(idx + 1); }
+      function prev() { if (idx > 0) goTo(idx - 1); }
+      function stop() {
+        idx = -1;
+        if (backdrop) backdrop.style.display = "none";
+        if (spotlight) spotlight.style.display = "none";
+        if (card) card.style.display = "none";
       }
-    });
-  }
 
-  function readTourDone() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw === "true" || raw === "1") return true;
-      if (raw === "false" || raw === "0" || raw === null) return false;
-      return Boolean(JSON.parse(raw));
-    } catch {
-      return false;
-    }
-  }
+      window.lgTour = { start: (n = 0) => goTo(n), next, prev, stop };
+    })();
+  </script>
 
-  function writeTourDone(value, { silentHaptic = false } = {}) {
-    const boolVal = Boolean(value);
-    try {
-      localStorage.setItem(STORAGE_KEY, boolVal ? "true" : "false");
-    } catch (_) {}
-    syncTourLauncherUI(boolVal);
-    if (!silentHaptic) hapticTourSaved();
-    document.dispatchEvent(new CustomEvent("lg:tour-state", { detail: { done: boolVal } }));
-    return boolVal;
-  }
+  <script>
+    (() => {
+      const STORAGE_KEY = "lg_tour_done_v1";
 
-  function syncTourLauncherUI(done = readTourDone()) {
-    const badge = document.getElementById("lg-tour-status-badge");
-    const text = document.getElementById("lg-tour-status-text");
-    const toggleBtn = document.getElementById("lg-tour-toggle-state");
-    const startBtn = document.getElementById("lg-tour-start-btn");
-    const desc = document.getElementById("lg-tour-launcher-desc");
-
-    if (badge) {
-      badge.classList.toggle("is-done", done);
-      badge.classList.toggle("is-pending", !done);
-    }
-    if (text) {
-      text.textContent = done ? "COMPLETADO · true" : "PENDIENTE · false";
-    }
-    if (toggleBtn) {
-      toggleBtn.textContent = done ? "Marcar false" : "Marcar true";
-    }
-    if (startBtn) {
-      startBtn.textContent = done ? "↻ Repetir tour" : "▶ Iniciar tour";
-    }
-    if (desc) {
-      desc.textContent = done
-        ? "Tour marcado como guardado (true). Puedes volver a lanzarlo cuando quieras."
-        : "Tour pendiente (false). Inicia el recorrido para explorar las secciones.";
-    }
-  }
-
-  function hookTourCompletion() {
-  const tour = window.lgTour;
-  if (!tour || typeof tour.stop !== "function") return;
-
-  if (!tour.__lgDoneHooked) {
-    tour.__lgDoneHooked = true;
-    const origStop = tour.stop.bind(tour);
-
-    tour.stop = (opts = {}) => {
-      const result = origStop(opts);
-      if (opts && opts.markDone) {
-        writeTourDone(true);
+      function haptic(fn) {
+        try {
+          const hb = window.Telegram?.WebApp?.HapticFeedback;
+          if (!hb) return;
+          fn(hb);
+        } catch (_) {}
       }
-      return result;
-    };
-  }
 
-  tour.isDone = readTourDone;
-  tour.setDone = (val) => writeTourDone(val, { silentHaptic: true });
-}
+      function hapticToggle(nextDone) {
+        haptic((hb) => {
+          if (typeof hb.notificationOccurred === "function") {
+            hb.notificationOccurred(nextDone ? "success" : "warning");
+          } else if (typeof hb.impactOccurred === "function") {
+            hb.impactOccurred("light");
+          }
+        });
+      }
 
-  document.addEventListener("click", (ev) => {
-    const el = ev.target instanceof Element ? ev.target : null;
-    if (!el) return;
+      function hapticStart() {
+        haptic((hb) => {
+          if (typeof hb.impactOccurred === "function") {
+            hb.impactOccurred("medium");
+          } else if (typeof hb.selectionChanged === "function") {
+            hb.selectionChanged();
+          }
+        });
+      }
 
-    if (el.closest("#lg-tour-toggle-state")) {
-      const nextDone = !readTourDone();
-      writeTourDone(nextDone, { silentHaptic: true });
-      hapticToggle(nextDone);
-      return;
-    }
+      function hapticTourSaved() {
+        haptic((hb) => {
+          if (typeof hb.notificationOccurred === "function") {
+            hb.notificationOccurred("success");
+          } else if (typeof hb.selectionChanged === "function") {
+            hb.selectionChanged();
+          }
+        });
+      }
 
-    if (el.closest("#lg-tour-start-btn")) {
-      hapticStart();
-      hookTourCompletion();
-      if (typeof window.lgTour?.start === "function") {
-        window.lgTour.start(0);
-      } else {
+      function readTourDone() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw === "true" || raw === "1") return true;
+          if (raw === "false" || raw === "0" || raw === null) return false;
+          return Boolean(JSON.parse(raw));
+        } catch {
+          return false;
+        }
+      }
+
+      function writeTourDone(value, { silentHaptic = false } = {}) {
+        const boolVal = Boolean(value);
+        try {
+          localStorage.setItem(STORAGE_KEY, boolVal ? "true" : "false");
+        } catch (_) {}
+        syncTourLauncherUI(boolVal);
+        if (!silentHaptic) hapticTourSaved();
+        document.dispatchEvent(new CustomEvent("lg:tour-state", { detail: { done: boolVal } }));
+        return boolVal;
+      }
+
+      function syncTourLauncherUI(done = readTourDone()) {
+        const badge = document.getElementById("lg-tour-status-badge");
+        const text = document.getElementById("lg-tour-status-text");
+        const toggleBtn = document.getElementById("lg-tour-toggle-state");
+        const startBtn = document.getElementById("lg-tour-start-btn");
+        const desc = document.getElementById("lg-tour-launcher-desc");
+
+        if (badge) {
+          badge.classList.toggle("is-done", done);
+          badge.classList.toggle("is-pending", !done);
+        }
+        if (text) {
+          text.textContent = done ? "COMPLETADO · true" : "PENDIENTE · false";
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = done ? "Marcar false" : "Marcar true";
+        }
+        if (startBtn) {
+          startBtn.textContent = done ? "↻ Repetir tour" : "▶ Iniciar tour";
+        }
+        if (desc) {
+          desc.textContent = done
+            ? "Tour marcado como guardado (true). Puedes volver a lanzarlo cuando quieras."
+            : "Tour pendiente (false). Inicia el recorrido para explorar las secciones.";
+        }
+      }
+
+      function hookTourCompletion() {
+        const tour = window.lgTour;
+        if (!tour || typeof tour.stop !== "function") return;
+
+        if (!tour.__lgDoneHooked) {
+          tour.__lgDoneHooked = true;
+          const origStop = tour.stop.bind(tour);
+
+          tour.stop = (opts = {}) => {
+            const result = origStop(opts);
+            if (opts && opts.markDone) {
+              writeTourDone(true);
+            }
+            return result;
+          };
+        }
+
+        tour.isDone = readTourDone;
+        tour.setDone = (val) => writeTourDone(val, { silentHaptic: true });
+      }
+
+      document.addEventListener("click", (ev) => {
+        const el = ev.target instanceof Element ? ev.target : null;
+        if (!el) return;
+
+        if (el.closest("#lg-tour-toggle-state")) {
+          const nextDone = !readTourDone();
+          writeTourDone(nextDone, { silentHaptic: true });
+          hapticToggle(nextDone);
+          return;
+        }
+
+        if (el.closest("#lg-tour-start-btn")) {
+          hapticStart();
+          hookTourCompletion();
+          if (typeof window.lgTour?.start === "function") {
+            window.lgTour.start(0);
+          } else {
+            syncTourLauncherUI(readTourDone());
+          }
+        }
+      });
+
+      document.addEventListener("DOMContentLoaded", () => {
         syncTourLauncherUI(readTourDone());
-      }
-    }
-  });
+        hookTourCompletion();
+      });
 
-  document.addEventListener("DOMContentLoaded", () => {
-    syncTourLauncherUI(readTourDone());
-    hookTourCompletion();
-  });
+      let tries = 0;
+      const timer = setInterval(() => {
+        tries += 1;
+        hookTourCompletion();
+        syncTourLauncherUI(readTourDone());
+        if (window.lgTour?.__lgDoneHooked || tries >= 20) clearInterval(timer);
+      }, 250);
 
-  let tries = 0;
-  const timer = setInterval(() => {
-    tries += 1;
-    hookTourCompletion();
-    syncTourLauncherUI(readTourDone());
-    if (window.lgTour?.__lgDoneHooked || tries >= 20) clearInterval(timer);
-  }, 250);
-
-  window.lgTourState = {
-    get: readTourDone,
-    set: (val) => writeTourDone(val, { silentHaptic: true }),
-    sync: syncTourLauncherUI,
-  };
-})();
-</script>
-
+      window.lgTourState = {
+        get: readTourDone,
+        set: (val) => writeTourDone(val, { silentHaptic: true }),
+        sync: syncTourLauncherUI,
+      };
+    })();
+  </script>
 </body>
 </html>
