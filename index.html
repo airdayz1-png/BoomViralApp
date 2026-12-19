@@ -2462,8 +2462,14 @@
       });
 
       function getInitData() {
-        return tg && tg.initData ? tg.initData : "";
-      }
+  const webApp =
+    (typeof tg !== "undefined" && tg) ||
+    (typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp) ||
+    null;
+
+  if (!webApp) return "";
+  return typeof webApp.initData === "string" ? webApp.initData.trim() : "";
+}
 
       function apiCall(action, payload = {}) {
         const initData = getInitData();
@@ -2552,25 +2558,32 @@
         });
       }
 
-      function isChannelFeatured(ch) {
-        return Boolean(
-          ch &&
-            (ch.is_featured === true ||
-              ch.isFeatured === true ||
-              String(ch.is_featured || "").toLowerCase() === "true")
-        );
-      }
+     function normalizeBoolFlag(val) {
+  if (val === true || val === 1) return true;
+  if (typeof val === "string") {
+    const s = val.trim().toLowerCase();
+    return s === "true" || s === "1" || s === "yes";
+  }
+  return false;
+}
 
-      function isChannelSponsored(ch) {
-        if (!ch) return false;
-        const spStatus = String(ch.sponsored_status ?? ch.sponsor_status ?? "").toLowerCase();
-        return Boolean(
-          ch.is_sponsored === true ||
-            ch.isSponsored === true ||
-            spStatus === "active" ||
-            spStatus === "activo"
-        );
-      }
+function isChannelFeatured(ch) {
+  if (!ch) return false;
+  return normalizeBoolFlag(ch.is_featured) || normalizeBoolFlag(ch.isFeatured);
+}
+
+function isChannelSponsored(ch) {
+  if (!ch) return false;
+  const spStatus = String(ch.sponsored_status ?? ch.sponsor_status ?? "")
+    .trim()
+    .toLowerCase();
+  return (
+    normalizeBoolFlag(ch.is_sponsored) ||
+    normalizeBoolFlag(ch.isSponsored) ||
+    spStatus === "active" ||
+    spStatus === "activo"
+  );
+}
 
       function normalizeChannelUrl(rawRef, username) {
         const cleanUser = String(username || rawRef || "").replace(/^@/, "").trim();
