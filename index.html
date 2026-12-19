@@ -4196,146 +4196,133 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 
 <script>
 (() => {
-  const tg = window.Telegram?.WebApp;
-  const PLAN_STORAGE_KEY = "lg_user_plan";
-  const BOT_USERNAME = window.LG_BOT_USERNAME || "ListaGoldenBot";
-  const FN_URL =
-    window.LG_SUPER_RESPONDER_URL ||
-    (window.SUPABASE_URL ? `${window.SUPABASE_URL}/functions/v1/super-responder` : "");
+  const PLAN_KEY = "lg_user_plan";
+  const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
+  const NOTICE_CLASS = "lg-ad-pro-notice";
 
-  function triggerHaptic(style = "light") {
-    const haptic = tg?.HapticFeedback;
-    if (!haptic) return;
-    if (style === "success" || style === "warning" || style === "error") {
-      haptic.notificationOccurred?.(style);
-    } else {
-      haptic.impactOccurred?.(style);
+  function detectIsPro() {
+    // 1. Si existe bootstrapState en el ámbito global/cerrado, prioriza is_vip del servidor
+    if (typeof window.__LG_IS_VIP__ === "boolean") {
+      return window.__LG_IS_VIP__;
     }
+    // 2. Fallback al badge ya pintado en cabecera
+    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
+    if (badgeText.includes("PRO") || badgeText.includes("VIP")) {
+      return true;
+    }
+    // 3. Caché local
+    return localStorage.getItem(PLAN_KEY) === "pro";
   }
 
-  function applyTelegramTheme() {
-    const params = tg?.themeParams;
-    if (!params) return;
-    const root = document.documentElement;
-    const map = {
-      "--tg-bg-color": params.bg_color,
-      "--tg-text-color": params.text_color,
-      "--tg-hint-color": params.hint_color,
-      "--tg-button-color": params.button_color,
-      "--tg-button-text-color": params.button_text_color,
-    };
-    Object.entries(map).forEach(([cssVar, val]) => {
-      if (val) root.style.setProperty(cssVar, val);
-    });
+  function ensureProNotice(adEl) {
+    let next = adEl.nextElementSibling;
+    if (next && next.classList.contains(NOTICE_CLASS)) return next;
+
+    const placement = adEl.getAttribute("data-ad-placement") || adEl.id || "slot";
+    const notice = document.createElement("div");
+    notice.className = NOTICE_CLASS;
+    notice.setAttribute("data-for-placement", placement);
+    notice.innerHTML = `
+      <span>✨ <strong>No ves el anuncio porque eres PRO</strong></span>
+      <span style="opacity:0.7;">${placement}</span>
+    `;
+    adEl.insertAdjacentElement("afterend", notice);
+    return notice;
   }
 
-  function getCurrentPlan() {
-    const saved = localStorage.getItem(PLAN_STORAGE_KEY);
-    return saved === "pro" ? "pro" : "free";
-  }
+  function syncPlanAndAds(forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+    const plan = isPro ? "pro" : "free";
+    localStorage.setItem(PLAN_KEY, plan);
 
-  function renderPlanCard(planOverride) {
-    const currentPlan = planOverride === "pro" || planOverride === "free"
-      ? planOverride
-      : getCurrentPlan();
-
-    localStorage.setItem(PLAN_STORAGE_KEY, currentPlan);
-
+    // Tarjeta dinámica
     const viewFree = document.getElementById("view-free");
     const viewPro = document.getElementById("view-pro");
-    const adContainer = document.getElementById("ad-container");
-
     if (viewFree && viewPro) {
-      viewFree.style.display = currentPlan === "pro" ? "none" : "flex";
-      viewPro.style.display = currentPlan === "pro" ? "flex" : "none";
+      viewFree.style.display = isPro ? "none" : "flex";
+      viewPro.style.display = isPro ? "flex" : "none";
     }
 
-    if (adContainer) {
-      adContainer.style.display = currentPlan === "pro" ? "none" : "block";
-    }
-  }
+    // Preferencia de anuncios en PRO
+    const toggleWrap = document.getElementById("pro-ads-toggle-wrap");
+    const toggleInput = document.getElementById("toggle-hide-ads-pro");
+    let hideAds = false;
 
-  function syncPlanFromStats(statsResponse) {
-    if (!statsResponse || !statsResponse.plan) return;
-    const isPro = Boolean(statsResponse.plan.is_pro);
-    renderPlanCard(isPro ? "pro" : "free");
-  }
-
-  async function fetchStatsSummary() {
-    const initData = tg?.initData || "";
-    if (!FN_URL || !initData) return null;
-
-    const headers = { "Content-Type": "application/json" };
-    if (window.SUPABASE_ANON_KEY) {
-      headers.Authorization = `Bearer ${window.SUPABASE_ANON_KEY}`;
-      headers.apikey = window.SUPABASE_ANON_KEY;
-    }
-
-    const res = await fetch(FN_URL, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({ action: "stats_summary", initData }),
-    });
-
-    if (!res.ok) return null;
-    return res.json();
-  }
-
-  async function refreshPlanFromServer() {
-    try {
-      const stats = await fetchStatsSummary();
-      if (stats?.plan) {
-        syncPlanFromStats(stats);
-      }
-    } catch {
-      // Sin red o fuera de Telegram: se mantiene la caché local actual
-      renderPlanCard();
-    }
-  }
-
-  window.launchBuyBot = function launchBuyBot() {
-    triggerHaptic("medium");
-    const cleanBot = String(BOT_USERNAME || "").replace(/^@/, "");
-    const botUrl = `https://t.me/${cleanBot}?start=comprar`;
-    if (tg?.openTelegramLink) {
-      tg.openTelegramLink(botUrl);
+    if (isPro) {
+      const savedPref = localStorage.getItem(PRO_HIDE_ADS_KEY);
+      hideAds = savedPref === null ? true : savedPref === "1";
+      if (toggleWrap) toggleWrap.style.display = "flex";
+      if (toggleInput) toggleInput.checked = hideAds;
     } else {
-      window.open(botUrl, "_blank", "noopener,noreferrer");
+      localStorage.removeItem(PRO_HIDE_ADS_KEY);
+      if (toggleWrap) toggleWrap.style.display = "none";
+      if (toggleInput) toggleInput.checked = true;
+      hideAds = false;
     }
-  };
 
-  // Helpers locales para pruebas sin tocar Supabase
-  window.debugSetProStatus = function debugSetProStatus(isPro) {
-    renderPlanCard(isPro ? "pro" : "free");
-    triggerHaptic(isPro ? "success" : "warning");
-  };
+    // Anuncios + avisos PRO
+    document.querySelectorAll(".lg-ad-slot, #ad-container").forEach((el) => {
+      const notice = ensureProNotice(el);
+      if (hideAds) {
+        el.style.setProperty("display", "none", "important");
+        notice.style.setProperty("display", "flex", "important");
+      } else {
+        el.style.setProperty("display", el.id === "ad-container" ? "block" : "flex", "important");
+        notice.style.setProperty("display", "none", "important");
+      }
+    });
+  }
 
-  window.resetToFree = function resetToFree() {
-    window.debugSetProStatus(false);
-  };
+  // Engancha respuestas AJAX de bootstrap y stats_summary sin tocar tu lógica principal
+  if (window.jQuery) {
+    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+      try {
+        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+          window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
+          syncPlanAndAds(window.__LG_IS_VIP__);
+        }
+        if (body?.action === "stats_summary" && data?.plan && typeof data.plan.is_pro === "boolean") {
+          window.__LG_IS_VIP__ = Boolean(data.plan.is_pro);
+          syncPlanAndAds(window.__LG_IS_VIP__);
+        }
+      } catch (_) {}
+    });
+  }
 
-  // Inicialización
-  tg?.ready?.();
-  tg?.expand?.();
-  applyTelegramTheme();
-  renderPlanCard();
-
-  tg?.onEvent?.("themeChanged", applyTelegramTheme);
-  tg?.onEvent?.("activated", refreshPlanFromServer);
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") {
-      refreshPlanFromServer();
-    }
-  });
-
-  // Si ya existe un helper global de refresco del hub, lo enganchamos también
   window.addEventListener("lg:stats-loaded", (ev) => {
-    syncPlanFromStats(ev.detail);
+    if (typeof ev?.detail?.plan?.is_pro === "boolean") {
+      window.__LG_IS_VIP__ = Boolean(ev.detail.plan.is_pro);
+      syncPlanAndAds(window.__LG_IS_VIP__);
+    }
   });
 
-  refreshPlanFromServer();
+  // Observa cambios en #tier-badge por si renderBootstrap() corre sin ajaxSuccess
+  const badge = document.getElementById("tier-badge");
+  if (badge) {
+    new MutationObserver(() => syncPlanAndAds()).observe(badge, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  }
+
+  document.addEventListener("change", (ev) => {
+    const input = ev.target instanceof Element ? ev.target.closest("#toggle-hide-ads-pro") : null;
+    if (!input) return;
+    if (!detectIsPro()) {
+      syncPlanAndAds(false);
+      return;
+    }
+    localStorage.setItem(PRO_HIDE_ADS_KEY, input.checked ? "1" : "0");
+    syncPlanAndAds(true);
+  });
+
+  window.syncPlanAndAds = syncPlanAndAds;
+  syncPlanAndAds();
 })();
-  </script>
+</script>
+  
   <script>
 (() => {
   const card = document.getElementById("dynamic-plan-card");
