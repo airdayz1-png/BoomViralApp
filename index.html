@@ -2475,62 +2475,73 @@ if (tg) {
 
       function getInitData() {
   const webApp =
-    (typeof tg !== "undefined" && tg) ||
     (typeof window !== "undefined" && window.Telegram && window.Telegram.WebApp) ||
+    (typeof tg !== "undefined" && tg) ||
     null;
 
-  if (!webApp) return "";
-  return typeof webApp.initData === "string" ? webApp.initData.trim() : "";
+  if (!webApp || typeof webApp.initData !== "string") return "";
+  return webApp.initData.trim();
 }
 
-      function apiCall(action, payload = {}) {
-        const initData = getInitData();
-        const traceViews =
-          action === "track_channel_link_click" || action === "miniapp_directory";
+     function apiCall(action, payload = {}) {
+  const initData = getInitData();
+  const traceViews =
+    action === "track_channel_link_click" || action === "miniapp_directory";
 
+  if (traceViews) {
+    console.log(`[API_REQ:${action}]`, {
+      submission_id: payload.submission_id ?? payload.id ?? null,
+      channel_id: payload.channel_id ?? null,
+      payload,
+    });
+  }
+
+  // 1) AQUÍ: lectura segura antes de $.ajax
+  let pendingViews = null;
+  if (traceViews) {
+    try {
+      pendingViews = localStorage.getItem("lista_golden_pending_views_v1");
+    } catch (_) {}
+  }
+
+  return new Promise((resolve, reject) => {
+    if (!initData) {
+      reject(new Error("Abre esta Mini App desde Telegram para autenticar initData."));
+      return;
+    }
+
+    $.ajax({
+      url: API_ENDPOINT,
+      method: "POST",
+      contentType: "application/json",
+      timeout: 15000, // 2) AQUÍ: timeout dentro de $.ajax
+      headers: {
+        "x-telegram-init-data": initData,
+      },
+      dataType: "json",
+      // 3) AQUÍ: payload primero y { action, initData } al final
+      data: JSON.stringify(Object.assign({}, payload, { action, initData })),
+      success: function (res) {
         if (traceViews) {
-          console.log(`[API_REQ:${action}]`, {
-            submission_id: payload.submission_id ?? payload.id ?? null,
-            channel_id: payload.channel_id ?? null,
-            payload,
+          const items = Array.isArray(res?.items)
+            ? res.items
+            : Array.isArray(res?.channels)
+              ? res.channels
+              : null;
+          console.log(`[API_RES:${action}]`, {
+            ok: res?.ok,
+            views: res?.views ?? res?.directory_views ?? null,
+            pending: pendingViews, // reutilizas lo leído arriba
+            channelsSummary: items
+              ? items.map((ch) => ({
+                  id: ch.submission_id ?? ch.id,
+                  chId: ch.channel_id,
+                  views: ch.directory_views ?? ch.views_count ?? ch.views ?? 0,
+                }))
+              : undefined,
           });
         }
-
-        return new Promise((resolve, reject) => {
-          if (!initData) {
-            reject(new Error("Abre esta Mini App desde Telegram para autenticar initData."));
-            return;
-          }
-          $.ajax({
-            url: API_ENDPOINT,
-            method: "POST",
-            contentType: "application/json",
-            headers: {
-              "x-telegram-init-data": initData,
-            },
-            dataType: "json",
-            data: JSON.stringify(Object.assign({ action, initData }, payload)),
-            success: function (res) {
-              if (traceViews) {
-                const items = Array.isArray(res?.items)
-                  ? res.items
-                  : Array.isArray(res?.channels)
-                    ? res.channels
-                    : null;
-                console.log(`[API_RES:${action}]`, {
-                  ok: res?.ok,
-                  views: res?.views ?? res?.directory_views ?? null,
-                  pending: localStorage.getItem("lista_golden_pending_views_v1"),
-                  channelsSummary: items
-                    ? items.map((ch) => ({
-                        id: ch.submission_id ?? ch.id,
-                        chId: ch.channel_id,
-                        views: ch.directory_views ?? ch.views_count ?? ch.views ?? 0,
-                      }))
-                    : undefined,
-                });
-              }
-
+        // ... resto de success sin cambios
               if (!res || res.ok === false) {
                 const msg =
                   (res && (res.error || res.message)) ||
