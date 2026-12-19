@@ -1651,6 +1651,74 @@
   justify-content: center;
 }
 
+    .lg-tour-launcher-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.lg-tour-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: "Orbitron", sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+
+.lg-tour-dot-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: lgBadgeBlink 1.35s ease-in-out infinite;
+}
+
+/* false -> Naranja neón */
+.lg-tour-badge.is-pending {
+  color: #ff9e00;
+  background: rgba(255, 158, 0, 0.14);
+  box-shadow: 0 0 14px rgba(255, 158, 0, 0.38);
+}
+
+/* true -> Verde neón */
+.lg-tour-badge.is-done {
+  color: #00ff9d;
+  background: rgba(0, 255, 157, 0.14);
+  box-shadow: 0 0 14px rgba(0, 255, 157, 0.38);
+}
+
+.lg-tour-mini-btn {
+  width: auto;
+  padding: 6px 10px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.lg-tour-launcher-actions {
+  margin-top: 10px;
+  display: flex;
+  gap: 8px;
+}
+
+@keyframes lgBadgeBlink {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 10px currentColor;
+  }
+  50% {
+    opacity: 0.25;
+    transform: scale(0.72);
+    box-shadow: 0 0 2px currentColor;
+  }
+}
   </style>
 </head>
 <body>
@@ -1773,6 +1841,31 @@
   <input id="toggle-hide-ads-pro" type="checkbox" checked />
   <span>Desactivar anuncios en mi cuenta PRO</span>
 </label>
+
+      <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
+  <div class="card-head">
+    <div class="lg-tour-launcher-title">
+      <span class="card-heading">✦ Tour Holográfico</span>
+      <span id="lg-tour-status-badge" class="lg-tour-badge is-pending" role="status" aria-live="polite">
+        <span class="lg-tour-dot-pulse"></span>
+        <span id="lg-tour-status-text">NO COMPLETADO · false</span>
+      </span>
+    </div>
+    <button id="lg-tour-toggle-state" type="button" class="cyber-btn cyber-btn-ghost lg-tour-mini-btn">
+      Marcar true
+    </button>
+  </div>
+
+  <p id="lg-tour-launcher-desc" class="dim-note">
+    Recorre los carruseles, carpetas y plan PRO paso a paso.
+  </p>
+
+  <div class="lg-tour-launcher-actions">
+    <button id="lg-tour-start-btn" type="button" class="cyber-btn">
+      ▶ Iniciar tour
+    </button>
+  </div>
+</section>
 
       <div id="dir-channel-audit-card" class="cyber-card" style="margin-top: 12px;">
         <div class="card-head">
@@ -5196,6 +5289,153 @@ document.addEventListener("click", (ev) => {
     },
     { passive: true }
   );
+})();
+</script>
+<script>
+(() => {
+  const STORAGE_KEY = "lg_tour_done_v1";
+
+  function haptic(fn) {
+    try {
+      const hb = window.Telegram?.WebApp?.HapticFeedback;
+      if (!hb) return;
+      fn(hb);
+    } catch (_) {}
+  }
+
+  function hapticToggle(nextDone) {
+    haptic((hb) => {
+      if (typeof hb.notificationOccurred === "function") {
+        hb.notificationOccurred(nextDone ? "success" : "warning");
+      } else if (typeof hb.impactOccurred === "function") {
+        hb.impactOccurred("light");
+      }
+    });
+  }
+
+  function hapticStart() {
+    haptic((hb) => {
+      if (typeof hb.impactOccurred === "function") {
+        hb.impactOccurred("medium");
+      } else if (typeof hb.selectionChanged === "function") {
+        hb.selectionChanged();
+      }
+    });
+  }
+
+  function hapticTourSaved() {
+    haptic((hb) => {
+      if (typeof hb.notificationOccurred === "function") {
+        hb.notificationOccurred("success");
+      } else if (typeof hb.selectionChanged === "function") {
+        hb.selectionChanged();
+      }
+    });
+  }
+
+  function readTourDone() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw === "true" || raw === "1") return true;
+      if (raw === "false" || raw === "0" || raw === null) return false;
+      return Boolean(JSON.parse(raw));
+    } catch {
+      return false;
+    }
+  }
+
+  function writeTourDone(value, { silentHaptic = false } = {}) {
+    const boolVal = Boolean(value);
+    try {
+      localStorage.setItem(STORAGE_KEY, boolVal ? "true" : "false");
+    } catch (_) {}
+    syncTourLauncherUI(boolVal);
+    if (!silentHaptic) hapticTourSaved();
+    document.dispatchEvent(new CustomEvent("lg:tour-state", { detail: { done: boolVal } }));
+    return boolVal;
+  }
+
+  function syncTourLauncherUI(done = readTourDone()) {
+    const badge = document.getElementById("lg-tour-status-badge");
+    const text = document.getElementById("lg-tour-status-text");
+    const toggleBtn = document.getElementById("lg-tour-toggle-state");
+    const startBtn = document.getElementById("lg-tour-start-btn");
+    const desc = document.getElementById("lg-tour-launcher-desc");
+
+    if (badge) {
+      badge.classList.toggle("is-done", done);
+      badge.classList.toggle("is-pending", !done);
+    }
+    if (text) {
+      text.textContent = done ? "COMPLETADO · true" : "PENDIENTE · false";
+    }
+    if (toggleBtn) {
+      toggleBtn.textContent = done ? "Marcar false" : "Marcar true";
+    }
+    if (startBtn) {
+      startBtn.textContent = done ? "↻ Repetir tour" : "▶ Iniciar tour";
+    }
+    if (desc) {
+      desc.textContent = done
+        ? "Tour marcado como guardado (true). Puedes volver a lanzarlo cuando quieras."
+        : "Tour pendiente (false). Inicia el recorrido para explorar las secciones.";
+    }
+  }
+
+  function hookTourCompletion() {
+    const tour = window.lgTour;
+    if (!tour || tour.__lgDoneHooked) return;
+    tour.__lgDoneHooked = true;
+
+    const origStop = tour.stop?.bind(tour);
+    tour.stop = (opts = {}) => {
+      if (origStop) origStop(opts);
+      if (opts?.markDone) writeTourDone(true);
+    };
+    tour.isDone = readTourDone;
+    tour.setDone = (val) => writeTourDone(val, { silentHaptic: true });
+  }
+
+  document.addEventListener("click", (ev) => {
+    const el = ev.target instanceof Element ? ev.target : null;
+    if (!el) return;
+
+    if (el.closest("#lg-tour-toggle-state")) {
+      const nextDone = !readTourDone();
+      writeTourDone(nextDone, { silentHaptic: true });
+      hapticToggle(nextDone);
+      return;
+    }
+
+    if (el.closest("#lg-tour-start-btn")) {
+      hapticStart();
+      hookTourCompletion();
+      if (typeof window.lgTour?.start === "function") {
+        window.lgTour.start(0);
+      } else {
+        syncTourLauncherUI(readTourDone());
+      }
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", () => {
+    syncTourLauncherUI(readTourDone());
+    hookTourCompletion();
+  });
+
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries += 1;
+    hookTourCompletion();
+    syncTourLauncherUI(readTourDone());
+    if (window.lgTour?.__lgDoneHooked || tries >= 20) clearInterval(timer);
+  }, 250);
+
+  window.lgTourState = {
+    get: readTourDone,
+    set: (val) => writeTourDone(val, { silentHaptic: true }),
+    sync: syncTourLauncherUI,
+  };
 })();
 </script>
 
