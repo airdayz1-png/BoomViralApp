@@ -5291,6 +5291,115 @@ document.addEventListener("click", (ev) => {
   );
 })();
 </script>
+
+  <script>
+(() => {
+  if (window.lgTour) return;
+
+  const STEPS = [
+    { id: "hud",       pane: "home",      selector: "#pane-home .hud-grid",       badge: "CORE · 01", title: "Núcleo y HUD",          text: "Saldo, racha, límites LOOP y #hud-channels-total." },
+    { id: "plan",      pane: "home",      selector: "#dynamic-plan-card",          badge: "CORE · 02", title: "Plan Gratis / PRO",     text: "Alterna entre #view-free y #view-pro y lanza launchBuyBot()." },
+    { id: "mych",      pane: "home",      selector: "#my-channels-section",      badge: "CORE · 03", title: "Mis Canales",           text: "Pestañas Vinculados, Publicados y Rechazados." },
+    { id: "sponsored", pane: "directory", selector: "#carousel-sponsored",         badge: "DECK · 04", title: "Carrusel Patrocinados", text: "Holo-Deck con canales patrocinados." },
+    { id: "cat-a",     pane: "directory", selector: "#carousel-cat-a",             badge: "DECK · 05", title: "Categoría A",           text: "Cyber-Glass sincronizado con lgCarousels." },
+    { id: "cat-b",     pane: "directory", selector: "#carousel-cat-b",             badge: "DECK · 06", title: "Categoría B",           text: "Neon Rail con acceso directo a Ver más." },
+    { id: "favs",      pane: "favorites", selector: "#pane-favorites .cyber-card", badge: "VAULT · 07",title: "Canales Favoritos",     text: "Filtra y actualiza tus guardados." },
+    { id: "submit",    pane: "submit",    selector: "#form-submit-channel",        badge: "LINK · 08", title: "Inyectar Canal",        text: "Envía tu canal tras añadir @ListaGoldenBot." },
+    { id: "loop",      pane: "loop",      selector: "#form-create-loop",           badge: "LOOP · 09", title: "Programar Post LOOP",   text: "Configura repeticiones y revisa #loop-list." },
+  ];
+
+  let idx = -1;
+  let backdrop, spotlight, card;
+
+  const esc = (v) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+  function switchPaneSafe(pane) {
+    const btn = document.querySelector(`.nav-item[data-pane="${pane}"]`);
+    if (btn) btn.click();
+  }
+
+  function ensureNodes() {
+    if (backdrop) return;
+    backdrop = document.createElement("div");
+    backdrop.style.cssText = "position:fixed;inset:0;z-index:9990;background:rgba(4,7,15,.72);";
+    spotlight = document.createElement("div");
+    spotlight.style.cssText = "position:fixed;z-index:9992;pointer-events:none;border-radius:16px;border:2px solid #00f5ff;box-shadow:0 0 0 9999px rgba(4,7,15,.78),0 0 24px rgba(0,245,255,.6);display:none;";
+    card = document.createElement("div");
+    card.style.cssText = "position:fixed;z-index:9995;width:min(350px,calc(100vw - 24px));border-radius:16px;padding:14px;background:#0b101e;border:1px solid rgba(0,245,255,.6);box-shadow:0 16px 40px rgba(0,0,0,.75);display:none;";
+    document.body.append(backdrop, spotlight, card);
+
+    card.addEventListener("click", (ev) => {
+      const btn = ev.target instanceof Element ? ev.target.closest("[data-act]") : null;
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      if (act === "next") next();
+      else if (act === "prev") prev();
+      else if (act === "done" || act === "skip") stop({ markDone: act === "done" });
+    });
+  }
+
+  function positionCard(selector) {
+    const el = document.querySelector(selector);
+    card.style.display = "block";
+    if (!el || getComputedStyle(el).display === "none") {
+      spotlight.style.display = "none";
+      card.style.top = "50%";
+      card.style.left = "50%";
+      card.style.transform = "translate(-50%,-50%)";
+      return;
+    }
+    const r = el.getBoundingClientRect();
+    const pad = 6;
+    const top = Math.max(8, r.top - pad);
+    const left = Math.max(8, r.left - pad);
+    const width = Math.min(window.innerWidth - 16, r.width + pad * 2);
+    const height = Math.min(window.innerHeight - 16, r.height + pad * 2);
+    spotlight.style.display = "block";
+    Object.assign(spotlight.style, { top: `${top}px`, left: `${left}px`, width: `${width}px`, height: `${height}px` });
+    card.style.transform = "none";
+    const w = Math.min(350, window.innerWidth - 24);
+    const h = card.offsetHeight || 170;
+    const below = window.innerHeight - (top + height);
+    card.style.top = `${below >= h + 16 ? top + height + 10 : Math.max(12, top - h - 10)}px`;
+    card.style.left = `${Math.min(Math.max(12, left + width / 2 - w / 2), window.innerWidth - w - 12)}px`;
+  }
+
+  function goTo(i) {
+    ensureNodes();
+    idx = Math.max(0, Math.min(STEPS.length - 1, i));
+    const s = STEPS[idx];
+    switchPaneSafe(s.pane);
+    const last = idx === STEPS.length - 1;
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:10px;color:#ffd000;margin-bottom:4px;"><span>${esc(s.badge)}</span><span>${idx + 1}/${STEPS.length}</span></div>
+      <div style="font-family:Orbitron,sans-serif;font-size:13px;font-weight:700;color:#fff;margin-bottom:6px;">${esc(s.title)}</div>
+      <div style="font-size:12px;color:#eef7ff;margin-bottom:12px;">${esc(s.text)}</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button type="button" class="cyber-btn cyber-btn-ghost" data-act="skip">Saltar</button>
+        ${idx > 0 ? `<button type="button" class="cyber-btn cyber-btn-ghost" data-act="prev">←</button>` : ""}
+        <button type="button" class="cyber-btn" data-act="${last ? "done" : "next"}">${last ? "Guardar ✓" : "Siguiente →"}</button>
+      </div>`;
+    backdrop.style.display = "block";
+    setTimeout(() => {
+      const target = document.querySelector(s.selector);
+      if (target && getComputedStyle(target).display !== "none") target.scrollIntoView({ behavior: "smooth", block: "center" });
+      setTimeout(() => positionCard(s.selector), 220);
+    }, 60);
+  }
+
+  function next() { idx + 1 >= STEPS.length ? stop({ markDone: true }) : goTo(idx + 1); }
+  function prev() { if (idx > 0) goTo(idx - 1); }
+  function stop() {
+    idx = -1;
+    if (backdrop) backdrop.style.display = "none";
+    if (spotlight) spotlight.style.display = "none";
+    if (card) card.style.display = "none";
+  }
+
+  window.lgTour = { start: (n = 0) => goTo(n), next, prev, stop };
+})();
+</script>
+
 <script>
 (() => {
   const STORAGE_KEY = "lg_tour_done_v1";
