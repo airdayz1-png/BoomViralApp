@@ -4195,66 +4195,147 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 </script>
 
   <script>
-    // Aseguramos que la API de Telegram esté disponible
-const tg = window.Telegram?.WebApp;
+<script>
+(() => {
+  const tg = window.Telegram?.WebApp;
+  const PLAN_STORAGE_KEY = "lg_user_plan";
+  const BOT_USERNAME = window.LG_BOT_USERNAME || "ListaGoldenBot";
+  const FN_URL =
+    window.LG_SUPER_RESPONDER_URL ||
+    (window.SUPABASE_URL ? `${window.SUPABASE_URL}/functions/v1/super-responder` : "");
 
-// Clave para guardar el estado en el dispositivo
-const PLAN_STORAGE_KEY = "lg_user_plan"; 
-
-// Nombre de usuario de tu bot de Telegram (cámbialo por el tuyo)
-const BOT_USERNAME = "ListaGoldenBot"; 
-
-function initPlanCard() {
-  tg.expand();
-  
-  // 1. Obtener estado: prioridad a localStorage; si no hay, por defecto es 'free'
-  const currentPlan = localStorage.getItem(PLAN_STORAGE_KEY) || "free";
-  
-  const viewFree = document.getElementById("view-free");
-  const viewPro = document.getElementById("view-pro");
-
-  if (!viewFree || !viewPro) return;
-
-  // 2. Renderizar vista según estado
-  if (currentPlan === "pro") {
-    viewFree.style.display = "none";
-    viewPro.style.display = "flex";
-  } else {
-    viewFree.style.display = "flex";
-    viewPro.style.display = "none";
-  }
-}
-
-// Lógica para abrir el bot con comando de compra
-function launchBuyBot() {
-  // Feedback háptico nativo
-  if (tg.HapticFeedback) {
-    tg.HapticFeedback.impactOccurred("medium");
+  function triggerHaptic(style = "light") {
+    const haptic = tg?.HapticFeedback;
+    if (!haptic) return;
+    if (style === "success" || style === "warning" || style === "error") {
+      haptic.notificationOccurred?.(style);
+    } else {
+      haptic.impactOccurred?.(style);
+    }
   }
 
-  // Abre el chat del bot con el parámetro ?start=comprar
-  // Esto ejecuta automáticamente /start comprar en tu bot
-  const botUrl = `https://t.me/${BOT_USERNAME}?start=comprar`;
-  tg.openTelegramLink(botUrl);
-}
-
-// Función global simulada para activar PRO (puedes llamarla desde la consola de pruebas)
-function debugSetProStatus(isPro) {
-  if (isPro) {
-    localStorage.setItem(PLAN_STORAGE_KEY, "pro");
-  } else {
-    localStorage.setItem(PLAN_STORAGE_KEY, "free");
+  function applyTelegramTheme() {
+    const params = tg?.themeParams;
+    if (!params) return;
+    const root = document.documentElement;
+    const map = {
+      "--tg-bg-color": params.bg_color,
+      "--tg-text-color": params.text_color,
+      "--tg-hint-color": params.hint_color,
+      "--tg-button-color": params.button_color,
+      "--tg-button-text-color": params.button_text_color,
+    };
+    Object.entries(map).forEach(([cssVar, val]) => {
+      if (val) root.style.setProperty(cssVar, val);
+    });
   }
-  initPlanCard();
-}
 
-// Ejecutar al cargar la página
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initPlanCard);
-} else {
-  initPlanCard();
-}
+  function getCurrentPlan() {
+    const saved = localStorage.getItem(PLAN_STORAGE_KEY);
+    return saved === "pro" ? "pro" : "free";
+  }
 
+  function renderPlanCard(planOverride) {
+    const currentPlan = planOverride === "pro" || planOverride === "free"
+      ? planOverride
+      : getCurrentPlan();
+
+    localStorage.setItem(PLAN_STORAGE_KEY, currentPlan);
+
+    const viewFree = document.getElementById("view-free");
+    const viewPro = document.getElementById("view-pro");
+    const adContainer = document.getElementById("ad-container");
+
+    if (viewFree && viewPro) {
+      viewFree.style.display = currentPlan === "pro" ? "none" : "flex";
+      viewPro.style.display = currentPlan === "pro" ? "flex" : "none";
+    }
+
+    if (adContainer) {
+      adContainer.style.display = currentPlan === "pro" ? "none" : "block";
+    }
+  }
+
+  function syncPlanFromStats(statsResponse) {
+    if (!statsResponse || !statsResponse.plan) return;
+    const isPro = Boolean(statsResponse.plan.is_pro);
+    renderPlanCard(isPro ? "pro" : "free");
+  }
+
+  async function fetchStatsSummary() {
+    const initData = tg?.initData || "";
+    if (!FN_URL || !initData) return null;
+
+    const headers = { "Content-Type": "application/json" };
+    if (window.SUPABASE_ANON_KEY) {
+      headers.Authorization = `Bearer ${window.SUPABASE_ANON_KEY}`;
+      headers.apikey = window.SUPABASE_ANON_KEY;
+    }
+
+    const res = await fetch(FN_URL, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ action: "stats_summary", initData }),
+    });
+
+    if (!res.ok) return null;
+    return res.json();
+  }
+
+  async function refreshPlanFromServer() {
+    try {
+      const stats = await fetchStatsSummary();
+      if (stats?.plan) {
+        syncPlanFromStats(stats);
+      }
+    } catch {
+      // Sin red o fuera de Telegram: se mantiene la caché local actual
+      renderPlanCard();
+    }
+  }
+
+  window.launchBuyBot = function launchBuyBot() {
+    triggerHaptic("medium");
+    const cleanBot = String(BOT_USERNAME || "").replace(/^@/, "");
+    const botUrl = `https://t.me/${cleanBot}?start=comprar`;
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(botUrl);
+    } else {
+      window.open(botUrl, "_blank", "noopener,noreferrer");
+    }
+  };
+
+  // Helpers locales para pruebas sin tocar Supabase
+  window.debugSetProStatus = function debugSetProStatus(isPro) {
+    renderPlanCard(isPro ? "pro" : "free");
+    triggerHaptic(isPro ? "success" : "warning");
+  };
+
+  window.resetToFree = function resetToFree() {
+    window.debugSetProStatus(false);
+  };
+
+  // Inicialización
+  tg?.ready?.();
+  tg?.expand?.();
+  applyTelegramTheme();
+  renderPlanCard();
+
+  tg?.onEvent?.("themeChanged", applyTelegramTheme);
+  tg?.onEvent?.("activated", refreshPlanFromServer);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      refreshPlanFromServer();
+    }
+  });
+
+  // Si ya existe un helper global de refresco del hub, lo enganchamos también
+  window.addEventListener("lg:stats-loaded", (ev) => {
+    syncPlanFromStats(ev.detail);
+  });
+
+  refreshPlanFromServer();
+})();
   </script>
 </body>
 </html>
