@@ -1286,6 +1286,82 @@
   cursor: pointer;
 }
 
+    .plan-card-container {
+  background: var(--tg-theme-secondary-bg-color, #1c242d);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px 0;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  transition: all 0.3s ease;
+}
+
+.plan-view {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.plan-badge {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.free-badge {
+  background: rgba(255, 152, 0, 0.15);
+  color: #ff9800;
+}
+
+.pro-badge {
+  background: rgba(0, 245, 255, 0.15);
+  color: #00f5ff;
+}
+
+.plan-title {
+  margin: 0;
+  font-size: 1.2rem;
+  color: var(--tg-theme-text-color, #ffffff);
+}
+
+.plan-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--tg-theme-hint-color, #8a96a3);
+  line-height: 1.4;
+}
+
+.plan-benefits {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--tg-theme-text-color, #ffffff);
+}
+
+.btn-primary {
+  background: #3390ec;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+  text-align: center;
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+}
+
   </style>
 </head>
 <body>
@@ -1379,6 +1455,30 @@
         </div>
         <div id="my-channels-list" class="mc-grid"></div>
       </section>
+
+      <div id="dynamic-plan-card" class="plan-card-container">
+  <!-- Vista Gratis -->
+  <div id="view-free" class="plan-view" style="display: none;">
+    <div class="plan-badge free-badge">Acceso Estándar</div>
+    <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
+    <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
+    <button class="btn-primary" onclick="launchBuyBot()">
+      🚀 Activar PRO ahora
+    </button>
+  </div>
+
+  <!-- Vista PRO / VIP -->
+  <div id="view-pro" class="plan-view" style="display: none;">
+    <div class="plan-badge pro-badge">✨ Miembro PRO Activo</div>
+    <h3 class="plan-title">¡Bienvenido al Nivel Superior!</h3>
+    <ul class="plan-benefits">
+      <li>✓ Sin anuncios ni interrupciones</li>
+      <li>✓ Inyección automática de canales</li>
+      <li>✓ Acceso a estadísticas avanzadas</li>
+      <li>✓ Soporte VIP prioritario</li>
+    </ul>
+  </div>
+</div>
 
       <div id="dir-channel-audit-card" class="cyber-card" style="margin-top: 12px;">
         <div class="card-head">
@@ -4094,5 +4194,67 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 })();
 </script>
 
+  <script>
+    // Aseguramos que la API de Telegram esté disponible
+const tg = window.Telegram?.WebApp;
+
+// Clave para guardar el estado en el dispositivo
+const PLAN_STORAGE_KEY = "lg_user_plan"; 
+
+// Nombre de usuario de tu bot de Telegram (cámbialo por el tuyo)
+const BOT_USERNAME = "ListaGoldenBot"; 
+
+function initPlanCard() {
+  tg.expand();
+  
+  // 1. Obtener estado: prioridad a localStorage; si no hay, por defecto es 'free'
+  const currentPlan = localStorage.getItem(PLAN_STORAGE_KEY) || "free";
+  
+  const viewFree = document.getElementById("view-free");
+  const viewPro = document.getElementById("view-pro");
+
+  if (!viewFree || !viewPro) return;
+
+  // 2. Renderizar vista según estado
+  if (currentPlan === "pro") {
+    viewFree.style.display = "none";
+    viewPro.style.display = "flex";
+  } else {
+    viewFree.style.display = "flex";
+    viewPro.style.display = "none";
+  }
+}
+
+// Lógica para abrir el bot con comando de compra
+function launchBuyBot() {
+  // Feedback háptico nativo
+  if (tg.HapticFeedback) {
+    tg.HapticFeedback.impactOccurred("medium");
+  }
+
+  // Abre el chat del bot con el parámetro ?start=comprar
+  // Esto ejecuta automáticamente /start comprar en tu bot
+  const botUrl = `https://t.me/${BOT_USERNAME}?start=comprar`;
+  tg.openTelegramLink(botUrl);
+}
+
+// Función global simulada para activar PRO (puedes llamarla desde la consola de pruebas)
+function debugSetProStatus(isPro) {
+  if (isPro) {
+    localStorage.setItem(PLAN_STORAGE_KEY, "pro");
+  } else {
+    localStorage.setItem(PLAN_STORAGE_KEY, "free");
+  }
+  initPlanCard();
+}
+
+// Ejecutar al cargar la página
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initPlanCard);
+} else {
+  initPlanCard();
+}
+
+  </script>
 </body>
 </html>
