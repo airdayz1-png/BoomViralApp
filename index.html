@@ -2153,6 +2153,16 @@
           <div class="btn-row">
             <button id="btn-create-loop" type="submit" class="cyber-btn cyber-btn-pink">🚀 ACTIVAR POST LOOP</button>
           </div>
+
+          <label for="loop-title">Título interno del Post LOOP</label>
+<input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
+
+<label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
+<input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
+
+<label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
+<input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
+
         </form>
       </div>
 
@@ -3726,101 +3736,345 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         }
       });
 
-      function renderLoopItems() {
-        const $container = $("#loop-list");
-        const posts =
-          (bootstrapState && Array.isArray(bootstrapState.posts) && bootstrapState.posts) ||
-          (Array.isArray(window.currentPosts) ? window.currentPosts : []);
+      (() => {
+  const LOOP_API = {
+    save: "save_post",
+    toggle: "miniapp_toggle_post_loop",
+    publishNow: "publish_post_now",
+    deletePost: "delete_post",
+    measureReach: "measure_post_reach",
+  };
 
-        if (!posts.length) {
-          $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
-          return;
-        }
+  function parseJsonSafe(val, fallback) {
+    if (Array.isArray(val) || (val && typeof val === "object")) return val;
+    if (typeof val !== "string" || !val.trim()) return fallback;
+    try { return JSON.parse(val); } catch (_) { return fallback; }
+  }
 
-        const html = posts
-          .map((p) => {
-            const isActive = Boolean(p.is_active);
-            const freq =
-              p.loop_mode === "every_hours"
-                ? `CADA ${p.interval_hours || 12}H`
-                : `${p.daily_repeats || 1}X / DÍA`;
-            return `
-              <div class="cyber-item">
-                <div class="item-top">
-                  <span>${isActive ? "🟢" : "⏸️"} #${escapeText(p.id)} // ${escapeText(p.title || "POST LOOP")}</span>
-                  <span class="tag-pill">${escapeText(freq)}</span>
-                </div>
-                <div class="item-desc">${escapeText(String(p.body_text || "").slice(0, 180))}</div>
-                <div class="btn-row">
-                  <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-toggle" data-id="${escapeText(p.id)}">${isActive ? "⏸ PAUSAR" : "▶ ACTIVAR"}</button>
-                </div>
+  function cleanTgHtml(str) {
+    return String(str || "")
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "");
+  }
+
+  function getLoopPostsRaw() {
+    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+    if (Array.isArray(bs.user_posts)) return bs.user_posts;
+    if (Array.isArray(bs.posts)) return bs.posts;
+    if (Array.isArray(window.currentPosts)) return window.currentPosts;
+    return [];
+  }
+
+  function normalizeLoopPost(row) {
+    const adv = parseJsonSafe(row?.advanced_opts, {});
+    const buttons = parseJsonSafe(row?.buttons_json, []);
+    const targets = parseJsonSafe(row?.target_chat_ids, []);
+    const starsPrice = Number(row?.stars_price ?? adv?.stars_price ?? 0);
+
+    return {
+      ...row,
+      title: cleanTgHtml(row?.title || "POST LOOP").split("\n")[0].slice(0, 80),
+      body_text: cleanTgHtml(row?.body_text || ""),
+      buttons_json: Array.isArray(buttons) ? buttons : [],
+      target_chat_ids: Array.isArray(targets) ? targets.map((x) => Number(x)).filter(Number.isFinite) : [],
+      advanced_opts: adv && typeof adv === "object" ? adv : {},
+      stars_price: Number.isFinite(starsPrice) ? starsPrice : 0,
+      has_spoiler: Boolean(row?.has_spoiler),
+      is_active: Boolean(row?.is_active),
+    };
+  }
+
+  function getPlanInfo() {
+    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+    const user = bs.user || {};
+    const limits = user.limits || {};
+    const isVip = Boolean(user.is_vip);
+    const maxChannels = Math.max(
+      1,
+      Number(limits.max_channels_loop ?? limits.max_channels ?? bs.max_channels ?? (isVip ? 10 : 2))
+    );
+    return { isVip, maxChannels };
+  }
+
+  function getLinkedChannelsList() {
+    const bs = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+    if (Array.isArray(bs.linked_channels)) return bs.linked_channels;
+    if (Array.isArray(window.currentChannels)) return window.currentChannels;
+    return [];
+  }
+
+  function getSelectedTargetChatIds() {
+    const checked = $(".loop-ch-cb:checked")
+      .map((_, el) => Number($(el).val()))
+      .get()
+      .filter(Number.isFinite);
+    if (checked.length) return checked;
+
+    const { maxChannels } = getPlanInfo();
+    return getLinkedChannelsList()
+      .map((ch) => Number(ch.chat_id ?? ch.chatId ?? ch.id))
+      .filter(Number.isFinite)
+      .slice(0, maxChannels);
+  }
+
+  function renderLoopItems() {
+    const $container = $("#loop-list");
+    const posts = getLoopPostsRaw().map(normalizeLoopPost);
+    window.currentPosts = posts;
+
+    const channels = getLinkedChannelsList();
+    const chMap = new Map(
+      channels.map((ch) => [
+        String(ch.chat_id ?? ch.chatId ?? ch.id),
+        ch.title || ch.channel_username || ch.chat_id,
+      ])
+    );
+
+    if (!posts.length) {
+      $container.html('<p class="dim-note">No hay bucles Post LOOP registrados.</p>');
+      return;
+    }
+
+    const html = posts
+      .map((p) => {
+        const isActive = p.is_active;
+        const publishedNow = Boolean(p.published_now || p.advanced_opts?.last_publish_mode === "now");
+        const statusBadge = publishedNow
+          ? "⚡ Publicado ahora"
+          : isActive
+            ? "🟢 Activo"
+            : "⏸️ Pausado";
+
+        const freq =
+          p.loop_mode === "every_hours"
+            ? `CADA ${p.interval_hours || 12}H`
+            : `${p.daily_repeats || 1}X / DÍA`;
+
+        const channelNames = p.target_chat_ids.length
+          ? p.target_chat_ids.map((id) => chMap.get(String(id)) || id).join(", ")
+          : "Sin canales";
+
+        const starsTag = p.stars_price > 0 ? `<span class="tag-pill">⭐ ${p.stars_price} XTR</span>` : "";
+        const mediaTag = p.media_type
+          ? `<span class="tag-pill">${escapeText(p.media_type)}${p.has_spoiler ? " · spoiler" : ""}</span>`
+          : "";
+
+        const views = p.views_count ?? "—";
+        const interactions = p.interactions_count ?? "—";
+        const clicks = p.clicks_count ?? "—";
+
+        return `
+          <div class="cyber-item" data-post-id="${escapeText(p.id)}">
+            <div class="item-top">
+              <span>${statusBadge} · #${escapeText(p.id)} // ${escapeText(p.title)}</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${starsTag}
+                ${mediaTag}
+                <span class="tag-pill">${escapeText(freq)}</span>
               </div>
-            `;
-          })
-          .join("");
+            </div>
+            <div class="item-sub">Canales: ${escapeText(channelNames)}</div>
+            <div class="item-desc">${escapeText(p.body_text.slice(0, 180))}</div>
+            <div class="lg-loop-meta">
+              <span class="mc-pill">👁️ ${escapeText(views)}</span>
+              <span class="mc-pill">💬 ${escapeText(interactions)}</span>
+              <span class="mc-pill">🔗 ${escapeText(clicks)}</span>
+            </div>
+            <div class="btn-row lg-loop-actions">
+              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-toggle" data-id="${escapeText(p.id)}">${isActive ? "⏸ PAUSAR" : "▶ ACTIVAR"}</button>
+              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-publish-now" data-id="${escapeText(p.id)}">⚡ PUBLICAR AHORA</button>
+              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-edit" data-id="${escapeText(p.id)}">✏️ EDITAR</button>
+              <button type="button" class="cyber-btn cyber-btn-ghost btn-loop-reach" data-id="${escapeText(p.id)}">📏 ALCANCE</button>
+              <button type="button" class="cyber-btn cyber-btn-ghost ch-opts-danger btn-loop-delete" data-id="${escapeText(p.id)}">🗑️ ELIMINAR</button>
+            </div>
+          </div>
+        `;
+      })
+      .join("");
 
-        $container.html(html);
-      }
+    $container.html(html);
+  }
 
-      window.renderLoopItems = renderLoopItems;
+  window.renderLoopItems = renderLoopItems;
 
-      $("#form-create-loop").on("submit", async function (e) {
-        e.preventDefault();
-        const $btn = $("#btn-create-loop").prop("disabled", true);
-        try {
-          const bodyText = ($("#loop-body").val() || "").trim();
-          const buttonText = ($("#loop-btn-text").val() || "").trim();
-          const buttonUrl = ($("#loop-btn-url").val() || "").trim();
-          const buttonsJson =
-            buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
-          const linkedChannels =
-            (bootstrapState && Array.isArray(bootstrapState.linked_channels) && bootstrapState.linked_channels) ||
-            (Array.isArray(window.currentChannels) ? window.currentChannels : []);
-          const targetChatIds = linkedChannels
-            .map((ch) => Number(ch.chat_id ?? ch.chatId ?? ch.id))
-            .filter(Number.isFinite);
+  $("#form-create-loop").on("submit", async function (e) {
+    e.preventDefault();
+    const $btn = $("#btn-create-loop").prop("disabled", true);
 
-          await apiCall("save_post", {
-            title: bodyText.slice(0, 60) || "Post LOOP",
-            body_text: bodyText,
-            loop_mode: $("#loop-mode").val(),
-            daily_repeats: Number($("#loop-daily").val() || 1),
-            interval_hours: Number($("#loop-hours").val() || 12),
-            buttons_json: buttonsJson,
-            target_chat_ids: targetChatIds,
-            is_active: true,
-          });
+    try {
+      const editId = String($("#loop-edit-id").val() || "").trim();
+      const rawTitle = cleanTgHtml($("#loop-title").val() || "");
+      const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
+      if (!bodyText) throw new Error("Escribe el contenido del Post LOOP.");
 
-          toast("Post LOOP desplegado", "ok");
-          this.reset();
-          $("#wrap-daily").show();
-          $("#wrap-hours").hide();
-          await syncAll();
-          renderLoopItems();
-        } catch (err) {
-          toast(err.message, "err");
-        } finally {
-          $btn.prop("disabled", false);
-        }
-      });
+      const buttonText = String($("#loop-btn-text").val() || "").trim();
+      const buttonUrl = String($("#loop-btn-url").val() || "").trim();
+      const buttonsJson = buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
 
-      $("#loop-list").on("click", ".btn-loop-toggle", async function () {
-        const $btn = $(this);
-        const id = $btn.data("id");
-        if (!id || $btn.prop("disabled")) return;
+      const { isVip, maxChannels } = getPlanInfo();
+      const targetChatIds = getSelectedTargetChatIds().slice(0, maxChannels);
 
-        $btn.prop("disabled", true);
-        try {
-          const res = await apiCall("miniapp_toggle_post_loop", { post_id: id });
-          toast(res.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
-          await syncAll();
-          renderLoopItems();
-        } catch (err) {
-          toast(err.message, "err");
-        } finally {
-          $btn.prop("disabled", false);
-        }
-      });
+      const mediaTypeVal = String($("#loop-media-type").val() || "none");
+      const mediaRef = String($("#loop-media-url").val() || "").trim();
+      const isUrl = /^https?:\/\//i.test(mediaRef);
+
+      const starsChecked = isVip && $("#loop-stars-enabled").is(":checked");
+      const starsPrice = starsChecked
+        ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
+        : 0;
+
+      const payload = {
+        ...(editId ? { post_id: editId } : {}),
+        title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
+        body_text: bodyText,
+        parse_mode: "HTML",
+        loop_mode: $("#loop-mode").val() || "daily_count",
+        daily_repeats: Number($("#loop-daily").val() || 1),
+        interval_hours: Number($("#loop-hours").val() || 12),
+        buttons_json: buttonsJson,
+        target_chat_ids: targetChatIds,
+        media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
+        media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
+        media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
+        has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
+        pin_hours: Math.max(0, Number($("#loop-pin-hours").val() || 0)),
+        delete_after_hours: Math.max(0, Number($("#loop-delete-hours").val() || 0)),
+        advanced_opts: { stars_enabled: starsChecked, stars_price: starsPrice },
+        stars_price: starsPrice,
+        is_active: true,
+      };
+
+      await apiCall(LOOP_API.save, payload);
+
+      toast(editId ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
+      this.reset();
+      $("#loop-edit-id").val("");
+      $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
+      $("#wrap-daily").show();
+      $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
+
+      if (typeof syncAll === "function") await syncAll();
+      renderLoopItems();
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      $btn.prop("disabled", false);
+    }
+  });
+
+  $("#loop-list").on("click", ".btn-loop-toggle", async function () {
+    const $btn = $(this);
+    const id = $btn.data("id");
+    if (!id || $btn.prop("disabled")) return;
+
+    $btn.prop("disabled", true);
+    try {
+      const res = await apiCall(LOOP_API.toggle, { post_id: id });
+      toast(res?.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
+      if (typeof syncAll === "function") await syncAll();
+      renderLoopItems();
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      $btn.prop("disabled", false);
+    }
+  });
+
+  $("#loop-list").on("click", ".btn-loop-publish-now", async function () {
+    const $btn = $(this);
+    const id = $btn.data("id");
+    if (!id || $btn.prop("disabled")) return;
+
+    $btn.prop("disabled", true);
+    try {
+      await apiCall(LOOP_API.publishNow, { post_id: id });
+      toast("Publicado ahora en los canales del bucle", "ok");
+      if (typeof syncAll === "function") await syncAll();
+      renderLoopItems();
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      $btn.prop("disabled", false);
+    }
+  });
+
+  $("#loop-list").on("click", ".btn-loop-edit", function () {
+    const id = String($(this).data("id") || "");
+    const post = getLoopPostsRaw().map(normalizeLoopPost).find((p) => String(p.id) === id);
+    if (!post) return;
+
+    $("#loop-edit-id").val(post.id);
+    $("#loop-title").val(post.title);
+    $("#loop-body").val(post.body_text);
+    $("#loop-mode").val(post.loop_mode || "daily_count").trigger("change");
+    $("#loop-daily").val(post.daily_repeats || 1);
+    $("#loop-hours").val(post.interval_hours || 12);
+    $("#loop-media-type").val(post.media_type || "none").trigger("change");
+    $("#loop-media-url").val(post.media_file_url || post.media_file_id || "");
+    $("#loop-media-spoiler").prop("checked", post.has_spoiler);
+    $("#loop-pin-hours").val(post.pin_hours || 0);
+    $("#loop-delete-hours").val(post.delete_after_hours || 0);
+
+    const firstBtn = post.buttons_json[0] || {};
+    $("#loop-btn-text").val(firstBtn.text || "");
+    $("#loop-btn-url").val(firstBtn.url || "");
+
+    const { isVip } = getPlanInfo();
+    $("#loop-stars-enabled")
+      .prop("checked", isVip && post.stars_price > 0)
+      .trigger("change");
+    if (post.stars_price > 0) $("#loop-stars-price").val(post.stars_price);
+
+    if (typeof renderLoopChannelPicker === "function") {
+      renderLoopChannelPicker(post.target_chat_ids);
+    }
+    if (typeof renderLoopPreview === "function") {
+      renderLoopPreview();
+    }
+
+    $("#loop-cancel-edit").show();
+    $("#btn-create-loop").text("💾 GUARDAR CAMBIOS");
+    document.getElementById("form-create-loop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  $("#loop-list").on("click", ".btn-loop-reach", async function () {
+    const $btn = $(this);
+    const id = $btn.data("id");
+    if (!id || $btn.prop("disabled")) return;
+
+    $btn.prop("disabled", true);
+    try {
+      await apiCall(LOOP_API.measureReach, { post_id: id });
+      toast("Alcance actualizado", "ok");
+      if (typeof syncAll === "function") await syncAll();
+      renderLoopItems();
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      $btn.prop("disabled", false);
+    }
+  });
+
+  $("#loop-list").on("click", ".btn-loop-delete", async function () {
+    const $btn = $(this);
+    const id = $btn.data("id");
+    if (!id || $btn.prop("disabled")) return;
+
+    if (!window.confirm(`¿Eliminar el Post LOOP #${id}? Esta acción no se puede deshacer.`)) return;
+
+    $btn.prop("disabled", true);
+    try {
+      await apiCall(LOOP_API.deletePost, { post_id: id });
+      toast("Post LOOP eliminado", "ok");
+      if (typeof syncAll === "function") await syncAll();
+      renderLoopItems();
+    } catch (err) {
+      toast(err.message, "err");
+    } finally {
+      $btn.prop("disabled", false);
+    }
+  });
+})();
 
       async function bootMiniApp() {
         if (typeof window.limpiarDemo3Movil === "function") {
