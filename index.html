@@ -4327,6 +4327,43 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 })();
 </script>
 
+  <!-- 1. Definir launchBuyBot -->
+<script>
+(() => {
+  if (typeof window.launchBuyBot === "function") return;
+  window.launchBuyBot = function launchBuyBot() {
+    const tg = window.Telegram?.WebApp;
+    const rawBot =
+      window.LG_BOT_USERNAME ||
+      window.LISTAGOLDEN_BOT_USERNAME ||
+      "ListaGoldenBot";
+    const botUrl = `https://t.me/${String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot"}?start=comprar`;
+    try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
+    if (tg?.openTelegramLink) tg.openTelegramLink(botUrl);
+    else if (tg?.openLink) tg.openLink(botUrl);
+    else window.open(botUrl, "_blank", "noopener,noreferrer");
+  };
+})();
+</script>
+<!-- 2. Botón sin onclick inline -->
+<button id="btn-activate-pro" type="button" class="btn-primary">
+  🚀 Activar PRO ahora
+</button>
+
+<!-- 3. Listener con respaldo -->
+<script>
+document.addEventListener("click", (ev) => {
+  const btn = ev.target instanceof Element ? ev.target.closest("#btn-activate-pro") : null;
+  if (!btn) return;
+  ev.preventDefault();
+  if (typeof window.launchBuyBot === "function") {
+    window.launchBuyBot();
+  } else {
+    window.open("https://t.me/ListaGoldenBot?start=vip", "_blank", "noopener,noreferrer");
+  }
+});
+</script>
+
 <script>
 (() => {
   const PLAN_KEY = "lg_user_plan";
