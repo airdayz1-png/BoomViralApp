@@ -2347,13 +2347,31 @@ o entra a la config de tu canal → Administradores → añade <code>@TU_BOT</co
           window.dirAllItems = dirAllItems;
 
           // Poblar window.globalViewsMap para Mis canales y el modal de estadísticas
-          const nextViewsMap = new Map();
-          for (const ch of dirAllItems) {
-            const views = Number(ch?.directoryViews ?? ch?.views_count ?? 0);
-            if (!Number.isFinite(views)) continue;
-            if (ch?.submissionId) nextViewsMap.set(`sub:${ch.submissionId}`, views);
-            if (ch?.channelId) nextViewsMap.set(`ch:${String(ch.channelId)}`, views);
-          }
+          const nextViewsMap = new Map(
+  window.globalViewsMap instanceof Map ? window.globalViewsMap : []
+);
+
+for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
+  const rawViews = ch?.directoryViews ?? ch?.directory_views ?? ch?.views_count;
+  const views = Number(rawViews);
+  if (!Number.isFinite(views) || views < 0) continue;
+
+  const subId = ch?.submissionId ?? ch?.submission_id;
+  const chatId = ch?.channelId ?? ch?.channel_id ?? ch?.chat_id;
+
+  if (subId !== undefined && subId !== null && String(subId) !== "") {
+    const key = `sub:${String(subId)}`;
+    const prev = nextViewsMap.get(key) ?? 0;
+    nextViewsMap.set(key, Math.max(prev, views));
+  }
+
+  if (chatId !== undefined && chatId !== null && String(chatId) !== "") {
+    const key = `ch:${String(chatId)}`;
+    const prev = nextViewsMap.get(key) ?? 0;
+    nextViewsMap.set(key, Math.max(prev, views));
+  }
+}
+          
           window.globalViewsMap = nextViewsMap;
 
           dirCurrentPage = keepPage ? prevPage : 1;
