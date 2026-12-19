@@ -5395,11 +5395,12 @@ document.addEventListener("click", (ev) => {
     card.style.left = `${Math.min(Math.max(12, left + width / 2 - w / 2), window.innerWidth - w - 12)}px`;
   }
 
-  function goTo(i) {
+    function goTo(i) {
     ensureNodes();
     idx = Math.max(0, Math.min(STEPS.length - 1, i));
     const s = STEPS[idx];
     switchPaneSafe(s.pane);
+
     const last = idx === STEPS.length - 1;
     card.innerHTML = `
       <div style="display:flex;justify-content:space-between;font-size:10px;color:#ffd000;margin-bottom:4px;"><span>${esc(s.badge)}</span><span>${idx + 1}/${STEPS.length}</span></div>
@@ -5410,12 +5411,34 @@ document.addEventListener("click", (ev) => {
         ${idx > 0 ? `<button type="button" class="cyber-btn cyber-btn-ghost" data-act="prev">←</button>` : ""}
         <button type="button" class="cyber-btn" data-act="${last ? "done" : "next"}">${last ? "Guardar ✓" : "Siguiente →"}</button>
       </div>`;
+
     backdrop.style.display = "block";
-    setTimeout(() => {
+    card.style.display = "block";
+    card.style.zIndex = "10000";
+    card.style.top = "50%";
+    card.style.left = "50%";
+    card.style.transform = "translate(-50%,-50%)";
+
+    requestAnimationFrame(() => {
       const target = document.querySelector(s.selector);
-      if (target && getComputedStyle(target).display !== "none") target.scrollIntoView({ behavior: "smooth", block: "center" });
-      setTimeout(() => positionCard(s.selector), 220);
-    }, 60);
+      const visible = target && getComputedStyle(target).display !== "none" && target.getBoundingClientRect().height > 10;
+
+      if (visible) {
+        target.scrollIntoView({ behavior: "auto", block: "center" });
+      }
+
+      setTimeout(() => {
+        try {
+          positionCard(s.selector);
+        } catch (_) {
+          spotlight.style.display = "none";
+          card.style.display = "block";
+          card.style.top = "50%";
+          card.style.left = "50%";
+          card.style.transform = "translate(-50%,-50%)";
+        }
+      }, 120);
+    });
   }
 
   function next() { idx + 1 >= STEPS.length ? stop({ markDone: true }) : goTo(idx + 1); }
@@ -5429,6 +5452,7 @@ document.addEventListener("click", (ev) => {
 
   window.lgTour = { start: (n = 0) => goTo(n), next, prev, stop };
 })();
+
 </script>
 
 <script>
