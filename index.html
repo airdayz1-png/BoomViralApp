@@ -4743,6 +4743,54 @@ document.addEventListener("click", (ev) => {
 <script>
 (() => {
   const MAX_PER_CAROUSEL = 10;
+  const CAT_STORAGE_KEY = "lg_carousel_cats_v1";
+
+  // Edita aquí fácilmente las categorías de los carruseles reemplazables:
+  const DEFAULT_CAROUSELS = [
+    { selector: "#carousel-sponsored", variant: "hero", kind: "sponsored", category: "Patrocinados" },
+    { selector: "#carousel-cat-a",     variant: "glass", kind: "category",  category: "General" },
+    { selector: "#carousel-cat-b",     variant: "rail",  kind: "category",  category: "Tecnología" },
+  ];
+
+  let lastPool = [];
+
+  function normCat(value) {
+    return String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function loadSavedCategories() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CAT_STORAGE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCategoryOverride(selector, category) {
+    const saved = loadSavedCategories();
+    saved[selector] = String(category || "").trim();
+    localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  function clearCategoryOverrides() {
+    localStorage.removeItem(CAT_STORAGE_KEY);
+  }
+
+  function getCarouselConfigs() {
+    const saved = loadSavedCategories();
+    return DEFAULT_CAROUSELS.map((cfg) => {
+      if (cfg.kind === "sponsored") return cfg;
+      const sec = document.querySelector(cfg.selector);
+      const attrCat = sec?.getAttribute("data-carousel-category");
+      const category = (saved[cfg.selector] || attrCat || cfg.category || "").trim();
+      return { ...cfg, category };
+    });
+  }
 
   function esc(v) {
     return String(v ?? "")
@@ -4760,7 +4808,9 @@ document.addEventListener("click", (ev) => {
   function channelUrl(ch) {
     const raw = String(ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? "").trim();
     if (raw.startsWith("http")) return raw;
-    const u = String(ch?.usernameClean ?? ch?.username_clean ?? ch?.username ?? "").replace(/^@/, "").trim();
+    const u = String(ch?.usernameClean ?? ch?.username_clean ?? ch?.username ?? "")
+      .replace(/^@/, "")
+      .trim();
     return u && !/^-?\d+$/.test(u) ? `https://t.me/${u}` : "";
   }
 
@@ -4845,46 +4895,57 @@ document.addEventListener("click", (ev) => {
       </article>`;
   }
 
-  function fillSection(sec, pool, variant) {
+  function fillSection(cfg, pool) {
+    const sec = document.querySelector(cfg.selector);
+    if (!sec) return;
+
     const track = sec.querySelector(".lg-track");
     if (!track) return;
 
-    const kind = sec.getAttribute("data-carousel-kind");
-    const catAttr = (sec.getAttribute("data-carousel-category") || "").trim().toLowerCase();
+    const isSponsoredSec = cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
+    const categoryName = cfg.category;
+    const catKey = normCat(categoryName);
 
-    const labelEl = sec.querySelector(".lg-cat-label");
-    const moreBtn = sec.querySelector(".lg-carousel-more");
-    if (kind !== "sponsored" && catAttr) {
-      if (labelEl) labelEl.textContent = sec.getAttribute("data-carousel-category");
-      if (moreBtn) moreBtn.setAttribute("data-filter-cat", sec.getAttribute("data-carousel-category"));
+    if (!isSponsoredSec) {
+      sec.setAttribute("data-carousel-category", categoryName);
+      const labelEl = sec.querySelector(".lg-cat-label");
+      const moreBtn = sec.querySelector(".lg-carousel-more");
+      if (labelEl) labelEl.textContent = categoryName;
+      if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
+      track.setAttribute("aria-label", `Categoría ${categoryName}`);
+    } else {
+      track.setAttribute("aria-label", "Canales patrocinados");
     }
 
-    const items = (kind === "sponsored"
+    const items = (isSponsoredSec
       ? pool.filter(isSponsored)
-      : pool.filter((c) => String(c?.category ?? c?.category_name ?? "").trim().toLowerCase() === catAttr)
+      : pool.filter((c) => normCat(c?.category ?? c?.category_name ?? "") === catKey)
     ).slice(0, MAX_PER_CAROUSEL);
 
     if (!items.length) {
       track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
       return;
     }
-    track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, variant, i)).join("");
+
+    track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
+  }
+
+  function resolvePool(sourceList) {
+    if (Array.isArray(sourceList) && sourceList.length) {
+      lastPool = sourceList;
+      return sourceList;
+    }
+    if (Array.isArray(window.dirAllItems) && window.dirAllItems.length) {
+      lastPool = window.dirAllItems;
+      return window.dirAllItems;
+    }
+    return lastPool;
   }
 
   function renderAllCarousels(sourceList) {
-    const pool = Array.isArray(sourceList) && sourceList.length
-      ? sourceList
-      : (Array.isArray(window.dirAllItems) ? window.dirAllItems : []);
-
-    const map = [
-      ["#carousel-sponsored", "hero"],
-      ["#carousel-cat-a", "glass"],
-      ["#carousel-cat-b", "rail"],
-    ];
-    map.forEach(([sel, variant]) => {
-      const sec = document.querySelector(sel);
-      if (sec) fillSection(sec, pool, variant);
-    });
+    const pool = resolvePool(sourceList);
+    const configs = getCarouselConfigs();
+    configs.forEach((cfg) => fillSection(cfg, pool));
   }
 
   // Desplegar descripción al tocar la imagen
@@ -4912,17 +4973,41 @@ document.addEventListener("click", (ev) => {
       }
       return;
     }
-    const chip = document.querySelector(`#dir-chips .cyber-chip[data-cat="${CSS.escape(targetFilter)}"]`);
-    if (chip) chip.click();
+
+    const targetKey = normCat(targetFilter);
+    const chips = Array.from(document.querySelectorAll("#dir-chips .cyber-chip"));
+    const match = chips.find((chip) => normCat(chip.getAttribute("data-cat") || chip.textContent) === targetKey);
+    if (match) match.click();
   });
 
-  // API para cambiar categoría en caliente (ej. lgCarousels.setCategory("#carousel-cat-a", "Gaming"))
+  // API pública para editar categorías fácil (y persistir en localStorage)
   window.lgCarousels = {
     render: renderAllCarousels,
-    setCategory(selector, categoryName) {
+    setCategory(selector, categoryName, { persist = true } = {}) {
+      const clean = String(categoryName || "").trim();
+      if (!clean) return;
+      if (persist) saveCategoryOverride(selector, clean);
       const sec = document.querySelector(selector);
-      if (!sec) return;
-      sec.setAttribute("data-carousel-category", categoryName);
+      if (sec) sec.setAttribute("data-carousel-category", clean);
+      renderAllCarousels();
+    },
+    setCategories(mapping = {}, { persist = true } = {}) {
+      Object.entries(mapping).forEach(([selector, categoryName]) => {
+        const clean = String(categoryName || "").trim();
+        if (!clean) return;
+        if (persist) saveCategoryOverride(selector, clean);
+        const sec = document.querySelector(selector);
+        if (sec) sec.setAttribute("data-carousel-category", clean);
+      });
+      renderAllCarousels();
+    },
+    resetCategories() {
+      clearCategoryOverrides();
+      DEFAULT_CAROUSELS.forEach((cfg) => {
+        if (cfg.kind === "sponsored") return;
+        const sec = document.querySelector(cfg.selector);
+        if (sec) sec.setAttribute("data-carousel-category", cfg.category);
+      });
       renderAllCarousels();
     },
   };
