@@ -2260,17 +2260,29 @@
   </script>
 
   <script>
-    const API_ENDPOINT = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+   const API_ENDPOINT = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
 
-    if (tg) {
-      tg.ready();
-      tg.expand();
-      try {
-        tg.setHeaderColor("#05070d");
-        tg.setBackgroundColor("#05070d");
-      } catch (_) {}
-    }
+function getTelegramWebApp() {
+  if (typeof window === "undefined") return null;
+  return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+}
+
+const tg = getTelegramWebApp();
+
+if (tg) {
+  try {
+    if (typeof tg.ready === "function") tg.ready();
+  } catch (_) {}
+
+  try {
+    if (typeof tg.expand === "function") tg.expand();
+  } catch (_) {}
+
+  try {
+    if (typeof tg.setHeaderColor === "function") tg.setHeaderColor("#05070d");
+    if (typeof tg.setBackgroundColor === "function") tg.setBackgroundColor("#05070d");
+  } catch (_) {}
+}
 
     (function initCyberParticles() {
       const canvas = document.getElementById("cyber-canvas");
