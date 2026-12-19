@@ -4800,15 +4800,19 @@ document.addEventListener("click", (ev) => {
       .replace(/"/g, "&quot;");
   }
 
-  function isSponsored(ch) {
-    const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase();
-    return Boolean(ch?.is_sponsored || ch?.isSponsored || st === "active" || st === "activo");
-  }
-
   function isSponsored(ch, { includeExpired = false } = {}) {
+  const hasExplicitFlag = Boolean(ch?.is_sponsored || ch?.isSponsored);
   const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
-  if (!["active", "activo", "approved"].includes(st)) return false;
+  const statusOk = ["active", "activo", "approved"].includes(st);
+
+  if (!hasExplicitFlag && !statusOk) return false;
   if (includeExpired) return true;
+
+  const now = Date.now();
+  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
+  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+  return startOk && endOk;
+}
 
   const now = Date.now();
   const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
