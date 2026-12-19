@@ -1362,6 +1362,94 @@
   transform: scale(0.98);
 }
 
+    .lg-ad-slot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  border-radius: 14px;
+  background: rgba(11, 16, 30, 0.88);
+  border: 1px dashed rgba(255, 208, 0, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+.lg-ad-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: rgba(255, 208, 0, 0.16);
+  color: var(--neon-gold, #ffd000);
+  flex-shrink: 0;
+}
+
+.lg-ad-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 11px;
+}
+
+.lg-ad-copy strong {
+  color: var(--text-main, #eef7ff);
+  font-size: 12px;
+}
+
+.lg-ad-copy span {
+  color: var(--text-dim, #7b8fb2);
+}
+
+.lg-ad-cta {
+  flex-shrink: 0;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 11px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #05070d;
+  background: linear-gradient(90deg, var(--neon-gold, #ffd000), var(--neon-cyan, #00f5ff));
+}
+
+.lg-pro-ads-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--neon-cyan, #00f5ff);
+  cursor: pointer;
+}
+
+.lg-pro-ads-toggle input {
+  width: auto;
+  margin: 0;
+}
+
+    .lg-ad-pro-notice {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 12px;
+  margin: 10px 0 12px 0;
+  border-radius: 12px;
+  font-size: 11px;
+  color: var(--neon-cyan, #00f5ff);
+  background: rgba(0, 245, 255, 0.06);
+  border: 1px dashed rgba(0, 245, 255, 0.35);
+}
+
+.lg-ad-pro-notice strong {
+  color: #eef7ff;
+  font-weight: 700;
+}
+
   </style>
 </head>
 <body>
@@ -1480,6 +1568,11 @@
   </div>
 </div>
 
+      <label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
+  <input id="toggle-hide-ads-pro" type="checkbox" checked />
+  <span>Desactivar anuncios en mi cuenta PRO</span>
+</label>
+
       <div id="dir-channel-audit-card" class="cyber-card" style="margin-top: 12px;">
         <div class="card-head">
           <div class="card-heading">🔎 Auditoría rápida de canales en cliente</div>
@@ -1563,6 +1656,46 @@
           </article>
         </div>
       </section>
+      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
+<div class="lg-ad-slot" data-ad-placement="home_mid">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Sube tu canal más rápido con PRO</strong>
+    <span>Sin banners y con prioridad en el directorio.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
+</div>
+
+<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
+<div class="lg-ad-slot" data-ad-placement="directory_mid">
+  <span class="lg-ad-tag">PATROCINADO</span>
+  <div class="lg-ad-copy">
+    <strong>¿Quieres destacar en el carrusel?</strong>
+    <span>Activa el pase PRO desde el bot.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
+</div>
+
+<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
+<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Favoritos ilimitados y alertas VIP</strong>
+    <span>Elimina este bloque pasando a PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+</div>
+
+<!-- En #pane-loop (antes de la tarjeta de Bucles Activos) -->
+<div class="lg-ad-slot" data-ad-placement="loop_top">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Más repeticiones en Post LOOP</strong>
+    <span>Desbloquea límites superiores con PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Mejorar</button>
+</div>
+
     </section>
 
     <!-- 3. FAVORITOS -->
