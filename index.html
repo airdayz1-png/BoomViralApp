@@ -1046,8 +1046,7 @@
       border-color: rgba(255, 0, 127, 0.55) !important;
       color: #ff80bf !important;
     }
-
-    .inj-guide-card {
+.inj-guide-card {
   position: relative;
   overflow: hidden;
   margin-bottom: 14px;
@@ -1055,7 +1054,7 @@
   border-radius: 14px;
   background:
     radial-gradient(120% 100% at 0% 0%, rgba(0, 245, 255, 0.12), transparent 55%),
-    radial-gradient(100% 120% at 100% 100%, rgba(168, 85, 247, 0.12), transparent 55%),
+    radial-gradient(100% 100% at 100% 100%, rgba(168, 85, 247, 0.12), transparent 55%),
     rgba(7, 11, 22, 0.88);
   border: 1px solid rgba(0, 245, 255, 0.32);
   box-shadow:
@@ -1066,6 +1065,38 @@
   -webkit-backdrop-filter: blur(10px);
   color: #e6f7ff;
   font-family: inherit;
+}
+
+/* Cabecera clicable dentro del <details> */
+.inj-guide-card > summary.inj-guide-head {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: -14px;
+  padding: 14px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.inj-guide-card > summary.inj-guide-head::-webkit-details-marker {
+  display: none;
+}
+
+.inj-guide-card[open] > summary.inj-guide-head {
+  margin-bottom: 12px;
+  border-bottom: 1px solid rgba(0, 245, 255, 0.14);
+}
+
+.inj-guide-chevron {
+  margin-left: auto;
+  color: #00f5ff;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.inj-guide-card[open] .inj-guide-chevron {
+  transform: rotate(180deg);
 }
 
 .inj-guide-scan {
@@ -1450,61 +1481,64 @@
 
     <!-- 4. ENVIAR CANAL -->
     <section id="pane-submit" class="view-pane">
-      <section class="inj-guide-card" aria-label="Requisitos previos para vincular canal">
-  <div class="inj-guide-scan" aria-hidden="true"></div>
-
-  <header class="inj-guide-head">
+      <details class="inj-guide-card" aria-label="Requisitos previos para vincular canal">
+  <summary class="inj-guide-head">
     <span class="inj-guide-dot" aria-hidden="true"></span>
-    <div>
+    <div class="inj-guide-head-text">
       <div class="inj-guide-eyebrow">PROTOCOLO DE VINCULACIÓN</div>
       <h3 class="inj-guide-title">Prepara tu canal antes de enviarlo</h3>
     </div>
     <span class="inj-guide-badge">REQUISITO</span>
-  </header>
+    <span class="inj-guide-chevron" aria-hidden="true">▾</span>
+  </summary>
 
-  <ol class="inj-guide-steps">
-    <li class="inj-guide-step">
-      <span class="inj-step-num">01</span>
-      <div class="inj-step-body">
-        <strong>Añade el bot como Admin</strong>
-        <p>Pulsa el botón <div class="inj-guide-actions">
-  <a
-    class="inj-bot-btn"
-    href="https://t.me/ListaGoldenBot?startchannel=true&admin=post_messages+edit_messages+invite_users+pin_messages"
-    target="_blank"
-    rel="noopener noreferrer"
-  >
-    ⚡ Añadir @ListaGoldenBot al canal
-  </a>
-  <button type="button" class="inj-copy-btn" data-copy-bot="@TU_BOT">
-    Copiar @ListaGoldenBot
-  </button>
-</div>
-o entra a la config de tu canal → Administradores → añade <code>@TU_BOT</code>.</p>
-      </div>
-    </li>
+  <div class="inj-guide-content">
+    <div class="inj-guide-scan" aria-hidden="true"></div>
 
-    <li class="inj-guide-step">
-      <span class="inj-step-num">02</span>
-      <div class="inj-step-body">
-        <strong>Activa los permisos clave</strong>
-        <p>Permite <b>Publicar mensajes</b>, <b>Editar mensajes</b> y <b>Añadir/Ver estadísticas</b> (si aplica).</p>
-      </div>
-    </li>
+    <ol class="inj-guide-steps">
+      <li class="inj-guide-step">
+        <span class="inj-step-num">01</span>
+        <div class="inj-step-body">
+          <strong>Añade el bot como Admin</strong>
+          <p>Pulsa el botón para abrir Telegram o entra en la config de tu canal → Administradores → añade <code>@ListaGoldenBot</code>.</p>
+          <div class="inj-guide-actions">
+            <a
+              class="inj-bot-btn"
+              href="https://t.me/ListaGoldenBot?startchannel=true&admin=post_messages+edit_messages+invite_users+pin_messages"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              ⚡ Añadir @ListaGoldenBot al canal
+            </a>
+            <button type="button" class="inj-copy-btn" data-copy-bot="@ListaGoldenBot">
+              Copiar @ListaGoldenBot
+            </button>
+          </div>
+        </div>
+      </li>
 
-    <li class="inj-guide-step">
-      <span class="inj-step-num">03</span>
-      <div class="inj-step-body">
-        <strong>Envía el formulario</strong>
-        <p>La vinculación queda activa al instante; luego aprobamos o rechazamos la ficha del directorio.</p>
-      </div>
-    </li>
-  </ol>
+      <li class="inj-guide-step">
+        <span class="inj-step-num">02</span>
+        <div class="inj-step-body">
+          <strong>Activa los permisos clave</strong>
+          <p>Permite <b>Publicar mensajes</b>, <b>Editar mensajes</b> y <b>Añadir/Ver estadísticas</b> (si aplica).</p>
+        </div>
+      </li>
 
-  <footer class="inj-guide-foot">
-    <span>⚡ Si el canal ya fue rechazado antes, no hace falta re-agregar el bot.</span>
-  </footer>
-</section>
+      <li class="inj-guide-step">
+        <span class="inj-step-num">03</span>
+        <div class="inj-step-body">
+          <strong>Envía el formulario</strong>
+          <p>La vinculación queda activa al instante; luego aprobamos o rechazamos la ficha del directorio.</p>
+        </div>
+      </li>
+    </ol>
+
+    <footer class="inj-guide-foot">
+      <span>⚡ Si el canal ya fue rechazado antes, no hace falta re-agregar el bot.</span>
+    </footer>
+  </div>
+</details>
 
       <div class="cyber-card">
         <div class="card-head">
