@@ -5319,24 +5319,55 @@ document.addEventListener("click", (ev) => {
   }
 
   function ensureNodes() {
-    if (backdrop) return;
-    backdrop = document.createElement("div");
-    backdrop.style.cssText = "position:fixed;inset:0;z-index:9990;background:rgba(4,7,15,.72);";
-    spotlight = document.createElement("div");
-    spotlight.style.cssText = "position:fixed;z-index:9992;pointer-events:none;border-radius:16px;border:2px solid #00f5ff;box-shadow:0 0 0 9999px rgba(4,7,15,.78),0 0 24px rgba(0,245,255,.6);display:none;";
-    card = document.createElement("div");
-    card.style.cssText = "position:fixed;z-index:9995;width:min(350px,calc(100vw - 24px));border-radius:16px;padding:14px;background:#0b101e;border:1px solid rgba(0,245,255,.6);box-shadow:0 16px 40px rgba(0,0,0,.75);display:none;";
-    document.body.append(backdrop, spotlight, card);
+  if (backdrop) return;
 
-    card.addEventListener("click", (ev) => {
-      const btn = ev.target instanceof Element ? ev.target.closest("[data-act]") : null;
-      if (!btn) return;
-      const act = btn.getAttribute("data-act");
-      if (act === "next") next();
-      else if (act === "prev") prev();
-      else if (act === "done" || act === "skip") stop({ markDone: act === "done" });
-    });
-  }
+  backdrop = document.createElement("div");
+  backdrop.className = "lg-tour-backdrop";
+  backdrop.style.cssText = [
+    "position:fixed",
+    "inset:0",
+    "z-index:9990",
+    "background:rgba(4,7,15,.45)",
+    "display:none",
+  ].join(";");
+
+  spotlight = document.createElement("div");
+  spotlight.className = "lg-tour-spotlight";
+  spotlight.style.cssText = [
+    "position:fixed",
+    "z-index:9992",
+    "pointer-events:none",
+    "border-radius:16px",
+    "border:2px solid #00f5ff",
+    "box-shadow:0 0 0 9999px rgba(4,7,15,.68),0 0 24px rgba(0,245,255,.6)",
+    "display:none",
+  ].join(";");
+
+  card = document.createElement("div");
+  card.className = "lg-tour-card";
+  card.style.cssText = [
+    "position:fixed",
+    "z-index:10000",
+    "width:min(350px,calc(100vw - 24px))",
+    "border-radius:16px",
+    "padding:14px",
+    "background:#0b101e",
+    "border:1px solid rgba(0,245,255,.6)",
+    "box-shadow:0 16px 40px rgba(0,0,0,.75)",
+    "display:none",
+  ].join(";");
+
+  document.body.append(backdrop, spotlight, card);
+
+  card.addEventListener("click", (ev) => {
+    const btn = ev.target instanceof Element ? ev.target.closest("[data-act]") : null;
+    if (!btn) return;
+    const act = btn.getAttribute("data-act");
+    if (act === "next") next();
+    else if (act === "prev") prev();
+    else if (act === "done" || act === "skip") stop({ markDone: act === "done" });
+  });
+}
 
   function positionCard(selector) {
     const el = document.querySelector(selector);
