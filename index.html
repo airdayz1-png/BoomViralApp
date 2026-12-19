@@ -2491,6 +2491,9 @@
             url: API_ENDPOINT,
             method: "POST",
             contentType: "application/json",
+            headers: {
+              "x-telegram-init-data": initData,
+            },
             dataType: "json",
             data: JSON.stringify(Object.assign({ action, initData }, payload)),
             success: function (res) {
@@ -2523,7 +2526,7 @@
               }
               resolve(res);
             },
-            error: function (xhr) {
+            error: function (xhr, textStatus) {
               let parsed = xhr.responseJSON;
               if (!parsed && xhr.responseText) {
                 try {
@@ -2532,11 +2535,20 @@
                   parsed = null;
                 }
               }
-              const msg =
+              const statusCode = xhr && xhr.status ? xhr.status : 0;
+              const detail =
                 (parsed && (parsed.error || parsed.message)) ||
-                `Fallo de red (${xhr.status || "sin conexión"})`;
+                (xhr && xhr.responseText ? String(xhr.responseText).slice(0, 140) : "");
+              const msg = detail
+                ? `HTTP ${statusCode || textStatus}: ${detail}`
+                : `Fallo de red (${statusCode || textStatus || "sin conexión"})`;
               if (traceViews) {
-                console.error(`[API_ERR:${action}]`, { status: xhr.status, msg, parsed });
+                console.error(`[API_ERR:${action}]`, {
+                  status: statusCode,
+                  textStatus,
+                  msg,
+                  parsed,
+                });
               }
               reject(new Error(msg));
             },
