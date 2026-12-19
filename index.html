@@ -4747,10 +4747,10 @@ document.addEventListener("click", (ev) => {
 
   // Edita aquí fácilmente las categorías de los carruseles reemplazables:
   const DEFAULT_CAROUSELS = [
-    { selector: "#carousel-sponsored", variant: "hero", kind: "sponsored", category: "Patrocinados" },
-    { selector: "#carousel-cat-a",     variant: "glass", kind: "category",  category: "General" },
-    { selector: "#carousel-cat-b",     variant: "rail",  kind: "category",  category: "Tecnología" },
-  ];
+  { selector: "#carousel-sponsored", variant: "hero",  kind: "sponsored", category: "Patrocinados", includeExpired: true },
+  { selector: "#carousel-cat-a",     variant: "glass", kind: "category",  category: "Tecnología" },
+  { selector: "#carousel-cat-b",     variant: "rail",  kind: "category",  category: "General" },
+];
 
   let lastPool = [];
 
@@ -4805,14 +4805,16 @@ document.addEventListener("click", (ev) => {
     return Boolean(ch?.is_sponsored || ch?.isSponsored || st === "active" || st === "activo");
   }
 
-  function channelUrl(ch) {
-    const raw = String(ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? "").trim();
-    if (raw.startsWith("http")) return raw;
-    const u = String(ch?.usernameClean ?? ch?.username_clean ?? ch?.username ?? "")
-      .replace(/^@/, "")
-      .trim();
-    return u && !/^-?\d+$/.test(u) ? `https://t.me/${u}` : "";
-  }
+  function isSponsored(ch, { includeExpired = false } = {}) {
+  const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
+  if (!["active", "activo", "approved"].includes(st)) return false;
+  if (includeExpired) return true;
+
+  const now = Date.now();
+  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
+  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+  return startOk && endOk;
+}
 
   function actionsHtml(ch) {
     const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
@@ -4896,8 +4898,43 @@ document.addEventListener("click", (ev) => {
   }
 
   function fillSection(cfg, pool) {
-    const sec = document.querySelector(cfg.selector);
-    if (!sec) return;
+  const sec = document.querySelector(cfg.selector);
+  if (!sec) return;
+
+  const track = sec.querySelector(".lg-track");
+  if (!track) return;
+
+  const isSponsoredSec =
+    cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
+  const categoryName = String(cfg.category || "").trim();
+  const catKey = normCat(categoryName);
+  const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
+
+  if (!isSponsoredSec) {
+    sec.setAttribute("data-carousel-category", categoryName);
+    const labelEl = sec.querySelector(".lg-cat-label");
+    const moreBtn = sec.querySelector(".lg-carousel-more");
+    if (labelEl) labelEl.textContent = categoryName;
+    if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
+    track.setAttribute("aria-label", `Categoría ${categoryName}`);
+  } else {
+    track.setAttribute("aria-label", "Canales patrocinados");
+  }
+
+  const includeExpired = Boolean(cfg.includeExpired);
+  const items = (
+    isSponsoredSec
+      ? activePool.filter((ch) => isSponsored(ch, { includeExpired }))
+      : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
+  ).slice(0, MAX_PER_CAROUSEL);
+
+  if (!items.length) {
+    track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
+    return;
+  }
+
+  track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
+}
 
     const track = sec.querySelector(".lg-track");
     if (!track) return;
