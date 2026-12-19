@@ -4666,11 +4666,6 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
   };
 })();
 </script>
-<!-- 2. Botón sin onclick inline -->
-<button id="btn-activate-pro" type="button" class="btn-primary">
-  🚀 Activar PRO ahora
-</button>
-
 <!-- 3. Listener con respaldo -->
 <script>
 document.addEventListener("click", (ev) => {
@@ -5547,18 +5542,25 @@ document.addEventListener("click", (ev) => {
   }
 
   function hookTourCompletion() {
-    const tour = window.lgTour;
-    if (!tour || tour.__lgDoneHooked) return;
-    tour.__lgDoneHooked = true;
+  const tour = window.lgTour;
+  if (!tour || typeof tour.stop !== "function") return;
 
-    const origStop = tour.stop?.bind(tour);
+  if (!tour.__lgDoneHooked) {
+    tour.__lgDoneHooked = true;
+    const origStop = tour.stop.bind(tour);
+
     tour.stop = (opts = {}) => {
-      if (origStop) origStop(opts);
-      if (opts?.markDone) writeTourDone(true);
+      const result = origStop(opts);
+      if (opts && opts.markDone) {
+        writeTourDone(true);
+      }
+      return result;
     };
-    tour.isDone = readTourDone;
-    tour.setDone = (val) => writeTourDone(val, { silentHaptic: true });
   }
+
+  tour.isDone = readTourDone;
+  tour.setDone = (val) => writeTourDone(val, { silentHaptic: true });
+}
 
   document.addEventListener("click", (ev) => {
     const el = ev.target instanceof Element ? ev.target : null;
