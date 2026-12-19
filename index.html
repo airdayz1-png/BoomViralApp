@@ -3600,93 +3600,139 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         renderLoopItems();
       }
 
-      async function syncAll() {
-        try {
-          bootstrapState = await apiCall("bootstrap");
-          renderBootstrap();
-        } catch (err) {
-          toast(err.message, "err");
-        }
+     let syncInFlight = null;
+let directoryReqSeq = 0;
+
+async function syncAll({ showSuccessToast = false } = {}) {
+  if (syncInFlight) return syncInFlight;
+
+  syncInFlight = (async () => {
+    try {
+      const nextState = await apiCall("bootstrap");
+      bootstrapState = nextState;
+      window.bootstrapState = nextState;
+
+      renderBootstrap();
+      window.renderAllUserChannelsAside?.();
+      window.syncHudChannelsTotal?.();
+
+      if (typeof window.lgCarousels?.render === "function") {
+        window.lgCarousels.render();
       }
 
-      $("#btn-sync").on("click", function () {
-        toast("Sincronizando núcleo...", "info");
-        syncAll();
-      });
-
-      $("#btn-claim-bonus").on("click", async function () {
-        try {
-          const res = await apiCall("miniapp_claim_daily_bonus");
-          toast(res.message || "¡Bono acreditado!", "ok");
-          await syncAll();
-        } catch (err) {
-          toast(err.message, "err");
-        }
-      });
-
-      $("#dir-chips").on("click", ".cyber-chip", function () {
-        currentCategory = String($(this).data("cat") || "__ALL__");
-        renderBootstrap();
-        loadDirectory();
-      });
-
-      $("#dir-search").on("input", function () {
-        clearTimeout(searchDebounce);
-        searchDebounce = setTimeout(loadDirectory, 250);
-      });
-
-      function renderFavoritesList() {
-        const $list = $("#fav-results");
-        const q = String($("#fav-search").val() || "").trim().toLowerCase();
-
-        const filtered = cachedFavorites.filter((ch) => {
-          if (!q) return true;
-          const hay = `${ch.title} ${ch.usernameClean} ${ch.category} ${ch.description}`.toLowerCase();
-          return hay.includes(q);
-        });
-
-        if (!filtered.length) {
-          $list.html(
-            '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
-          );
-          return;
-        }
-
-        $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
+      if (showSuccessToast) {
+        toast("Núcleo sincronizado", "ok");
       }
+      return nextState;
+    } catch (err) {
+      toast(err?.message || "Error al sincronizar", "err");
+      return null;
+    } finally {
+      syncInFlight = null;
+    }
+  })();
 
-      async function loadFavorites() {
-        const $list = $("#fav-results");
-        $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
+  return syncInFlight;
+}
 
-        try {
-          const res = await apiCall("list_favorites", {});
-          const rawList = Array.isArray(res.items)
-            ? res.items
-            : Array.isArray(res.favorites)
-              ? res.favorites
-              : Array.isArray(res.channels)
-                ? res.channels
-                : [];
+$("#btn-sync").on("click", function () {
+  toast("Sincronizando núcleo...", "info");
+  syncAll({ showSuccessToast: true });
+});
 
-          cachedFavorites = rawList.map((item) => {
-            const norm = normalizeChannel(item);
-            norm.is_favorite = true;
-            return norm;
-          });
+$("#btn-claim-bonus").on("click", async function () {
+  const $btn = $(this).prop("disabled", true);
+  try {
+    const res = await apiCall("miniapp_claim_daily_bonus");
+    toast(res.message || "¡Bono acreditado!", "ok");
+    await syncAll();
+  } catch (err) {
+    toast(err.message, "err");
+    $btn.prop("disabled", false);
+  }
+});
 
-          favoriteIds = new Set(
-            cachedFavorites.map((c) => String(c.submissionId)).filter(Boolean)
-          );
+$("#dir-chips").on("click", ".cyber-chip", function () {
+  currentCategory = String($(this).data("cat") || "__ALL__");
+  $("#dir-chips .cyber-chip").removeClass("active");
+  $(this).addClass("active");
+  loadDirectory();
+});
 
-          renderFavoritesList();
-        } catch (err) {
-          $list.html(
-            `<p class="dim-note">Error cargando favoritos: ${escapeText(err.message)}</p>`
-          );
-        }
-      }
+$("#dir-search").on("input", function () {
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(loadDirectory, 250);
+});
 
+function favoriteKeyOf(ch) {
+  if (!ch || typeof ch !== "object") return "";
+  const subId = String(ch.submissionId ?? ch.submission_id ?? "").trim();
+  if (subId && subId !== "0") return `sub:${subId}`;
+  const chId = String(ch.channelId ?? ch.channel_id ?? "").trim();
+  if (chId) return `ch:${chId}`;
+  const user = String(ch.usernameClean ?? ch.username_clean ?? ch.username ?? "")
+    .replace(/^@/, "")
+    .trim()
+    .toLowerCase();
+  return user ? `u:${user}` : "";
+}
+
+function renderFavoritesList() {
+  const $list = $("#fav-results");
+  const q = String($("#fav-search").val() || "").trim().toLowerCase();
+
+  const filtered = cachedFavorites.filter((ch) => {
+    if (!q) return true;
+    const hay = `${ch.title || ""} ${ch.usernameClean || ""} ${ch.category || ""} ${ch.description || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    $list.html(
+      '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
+    );
+    return;
+  }
+
+  $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
+}
+
+async function loadFavorites() {
+  const $list = $("#fav-results");
+  $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
+
+  try {
+    const res = await apiCall("list_favorites", {});
+    const rawList = Array.isArray(res.items)
+      ? res.items
+      : Array.isArray(res.favorites)
+        ? res.favorites
+        : Array.isArray(res.channels)
+          ? res.channels
+          : [];
+
+    cachedFavorites = rawList.map((item) => {
+      const norm = normalizeChannel(item);
+      norm.is_favorite = true;
+      return norm;
+    });
+
+    const nextIds = new Set();
+    cachedFavorites.forEach((c) => {
+      if (c.submissionId) nextIds.add(String(c.submissionId));
+      const fk = favoriteKeyOf(c);
+      if (fk) nextIds.add(fk);
+    });
+    favoriteIds = nextIds;
+
+    renderFavoritesList();
+  } catch (err) {
+    $list.html(
+      `<p class="dim-note">Error cargando favoritos: ${escapeText(err?.message || "Error")}</p>`
+    );
+  }
+} 
+        
       async function toggleFavorite(submissionId) {
         const cleanId = Number(submissionId);
         if (!Number.isFinite(cleanId) || cleanId <= 0) {
