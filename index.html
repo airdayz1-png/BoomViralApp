@@ -3991,23 +3991,11 @@ function isChannelSponsored(ch) {
   const $form = $(this);
   const $btn = $("#btn-create-loop").prop("disabled", true);
 
-  const safeCleanHtml = (val) =>
-    typeof cleanTgHtml === "function" ? cleanTgHtml(val) : String(val || "");
-
-  const isValidHttpUrl = (raw) => {
-    try {
-      const parsed = new URL(String(raw || "").trim());
-      return parsed.protocol === "http:" || parsed.protocol === "https:";
-    } catch {
-      return false;
-    }
-  };
-
   try {
     const rawEditId =
-      $("#loop-edit-id").val() ??
-      $form.attr("data-edit-id") ??
-      (typeof editId !== "undefined" ? editId : "") ??
+      $("#loop-edit-id").val() ||
+      $form.attr("data-edit-id") ||
+      (typeof editId !== "undefined" ? editId : "") ||
       "";
     const editIdTrimmed = String(rawEditId).trim();
     const hasValidEditId =
@@ -4016,64 +4004,41 @@ function isChannelSponsored(ch) {
       editIdTrimmed.toLowerCase() !== "null" &&
       editIdTrimmed.toLowerCase() !== "undefined";
 
-    const rawTitle = safeCleanHtml($("#loop-title").val() || "");
-    const bodyText = safeCleanHtml($("#loop-body").val() || "").trim();
+    const rawTitle = cleanTgHtml($("#loop-title").val() || "");
+    const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
     if (!bodyText) {
       throw new Error("Escribe el contenido del Post LOOP.");
     }
 
     const buttonText = String($("#loop-btn-text").val() || "").trim();
     const buttonUrl = String($("#loop-btn-url").val() || "").trim();
+    const validButtonUrl = /^https?:\/\//i.test(buttonUrl);
     const buttonsJson =
-      buttonText && isValidHttpUrl(buttonUrl)
-        ? [{ text: buttonText.slice(0, 64), url: buttonUrl }]
-        : [];
+      buttonText && validButtonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
 
-    const planInfo =
-      typeof getPlanInfo === "function"
-        ? getPlanInfo()
-        : { isVip: false, maxChannels: 1 };
+    const planInfo = typeof getPlanInfo === "function" ? getPlanInfo() : { isVip: false, maxChannels: 1 };
     const isVip = Boolean(planInfo?.isVip);
     const maxChannels = Math.max(1, Number(planInfo?.maxChannels || 1));
 
-    const rawTargets =
-      typeof getSelectedTargetChatIds === "function"
-        ? getSelectedTargetChatIds()
-        : [];
+    const rawTargets = typeof getSelectedTargetChatIds === "function" ? getSelectedTargetChatIds() : [];
     const targetChatIds = Array.from(
-      new Set(
-        (Array.isArray(rawTargets) ? rawTargets : [])
-          .map(Number)
-          .filter(Number.isFinite)
-      )
+      new Set((Array.isArray(rawTargets) ? rawTargets : []).map(Number).filter(Number.isFinite))
     ).slice(0, maxChannels);
 
-    const mediaTypeRaw = String($("#loop-media-type").val() || "none");
-    const mediaTypeVal = ["photo", "video", "animation", "document"].includes(mediaTypeRaw)
-      ? mediaTypeRaw
-      : "none";
+    const mediaTypeVal = String($("#loop-media-type").val() || "none");
     const mediaRef = String($("#loop-media-url").val() || "").trim();
-    const isUrl = mediaTypeVal !== "none" && isValidHttpUrl(mediaRef);
+    const isUrl = /^https?:\/\//i.test(mediaRef);
 
     const starsChecked = isVip && Boolean($("#loop-stars-enabled").is(":checked"));
     const starsPrice = starsChecked
-      ? Math.max(1, Math.min(2500, Math.trunc(Number($("#loop-stars-price").val() || 1) || 1)))
+      ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
       : 0;
 
     const loopMode = String($("#loop-mode").val() || "daily_count");
-    const dailyRepeats = Math.max(
-      1,
-      Math.min(24, Math.trunc(Number($("#loop-daily").val() || 1) || 1))
-    );
-    const intervalHours = Math.max(
-      1,
-      Math.min(168, Math.trunc(Number($("#loop-hours").val() || 12) || 12))
-    );
-    const pinHours = Math.max(0, Math.trunc(Number($("#loop-pin-hours").val() || 0) || 0));
-    const deleteAfterHours = Math.max(
-      0,
-      Math.trunc(Number($("#loop-delete-hours").val() || 0) || 0)
-    );
+    const dailyRepeats = Math.max(1, Math.min(24, Number($("#loop-daily").val() || 1) || 1));
+    const intervalHours = Math.max(1, Math.min(168, Number($("#loop-hours").val() || 12) || 12));
+    const pinHours = Math.max(0, Number($("#loop-pin-hours").val() || 0) || 0);
+    const deleteAfterHours = Math.max(0, Number($("#loop-delete-hours").val() || 0) || 0);
 
     const payload = {
       title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
@@ -4085,10 +4050,9 @@ function isChannelSponsored(ch) {
       buttons_json: buttonsJson,
       target_chat_ids: targetChatIds,
       media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
-      media_file_url: isUrl ? mediaRef : null,
+      media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
       media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
-      has_spoiler:
-        mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
+      has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
       pin_hours: pinHours,
       delete_after_hours: deleteAfterHours,
       advanced_opts: {
@@ -4100,12 +4064,11 @@ function isChannelSponsored(ch) {
     };
 
     if (hasValidEditId) {
+      payload.post_id = editIdTrimmed;
       const numericId = Number(editIdTrimmed);
-      if (Number.isInteger(numericId) && numericId > 0) {
+      if (Number.isFinite(numericId) && numericId > 0) {
         payload.id = numericId;
         payload.post_id = numericId;
-      } else {
-        payload.post_id = editIdTrimmed;
       }
     }
 
@@ -4125,18 +4088,6 @@ function isChannelSponsored(ch) {
     } else if (typeof renderLoopPosts === "function") {
       renderLoopPosts(res);
     }
-
-    if (typeof syncAll === "function") {
-      await syncAll();
-    }
-    if (typeof renderLoopItems === "function") {
-      renderLoopItems();
-    }
-
-    this.reset();
-    $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
-    $("#wrap-daily").show();
-    $btn.text("🚀 ACTIVAR POST LOOP");
 
     if (typeof toast === "function") {
       toast(hasValidEditId ? "Post LOOP actualizado." : "Post LOOP creado.", "ok");
