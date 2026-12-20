@@ -4935,40 +4935,6 @@ document.addEventListener("click", (ev) => {
 </script>
 
 <script>
-(() => {
-  const PLAN_KEY = "lg_user_plan";
-  const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
-  const NOTICE_CLASS = "lg-ad-pro-notice";
-
-  function detectIsPro() {
-    // 1. Si existe bootstrapState en el ámbito global/cerrado, prioriza is_vip del servidor
-    if (typeof window.__LG_IS_VIP__ === "boolean") {
-      return window.__LG_IS_VIP__;
-    }
-    // 2. Fallback al badge ya pintado en cabecera
-    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
-    if (badgeText.includes("PRO") || badgeText.includes("VIP")) {
-      return true;
-    }
-    // 3. Caché local
-    return localStorage.getItem(PLAN_KEY) === "pro";
-  }
-
-  function ensureProNotice(adEl) {
-    let next = adEl.nextElementSibling;
-    if (next && next.classList.contains(NOTICE_CLASS)) return next;
-
-    const placement = adEl.getAttribute("data-ad-placement") || adEl.id || "slot";
-    const notice = document.createElement("div");
-    notice.className = NOTICE_CLASS;
-    notice.setAttribute("data-for-placement", placement);
-    notice.innerHTML = `
-      <span>✨ <strong>No ves el anuncio porque eres PRO</strong></span>
-      <span style="opacity:0.7;">${placement}</span>
-    `;
-    adEl.insertAdjacentElement("afterend", notice);
-    return notice;
-  }
 
   function syncPlanAndAds(forceIsPro) {
     const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
@@ -5061,6 +5027,7 @@ document.addEventListener("click", (ev) => {
   window.syncPlanAndAds = syncPlanAndAds;
   syncPlanAndAds();
 })();
+  
 </script>
   
   <script>
