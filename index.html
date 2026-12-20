@@ -1719,6 +1719,102 @@
     box-shadow: 0 0 2px currentColor;
   }
 }
+    /* Botón compacto en HUD (Saldo / Plan / Acciones rápidas) */
+.hud-mini-btn,
+[data-deeplink].hud-mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 208, 0, 0.55);
+  background: rgba(255, 208, 0, 0.12);
+  color: var(--neon-gold, #ffd000);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.hud-mini-btn:hover,
+[data-deeplink].hud-mini-btn:hover {
+  background: rgba(255, 208, 0, 0.22);
+  border-color: var(--neon-gold, #ffd000);
+  box-shadow: 0 0 12px rgba(255, 208, 0, 0.38);
+  transform: translateY(-1px);
+}
+
+.hud-mini-btn:active,
+[data-deeplink].hud-mini-btn:active {
+  transform: scale(0.96);
+}
+
+.hud-mini-btn:focus-visible,
+[data-deeplink].hud-mini-btn:focus-visible {
+  outline: 2px solid var(--neon-cyan, #00f5ff);
+  outline-offset: 2px;
+}
+
+/* Estilo base para cualquier [data-deeplink] fuera del HUD */
+[data-deeplink]:not(.hud-mini-btn) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.12s ease, box-shadow 0.18s ease, filter 0.18s ease;
+}
+
+[data-deeplink]:not(.hud-mini-btn):hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 14px rgba(0, 245, 255, 0.25);
+}
+
+[data-deeplink]:not(.hud-mini-btn):focus-visible {
+  outline: 2px solid var(--neon-cyan, #00f5ff);
+  outline-offset: 2px;
+}
+
+/* Variantes semánticas opcionales */
+.hud-mini-btn--cyan,
+[data-deeplink="pro"].hud-mini-btn {
+  border-color: rgba(0, 245, 255, 0.6);
+  background: rgba(0, 245, 255, 0.12);
+  color: var(--neon-cyan, #00f5ff);
+}
+
+.hud-mini-btn--cyan:hover,
+[data-deeplink="pro"].hud-mini-btn:hover {
+  background: rgba(0, 245, 255, 0.22);
+  border-color: var(--neon-cyan, #00f5ff);
+  box-shadow: 0 0 14px rgba(0, 245, 255, 0.4);
+}
+
+/* Ocultación limpia según plan (compatible con tu JS y con body[data-plan="free|pro"]) */
+body:not([data-plan="pro"]) [data-only-pro],
+body.is-plan-free [data-only-pro] {
+  display: none !important;
+}
+
+body[data-plan="pro"] [data-only-free],
+body.is-plan-pro [data-only-free] {
+  display: none !important;
+}
+
+/* Si el JS oculta con [hidden], respetarlo siempre */
+[data-deeplink][hidden],
+.hud-mini-btn[hidden] {
+  display: none !important;
+}
+
   </style>
 </head>
 <body>
