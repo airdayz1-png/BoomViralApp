@@ -3986,28 +3986,16 @@ function isChannelSponsored(ch) {
 
         window.renderLoopItems = renderLoopItems;
 
-     $("#form-create-loop").on("submit", async function (e) {
+       $("#form-create-loop").on("submit", async function (e) {
   e.preventDefault();
   const $form = $(this);
   const $btn = $("#btn-create-loop").prop("disabled", true);
 
-  const safeCleanHtml = (val) =>
-    typeof cleanTgHtml === "function" ? cleanTgHtml(val) : String(val || "");
-
-  const isValidHttpUrl = (raw) => {
-    try {
-      const parsed = new URL(String(raw || "").trim());
-      return parsed.protocol === "http:" || parsed.protocol === "https:";
-    } catch {
-      return false;
-    }
-  };
-
   try {
     const rawEditId =
-      $("#loop-edit-id").val() ??
-      $form.attr("data-edit-id") ??
-      (typeof editId !== "undefined" ? editId : "") ??
+      $("#loop-edit-id").val() ||
+      $form.attr("data-edit-id") ||
+      (typeof editId !== "undefined" ? editId : "") ||
       "";
     const editIdTrimmed = String(rawEditId).trim();
     const hasValidEditId =
@@ -4016,64 +4004,41 @@ function isChannelSponsored(ch) {
       editIdTrimmed.toLowerCase() !== "null" &&
       editIdTrimmed.toLowerCase() !== "undefined";
 
-    const rawTitle = safeCleanHtml($("#loop-title").val() || "");
-    const bodyText = safeCleanHtml($("#loop-body").val() || "").trim();
+    const rawTitle = cleanTgHtml($("#loop-title").val() || "");
+    const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
     if (!bodyText) {
       throw new Error("Escribe el contenido del Post LOOP.");
     }
 
     const buttonText = String($("#loop-btn-text").val() || "").trim();
     const buttonUrl = String($("#loop-btn-url").val() || "").trim();
+    const validButtonUrl = /^https?:\/\//i.test(buttonUrl);
     const buttonsJson =
-      buttonText && isValidHttpUrl(buttonUrl)
-        ? [{ text: buttonText.slice(0, 64), url: buttonUrl }]
-        : [];
+      buttonText && validButtonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
 
-    const planInfo =
-      typeof getPlanInfo === "function"
-        ? getPlanInfo()
-        : { isVip: false, maxChannels: 1 };
+    const planInfo = typeof getPlanInfo === "function" ? getPlanInfo() : { isVip: false, maxChannels: 1 };
     const isVip = Boolean(planInfo?.isVip);
     const maxChannels = Math.max(1, Number(planInfo?.maxChannels || 1));
 
-    const rawTargets =
-      typeof getSelectedTargetChatIds === "function"
-        ? getSelectedTargetChatIds()
-        : [];
+    const rawTargets = typeof getSelectedTargetChatIds === "function" ? getSelectedTargetChatIds() : [];
     const targetChatIds = Array.from(
-      new Set(
-        (Array.isArray(rawTargets) ? rawTargets : [])
-          .map(Number)
-          .filter(Number.isFinite)
-      )
+      new Set((Array.isArray(rawTargets) ? rawTargets : []).map(Number).filter(Number.isFinite))
     ).slice(0, maxChannels);
 
-    const mediaTypeRaw = String($("#loop-media-type").val() || "none");
-    const mediaTypeVal = ["photo", "video", "animation", "document"].includes(mediaTypeRaw)
-      ? mediaTypeRaw
-      : "none";
+    const mediaTypeVal = String($("#loop-media-type").val() || "none");
     const mediaRef = String($("#loop-media-url").val() || "").trim();
-    const isUrl = mediaTypeVal !== "none" && isValidHttpUrl(mediaRef);
+    const isUrl = /^https?:\/\//i.test(mediaRef);
 
     const starsChecked = isVip && Boolean($("#loop-stars-enabled").is(":checked"));
     const starsPrice = starsChecked
-      ? Math.max(1, Math.min(2500, Math.trunc(Number($("#loop-stars-price").val() || 1) || 1)))
+      ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
       : 0;
 
     const loopMode = String($("#loop-mode").val() || "daily_count");
-    const dailyRepeats = Math.max(
-      1,
-      Math.min(24, Math.trunc(Number($("#loop-daily").val() || 1) || 1))
-    );
-    const intervalHours = Math.max(
-      1,
-      Math.min(168, Math.trunc(Number($("#loop-hours").val() || 12) || 12))
-    );
-    const pinHours = Math.max(0, Math.trunc(Number($("#loop-pin-hours").val() || 0) || 0));
-    const deleteAfterHours = Math.max(
-      0,
-      Math.trunc(Number($("#loop-delete-hours").val() || 0) || 0)
-    );
+    const dailyRepeats = Math.max(1, Math.min(24, Number($("#loop-daily").val() || 1) || 1));
+    const intervalHours = Math.max(1, Math.min(168, Number($("#loop-hours").val() || 12) || 12));
+    const pinHours = Math.max(0, Number($("#loop-pin-hours").val() || 0) || 0);
+    const deleteAfterHours = Math.max(0, Number($("#loop-delete-hours").val() || 0) || 0);
 
     const payload = {
       title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
@@ -4085,10 +4050,9 @@ function isChannelSponsored(ch) {
       buttons_json: buttonsJson,
       target_chat_ids: targetChatIds,
       media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
-      media_file_url: isUrl ? mediaRef : null,
+      media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
       media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
-      has_spoiler:
-        mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
+      has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
       pin_hours: pinHours,
       delete_after_hours: deleteAfterHours,
       advanced_opts: {
@@ -4100,12 +4064,11 @@ function isChannelSponsored(ch) {
     };
 
     if (hasValidEditId) {
+      payload.post_id = editIdTrimmed;
       const numericId = Number(editIdTrimmed);
-      if (Number.isInteger(numericId) && numericId > 0) {
+      if (Number.isFinite(numericId) && numericId > 0) {
         payload.id = numericId;
         payload.post_id = numericId;
-      } else {
-        payload.post_id = editIdTrimmed;
       }
     }
 
@@ -4116,16 +4079,9 @@ function isChannelSponsored(ch) {
 
     const res = await apiCall(actionName, payload);
 
-    const isEditing = Boolean(hasValidEditId);
-    toast(isEditing ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
-
-    this.reset();
     $("#loop-edit-id").val("");
-    $("#form-create-loop").removeAttr("data-edit-id");
+    $form.removeAttr("data-edit-id");
     if (typeof editId !== "undefined") editId = null;
-    $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
-    $("#wrap-daily").show();
-    $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
 
     if (typeof loadLoopPosts === "function") {
       await loadLoopPosts();
@@ -4133,129 +4089,150 @@ function isChannelSponsored(ch) {
       renderLoopPosts(res);
     }
 
-    if (typeof syncAll === "function") await syncAll();
-    renderLoopItems();
+    if (typeof toast === "function") {
+      toast(hasValidEditId ? "Post LOOP actualizado." : "Post LOOP creado.", "ok");
+    }
   } catch (err) {
-    toast(err?.message || "No se pudo guardar el Post LOOP.", "err");
+    const msg = err && err.message ? err.message : "No se pudo guardar el Post LOOP.";
+    if (typeof toast === "function") {
+      toast(msg, "err");
+    } else {
+      console.error(msg);
+    }
   } finally {
     $btn.prop("disabled", false);
   }
 });
 
-$("#loop-list").on("click", ".btn-loop-toggle", async function () {
-  const $btn = $(this);
-  const id = $btn.data("id");
-  if (!id || $btn.prop("disabled")) return;
+            toast(editId ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
+            this.reset();
+            $("#loop-edit-id").val("");
+            $("#loop-cancel-edit, #loop-media-fields, #loop-stars-price-wrap, #wrap-hours").hide();
+            $("#wrap-daily").show();
+            $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
 
-  $btn.prop("disabled", true);
-  try {
-    const res = await apiCall(LOOP_API.toggle, { post_id: id });
-    toast(res?.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
-    if (typeof syncAll === "function") await syncAll();
-    renderLoopItems();
-  } catch (err) {
-    toast(err.message, "err");
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-$("#loop-list").on("click", ".btn-loop-publish-now", async function () {
-  const $btn = $(this);
-  const id = $btn.data("id");
-  if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-toggle", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-  $btn.prop("disabled", true);
-  try {
-    await apiCall(LOOP_API.publishNow, { post_id: id });
-    toast("Publicado ahora en los canales del bucle", "ok");
-    if (typeof syncAll === "function") await syncAll();
-    renderLoopItems();
-  } catch (err) {
-    toast(err.message, "err");
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+          $btn.prop("disabled", true);
+          try {
+            const res = await apiCall(LOOP_API.toggle, { post_id: id });
+            toast(res?.is_active ? "Post LOOP activado" : "Post LOOP pausado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-$("#loop-list").on("click", ".btn-loop-edit", function () {
-  const id = String($(this).data("id") || "");
-  const post = getLoopPostsRaw().map(normalizeLoopPost).find((p) => String(p.id) === id);
-  if (!post) return;
+        $("#loop-list").on("click", ".btn-loop-publish-now", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-  $("#loop-edit-id").val(post.id);
-  $("#form-create-loop").attr("data-edit-id", post.id);
-  if (typeof editId !== "undefined") editId = String(post.id);
-  $("#loop-title").val(post.title);
-  $("#loop-body").val(post.body_text);
-  $("#loop-mode").val(post.loop_mode || "daily_count").trigger("change");
-  $("#loop-daily").val(post.daily_repeats || 1);
-  $("#loop-hours").val(post.interval_hours || 12);
-  $("#loop-media-type").val(post.media_type || "none").trigger("change");
-  $("#loop-media-url").val(post.media_file_url || post.media_file_id || "");
-  $("#loop-media-spoiler").prop("checked", post.has_spoiler);
-  $("#loop-pin-hours").val(post.pin_hours || 0);
-  $("#loop-delete-hours").val(post.delete_after_hours || 0);
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.publishNow, { post_id: id });
+            toast("Publicado ahora en los canales del bucle", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  const firstBtn = post.buttons_json[0] || {};
-  $("#loop-btn-text").val(firstBtn.text || "");
-  $("#loop-btn-url").val(firstBtn.url || "");
+        $("#loop-list").on("click", ".btn-loop-edit", function () {
+          const id = String($(this).data("id") || "");
+          const post = getLoopPostsRaw().map(normalizeLoopPost).find((p) => String(p.id) === id);
+          if (!post) return;
 
-  const { isVip } = getPlanInfo();
-  $("#loop-stars-enabled")
-    .prop("checked", isVip && post.stars_price > 0)
-    .trigger("change");
-  if (post.stars_price > 0) $("#loop-stars-price").val(post.stars_price);
+          $("#loop-edit-id").val(post.id);
+          $("#loop-title").val(post.title);
+          $("#loop-body").val(post.body_text);
+          $("#loop-mode").val(post.loop_mode || "daily_count").trigger("change");
+          $("#loop-daily").val(post.daily_repeats || 1);
+          $("#loop-hours").val(post.interval_hours || 12);
+          $("#loop-media-type").val(post.media_type || "none").trigger("change");
+          $("#loop-media-url").val(post.media_file_url || post.media_file_id || "");
+          $("#loop-media-spoiler").prop("checked", post.has_spoiler);
+          $("#loop-pin-hours").val(post.pin_hours || 0);
+          $("#loop-delete-hours").val(post.delete_after_hours || 0);
 
-  if (typeof renderLoopChannelPicker === "function") {
-    renderLoopChannelPicker(post.target_chat_ids);
-  }
-  if (typeof renderLoopPreview === "function") {
-    renderLoopPreview();
-  }
+          const firstBtn = post.buttons_json[0] || {};
+          $("#loop-btn-text").val(firstBtn.text || "");
+          $("#loop-btn-url").val(firstBtn.url || "");
 
-  $("#loop-cancel-edit").show();
-  $("#btn-create-loop").text("💾 GUARDAR CAMBIOS");
-  document.getElementById("form-create-loop")?.scrollIntoView({ behavior: "smooth", block: "start" });
-});
+          const { isVip } = getPlanInfo();
+          $("#loop-stars-enabled")
+            .prop("checked", isVip && post.stars_price > 0)
+            .trigger("change");
+          if (post.stars_price > 0) $("#loop-stars-price").val(post.stars_price);
 
-$("#loop-list").on("click", ".btn-loop-reach", async function () {
-  const $btn = $(this);
-  const id = $btn.data("id");
-  if (!id || $btn.prop("disabled")) return;
+          if (typeof renderLoopChannelPicker === "function") {
+            renderLoopChannelPicker(post.target_chat_ids);
+          }
+          if (typeof renderLoopPreview === "function") {
+            renderLoopPreview();
+          }
 
-  $btn.prop("disabled", true);
-  try {
-    await apiCall(LOOP_API.measureReach, { post_id: id });
-    toast("Alcance actualizado", "ok");
-    if (typeof syncAll === "function") await syncAll();
-    renderLoopItems();
-  } catch (err) {
-    toast(err.message, "err");
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+          $("#loop-cancel-edit").show();
+          $("#btn-create-loop").text("💾 GUARDAR CAMBIOS");
+          document.getElementById("form-create-loop")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
 
-$("#loop-list").on("click", ".btn-loop-delete", async function () {
-  const $btn = $(this);
-  const id = $btn.data("id");
-  if (!id || $btn.prop("disabled")) return;
+        $("#loop-list").on("click", ".btn-loop-reach", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
 
-  if (!window.confirm(`¿Eliminar el Post LOOP #${id}? Esta acción no se puede deshacer.`)) return;
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.measureReach, { post_id: id });
+            toast("Alcance actualizado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
 
-  $btn.prop("disabled", true);
-  try {
-    await apiCall(LOOP_API.deletePost, { post_id: id });
-    toast("Post LOOP eliminado", "ok");
-    if (typeof syncAll === "function") await syncAll();
-    renderLoopItems();
-  } catch (err) {
-    toast(err.message, "err");
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+        $("#loop-list").on("click", ".btn-loop-delete", async function () {
+          const $btn = $(this);
+          const id = $btn.data("id");
+          if (!id || $btn.prop("disabled")) return;
+
+          if (!window.confirm(`¿Eliminar el Post LOOP #${id}? Esta acción no se puede deshacer.`)) return;
+
+          $btn.prop("disabled", true);
+          try {
+            await apiCall(LOOP_API.deletePost, { post_id: id });
+            toast("Post LOOP eliminado", "ok");
+            if (typeof syncAll === "function") await syncAll();
+            renderLoopItems();
+          } catch (err) {
+            toast(err.message, "err");
+          } finally {
+            $btn.prop("disabled", false);
+          }
+        });
+      })();
 
       async function bootMiniApp() {
         if (typeof window.limpiarDemo3Movil === "function") {
