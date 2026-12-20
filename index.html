@@ -6254,7 +6254,7 @@ if (document.readyState === "loading") {
   if (!el) return;
 
   const startedAt = Date.now();
-  const MIN_SHOW_MS = 950;
+  const MIN_SHOW_MS = 3500; // antes 950: duración mínima visible
   let closed = false;
 
   function setProgress(pct, msg) {
@@ -6262,10 +6262,10 @@ if (document.readyState === "loading") {
     if (statusEl && msg) statusEl.textContent = msg;
   }
 
-  // Avance suave mientras cargan bootstrap y directorio
-  setProgress(32, "SINCRONIZANDO NÚCLEO...");
-  const t1 = setTimeout(() => setProgress(64, "CARGANDO RED DE CANALES..."), 380);
-  const t2 = setTimeout(() => setProgress(86, "PREPARANDO INTERFAZ..."), 720);
+  // Escalonado repartido dentro de la ventana de carga
+  setProgress(28, "SINCRONIZANDO NÚCLEO...");
+  const t1 = setTimeout(() => setProgress(55, "CARGANDO RED DE CANALES..."), 550);
+  const t2 = setTimeout(() => setProgress(82, "PREPARANDO INTERFAZ..."), 1250);
 
   function hideLoader() {
     if (closed) return;
@@ -6288,10 +6288,11 @@ if (document.readyState === "loading") {
 
   window.lgBootLoader = { setProgress, hide: hideLoader };
 
-  // Cierre automático cuando termine load + margen de seguridad (nunca se queda colgado)
-  window.addEventListener("load", () => setTimeout(hideLoader, 350), { once: true });
-  setTimeout(hideLoader, 6500);
+  // Deja un margen mayor que MIN_SHOW_MS si la red responde rápido
+  window.addEventListener("load", () => setTimeout(hideLoader, 900), { once: true });
+  setTimeout(hideLoader, 8000);
 })();
+
 </script>
 
 </body>
