@@ -3986,123 +3986,54 @@ function isChannelSponsored(ch) {
 
         window.renderLoopItems = renderLoopItems;
 
-       $("#form-create-loop").on("submit", async function (e) {
-  e.preventDefault();
-  const $form = $(this);
-  const $btn = $("#btn-create-loop").prop("disabled", true);
+        $("#form-create-loop").on("submit", async function (e) {
+          e.preventDefault();
+          const $btn = $("#btn-create-loop").prop("disabled", true);
 
-  try {
-    const rawEditId =
-      $("#loop-edit-id").val() ||
-      $form.attr("data-edit-id") ||
-      (typeof editId !== "undefined" ? editId : "") ||
-      "";
-    const editIdTrimmed = String(rawEditId).trim();
-    const hasValidEditId =
-      editIdTrimmed !== "" &&
-      editIdTrimmed !== "0" &&
-      editIdTrimmed.toLowerCase() !== "null" &&
-      editIdTrimmed.toLowerCase() !== "undefined";
+          try {
+            const editId = String($("#loop-edit-id").val() || "").trim();
+            const rawTitle = cleanTgHtml($("#loop-title").val() || "");
+            const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
+            if (!bodyText) throw new Error("Escribe el contenido del Post LOOP.");
 
-    const rawTitle = cleanTgHtml($("#loop-title").val() || "");
-    const bodyText = cleanTgHtml($("#loop-body").val() || "").trim();
-    if (!bodyText) {
-      throw new Error("Escribe el contenido del Post LOOP.");
-    }
+            const buttonText = String($("#loop-btn-text").val() || "").trim();
+            const buttonUrl = String($("#loop-btn-url").val() || "").trim();
+            const buttonsJson = buttonText && buttonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
 
-    const buttonText = String($("#loop-btn-text").val() || "").trim();
-    const buttonUrl = String($("#loop-btn-url").val() || "").trim();
-    const validButtonUrl = /^https?:\/\//i.test(buttonUrl);
-    const buttonsJson =
-      buttonText && validButtonUrl ? [{ text: buttonText, url: buttonUrl }] : [];
+            const { isVip, maxChannels } = getPlanInfo();
+            const targetChatIds = getSelectedTargetChatIds().slice(0, maxChannels);
 
-    const planInfo = typeof getPlanInfo === "function" ? getPlanInfo() : { isVip: false, maxChannels: 1 };
-    const isVip = Boolean(planInfo?.isVip);
-    const maxChannels = Math.max(1, Number(planInfo?.maxChannels || 1));
+            const mediaTypeVal = String($("#loop-media-type").val() || "none");
+            const mediaRef = String($("#loop-media-url").val() || "").trim();
+            const isUrl = /^https?:\/\//i.test(mediaRef);
 
-    const rawTargets = typeof getSelectedTargetChatIds === "function" ? getSelectedTargetChatIds() : [];
-    const targetChatIds = Array.from(
-      new Set((Array.isArray(rawTargets) ? rawTargets : []).map(Number).filter(Number.isFinite))
-    ).slice(0, maxChannels);
+            const starsChecked = isVip && $("#loop-stars-enabled").is(":checked");
+            const starsPrice = starsChecked
+              ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
+              : 0;
 
-    const mediaTypeVal = String($("#loop-media-type").val() || "none");
-    const mediaRef = String($("#loop-media-url").val() || "").trim();
-    const isUrl = /^https?:\/\//i.test(mediaRef);
+            const payload = {
+              ...(editId ? { post_id: editId } : {}),
+              title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
+              body_text: bodyText,
+              parse_mode: "HTML",
+              loop_mode: $("#loop-mode").val() || "daily_count",
+              daily_repeats: Number($("#loop-daily").val() || 1),
+              interval_hours: Number($("#loop-hours").val() || 12),
+              buttons_json: buttonsJson,
+              target_chat_ids: targetChatIds,
+              media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
+              media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
+              media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
+              has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
+              pin_hours: Math.max(0, Number($("#loop-pin-hours").val() || 0)),
+              delete_after_hours: Math.max(0, Number($("#loop-delete-hours").val() || 0)),
+              advanced_opts: { stars_enabled: starsChecked, stars_price: starsPrice },
+              stars_price: starsPrice,
+              is_active: true,
+            };
 
-    const starsChecked = isVip && Boolean($("#loop-stars-enabled").is(":checked"));
-    const starsPrice = starsChecked
-      ? Math.max(1, Math.min(2500, Number($("#loop-stars-price").val() || 1)))
-      : 0;
-
-    const loopMode = String($("#loop-mode").val() || "daily_count");
-    const dailyRepeats = Math.max(1, Math.min(24, Number($("#loop-daily").val() || 1) || 1));
-    const intervalHours = Math.max(1, Math.min(168, Number($("#loop-hours").val() || 12) || 12));
-    const pinHours = Math.max(0, Number($("#loop-pin-hours").val() || 0) || 0);
-    const deleteAfterHours = Math.max(0, Number($("#loop-delete-hours").val() || 0) || 0);
-
-    const payload = {
-      title: (rawTitle || bodyText.split("\n")[0] || "Post LOOP").slice(0, 80),
-      body_text: bodyText,
-      parse_mode: "HTML",
-      loop_mode: loopMode,
-      daily_repeats: dailyRepeats,
-      interval_hours: intervalHours,
-      buttons_json: buttonsJson,
-      target_chat_ids: targetChatIds,
-      media_type: mediaTypeVal === "none" ? null : mediaTypeVal,
-      media_file_url: mediaTypeVal !== "none" && isUrl ? mediaRef : null,
-      media_file_id: mediaTypeVal !== "none" && mediaRef && !isUrl ? mediaRef : null,
-      has_spoiler: mediaTypeVal !== "none" && Boolean($("#loop-media-spoiler").is(":checked")),
-      pin_hours: pinHours,
-      delete_after_hours: deleteAfterHours,
-      advanced_opts: {
-        stars_enabled: starsChecked,
-        stars_price: starsPrice,
-      },
-      stars_price: starsPrice,
-      is_active: true,
-    };
-
-    if (hasValidEditId) {
-      payload.post_id = editIdTrimmed;
-      const numericId = Number(editIdTrimmed);
-      if (Number.isFinite(numericId) && numericId > 0) {
-        payload.id = numericId;
-        payload.post_id = numericId;
-      }
-    }
-
-    const actionName =
-      typeof LOOP_API !== "undefined" && LOOP_API && LOOP_API.save
-        ? LOOP_API.save
-        : "save_post";
-
-    const res = await apiCall(actionName, payload);
-
-    $("#loop-edit-id").val("");
-    $form.removeAttr("data-edit-id");
-    if (typeof editId !== "undefined") editId = null;
-
-    if (typeof loadLoopPosts === "function") {
-      await loadLoopPosts();
-    } else if (typeof renderLoopPosts === "function") {
-      renderLoopPosts(res);
-    }
-
-    if (typeof toast === "function") {
-      toast(hasValidEditId ? "Post LOOP actualizado." : "Post LOOP creado.", "ok");
-    }
-  } catch (err) {
-    const msg = err && err.message ? err.message : "No se pudo guardar el Post LOOP.";
-    if (typeof toast === "function") {
-      toast(msg, "err");
-    } else {
-      console.error(msg);
-    }
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+            await apiCall(LOOP_API.save, payload);
 
             toast(editId ? "Post LOOP actualizado" : "Post LOOP desplegado", "ok");
             this.reset();
