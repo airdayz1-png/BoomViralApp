@@ -6459,14 +6459,15 @@ function detectIsPro() {
 
   return false;
 }
-
+      </script>
   <script>
 
- (() => {
+    (() => {
   const STORAGE_KEY = "lg_store_cart_v1";
-  const SALES_HANDLE = "Airdayz"; // Cambia por tu @usuario sin @
+  const SALES_HANDLE = "TuUsuarioOPlaza"; // Cambia por tu @usuario sin @
   const MAX_GLD_REDEEM_PCT = 0.20;
   const CASHBACK_RATE = 0.10;
+  const PRO_VOLUME_BONUS = 0.05; // +5% extra sobre el descuento por volumen
 
   const TIERS = [
     { min: 500, pct: 0.20, label: "20% VIP Volumen" },
@@ -6525,6 +6526,17 @@ function detectIsPro() {
     return 3;
   };
 
+  function detectIsPro() {
+    if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
+    const bs = window.bootstrapState || {};
+    if (typeof bs.user?.is_vip === "boolean") return bs.user.is_vip;
+    if (typeof bs.is_vip === "boolean") return bs.is_vip;
+    if (bs.plan === "pro" || bs.plan === "vip") return true;
+    const badge = document.getElementById("tier-badge");
+    const txt = (badge?.textContent || "").toLowerCase();
+    return txt.includes("vip") || txt.includes("pro");
+  }
+
   function createDefaultCartState() {
     return { items: [], upsells: [], gldToRedeem: 0 };
   }
@@ -6565,19 +6577,40 @@ function detectIsPro() {
     return Math.round(basePart + pinPart + prodSum + metricSum);
   }
 
-  function calcTotals(state) {
+  function calcTotals(state, forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
     const itemsSubtotal = (state.items || []).reduce((acc, it) => acc + calcItemTotal(it), 0);
     const upsellsSubtotal = (state.upsells || []).reduce((acc, id) => acc + (UPSELLS_1CLICK[id]?.price || 0), 0);
     const subtotal = itemsSubtotal + upsellsSubtotal;
+
     const tier = TIERS.find((t) => subtotal >= t.min) || null;
-    const volumeDiscount = tier ? Math.round(subtotal * tier.pct) : 0;
+    const basePct = tier ? tier.pct : 0;
+    // PRO suma +5% sobre el descuento por volumen (incluso si aún no alcanzó el tramo base)
+    const effectivePct = (tier || isPro) ? basePct + (isPro ? PRO_VOLUME_BONUS : 0) : 0;
+    const volumeDiscount = Math.round(subtotal * effectivePct);
+
+    const tierLabel = tier
+      ? (isPro ? `${tier.label} + 5% PRO` : tier.label)
+      : (isPro ? "5% Ventaja PRO" : "");
+
     const afterVolume = Math.max(0, subtotal - volumeDiscount);
     const maxRedeemable = Math.floor(afterVolume * MAX_GLD_REDEEM_PCT);
     const userBalance = getUserGldBalance();
     const gldApplied = Math.min(Math.max(0, Math.floor(Number(state.gldToRedeem || 0))), maxRedeemable, userBalance);
     const total = Math.max(0, afterVolume - gldApplied);
     const cashbackGld = Math.round(total * CASHBACK_RATE);
-    return { subtotal, volumeDiscount, gldApplied, maxRedeemable, total, cashbackGld, tier };
+
+    return {
+      isPro,
+      subtotal,
+      volumeDiscount,
+      effectivePct,
+      gldApplied,
+      maxRedeemable,
+      total,
+      cashbackGld,
+      tier: tierLabel ? { pct: effectivePct, label: tierLabel } : null,
+    };
   }
 
   function formatCountdown() {
@@ -6609,6 +6642,32 @@ function detectIsPro() {
     }, 4200);
   }
 
+  function triggerUpgradePro() {
+    const tg = window.Telegram?.WebApp;
+    const trigger = document.querySelector('[data-deeplink="upgrade_pro"], [data-upgrade-pro]');
+    if (trigger) {
+      trigger.click();
+      return;
+    }
+    if (typeof openDeepLink === "function") {
+      openDeepLink("upgrade_pro");
+      return;
+    }
+    if (typeof window.lgOpenDeepLink === "function") {
+      window.lgOpenDeepLink("upgrade_pro");
+      return;
+    }
+    const rawHandle = window.LG_SALES_HANDLE || SALES_HANDLE;
+    const handle = String(rawHandle || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
+    if (!handle || handle === "TuUsuarioOPlaza") {
+      showFuturisticToast("⚠️ Configura SALES_HANDLE o tu deeplink para mejorar a PRO.");
+      return;
+    }
+    const url = `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent("Quiero mejorar mi plan a PRO en ListaGolden")}`;
+    if (typeof tg?.openTelegramLink === "function") tg.openTelegramLink(url);
+    else window.open(url, "_blank", "noopener,noreferrer");
+  }
+
   function checkoutToTelegram(state) {
     if (!state.items?.length) return;
     const rawHandle = window.LG_SALES_HANDLE || SALES_HANDLE;
@@ -6623,15 +6682,16 @@ function detectIsPro() {
     const user = tg?.initDataUnsafe?.user;
     const lines = [
       "Pedido ListaGolden (Oferta 31 Dic)",
+      `Plan: ${t.isPro ? "PRO (+5% volumen)" : "FREE"}`,
       user ? `Cliente: @${user.username || user.id}` : null,
       "",
-      ...state.items.map((it, i) => `${i + 1}. ${it.name} (${it.fixedPrice != null ? "Pack" : `${it.days || 3}d`}${it.pinChat && it.fixedPrice == null ? "+Pin" : ""}) = ${calcItemTotal(it)}`),
-      ...(state.upsells || []).map((id) => UPSELLS_1CLICK[id]).filter(Boolean).map((u) => `+ ${u.label} (${u.price})`),
+      ...state.items.map((it, i) => `${i + 1}. ${it.name} (${it.fixedPrice != null ? "Pack" : `${it.days || 3}d`}${it.pinChat && it.fixedPrice == null ? "+Pin" : ""}) = ${calcItemTotal(it)} ⭐`),
+      ...(state.upsells || []).map((id) => UPSELLS_1CLICK[id]).filter(Boolean).map((u) => `+ ${u.label} (${u.price} ⭐)`),
       "",
-      `Subtotal: ${t.subtotal}`,
-      t.tier ? `Volumen (${t.tier.label}): -${t.volumeDiscount}` : null,
-      t.gldApplied > 0 ? `Canje GLD: -${t.gldApplied}` : null,
-      `Total: ${t.total}`,
+      `Subtotal: ${t.subtotal} ⭐`,
+      t.tier ? `Volumen (${t.tier.label}): -${t.volumeDiscount} ⭐` : null,
+      t.gldApplied > 0 ? `Canje GLD: -${t.gldApplied} GLD` : null,
+      `Total: ${t.total} ⭐`,
       `Cashback est.: +${t.cashbackGld} GLD`,
     ].filter(Boolean);
 
@@ -6656,6 +6716,46 @@ function detectIsPro() {
     renderAll();
   }
 
+  function renderPlanBox(isPro) {
+    const pane = document.getElementById("pane-store");
+    const panel = document.getElementById("lg-cart-panel");
+    if (!pane && !panel) return;
+
+    let box = document.getElementById("lg-pro-plan-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "lg-pro-plan-box";
+      box.className = "lg-group-box";
+      box.style.marginBottom = "12px";
+      if (panel && panel.parentNode) {
+        panel.parentNode.insertBefore(box, panel);
+      } else {
+        pane.appendChild(box);
+      }
+    }
+
+    if (isPro) {
+      box.innerHTML = `
+        <div class="lg-group-title">👑 Plan PRO activo</div>
+        <div class="lg-row-item" style="grid-template-columns:1fr;">
+          <span class="lg-row-name">Ya eres PRO, disfrutas todas las ventanas y +5% extra en descuento por volumen.</span>
+        </div>
+      `;
+    } else {
+      box.innerHTML = `
+        <div class="lg-group-title">⚡ Mejorar plan a PRO</div>
+        <div class="lg-row-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <div class="lg-row-name">Desbloquea todas las ventanas y suma +5% adicional al descuento por volumen.</div>
+            <div class="dim-note">Visible solo para cuentas en plan gratis.</div>
+          </div>
+          <button id="lg-btn-upgrade-pro" type="button" class="lg-btn-mini">Mejorar a PRO</button>
+        </div>
+      `;
+      box.querySelector("#lg-btn-upgrade-pro")?.addEventListener("click", triggerUpgradePro);
+    }
+  }
+
   function renderCatalog(state) {
     const container = document.getElementById("lg-store-catalog");
     if (!container) return;
@@ -6677,16 +6777,16 @@ function detectIsPro() {
           ? `<span class="dim-note">Pack</span>`
           : `<select class="lg-days-select" data-id="${esc(prod.id)}">${[3, 7, 14, 30].map((d) => `<option value="${d}" ${draft.days === d ? "selected" : ""}>${d}d</option>`).join("")}</select>`;
         const extras = [
-          prod.allowsPin && prod.fixedPrice == null ? `<label class="lg-check-label"><input type="checkbox" class="lg-pin-check" data-id="${esc(prod.id)}" ${draft.pinChat ? "checked" : ""} />📌 Pin +25⭐</label>` : "",
-          ...prodList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.productionExtras.includes(ex.id) ? "is-active" : ""}" data-kind="prod" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price}⭐</button>`),
-          ...metricList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.metricsAddons.includes(ex.id) ? "is-active" : ""}" data-kind="metric" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price}⭐</button>`),
+          prod.allowsPin && prod.fixedPrice == null ? `<label class="lg-check-label"><input type="checkbox" class="lg-pin-check" data-id="${esc(prod.id)}" ${draft.pinChat ? "checked" : ""} />Pin +25 ⭐</label>` : "",
+          ...prodList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.productionExtras.includes(ex.id) ? "is-active" : ""}" data-kind="prod" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price} ⭐</button>`),
+          ...metricList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.metricsAddons.includes(ex.id) ? "is-active" : ""}" data-kind="metric" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price} ⭐</button>`),
         ].filter(Boolean).join("");
 
         return `
           <div class="lg-row-item ${prod.isFeatured ? "is-featured" : ""} ${active ? "is-in-cart" : ""}">
             <span class="lg-row-name">${badge}${esc(prod.name)}</span>
             ${dur}
-            <span class="lg-row-price">${price}</span>
+            <span class="lg-row-price">${price} ⭐</span>
             <button type="button" class="lg-btn-mini ${active ? "is-in-cart" : ""}" data-action="toggle-item" data-id="${esc(prod.id)}">${active ? "Quitar" : "+ Añadir"}</button>
             ${extras ? `<div class="lg-row-sub">${extras}</div>` : ""}
           </div>
@@ -6698,6 +6798,8 @@ function detectIsPro() {
 
   function renderCart(state) {
     const t = calcTotals(state);
+    renderPlanBox(t.isPro);
+
     const count = (state.items || []).length + (state.upsells || []).length;
     const badge = document.getElementById("cart-badge-count");
     if (badge) {
@@ -6711,25 +6813,25 @@ function detectIsPro() {
     if (itemsEl) {
       itemsEl.innerHTML = !(state.items || []).length
         ? '<p class="dim-note">Carrito vacío.</p>'
-        : state.items.map((it) => `<div class="lg-cart-item"><span>${esc(it.name)}</span><div><strong>${calcItemTotal(it)}</strong> <button type="button" class="lg-chip-toggle is-active" data-remove-id="${esc(it.id)}">X</button></div></div>`).join("");
+        : state.items.map((it) => `<div class="lg-cart-item"><span>${esc(it.name)}</span><div><strong>${calcItemTotal(it)} ⭐</strong> <button type="button" class="lg-chip-toggle is-active" data-remove-id="${esc(it.id)}">X</button></div></div>`).join("");
     }
 
     const upsellsEl = document.getElementById("lg-upsells-grid");
     if (upsellsEl) {
       const set = new Set(state.upsells || []);
-      upsellsEl.innerHTML = Object.values(UPSELLS_1CLICK).map((u) => `<button type="button" class="lg-upsell-btn ${set.has(u.id) ? "is-active" : ""}" data-upsell-id="${esc(u.id)}">${set.has(u.id) ? "✓ " : "+ "}${esc(u.label)} (+${u.price})</button>`).join("");
+      upsellsEl.innerHTML = Object.values(UPSELLS_1CLICK).map((u) => `<button type="button" class="lg-upsell-btn ${set.has(u.id) ? "is-active" : ""}" data-upsell-id="${esc(u.id)}">${set.has(u.id) ? "✓ " : "+ "}${esc(u.label)} (+${u.price} ⭐)</button>`).join("");
     }
 
     const gldInput = document.getElementById("lg-gld-input");
     const gldHint = document.getElementById("lg-gld-max-hint");
     if (gldInput) { gldInput.max = String(t.maxRedeemable); gldInput.value = String(t.gldApplied); }
-    if (gldHint) gldHint.textContent = `Tope: ${t.maxRedeemable}`;
+    if (gldHint) gldHint.textContent = `Tope: ${t.maxRedeemable} GLD`;
 
     const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-    setTxt("lg-subtotal", t.subtotal);
-    setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} (${t.tier.label})` : "0");
-    setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0");
-    setTxt("lg-total", t.total);
+    setTxt("lg-subtotal", `${t.subtotal} ⭐`);
+    setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} ⭐ (${t.tier.label})` : "0 ⭐");
+    setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0 GLD");
+    setTxt("lg-total", `${t.total} ⭐`);
     setTxt("lg-cashback", `+${t.cashbackGld} GLD`);
   }
 
@@ -6737,6 +6839,27 @@ function detectIsPro() {
     const state = loadCartState();
     renderCatalog(state);
     renderCart(state);
+  }
+
+  function syncPlanButtons(forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+    window.__LG_IS_VIP__ = isPro;
+
+    if (document.body) {
+      document.body.dataset.plan = isPro ? "pro" : "free";
+      document.body.classList.toggle("is-plan-pro", isPro);
+      document.body.classList.toggle("is-plan-free", !isPro);
+    }
+
+    document.querySelectorAll("[data-only-free]").forEach((el) => {
+      el.style.setProperty("display", isPro ? "none" : "inline-flex", "important");
+    });
+
+    document.querySelectorAll("[data-only-pro]").forEach((el) => {
+      el.style.setProperty("display", isPro ? "inline-flex" : "none", "important");
+    });
+
+    renderCart(loadCartState());
   }
 
   document.getElementById("cart-icon-btn")?.addEventListener("click", openStorePane);
@@ -6809,6 +6932,44 @@ function detectIsPro() {
     checkoutToTelegram(loadCartState());
   });
 
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+      if (!trigger || trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") return;
+      ev.preventDefault();
+      const key = (trigger.getAttribute("data-deeplink") || "").trim();
+      const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
+      const tg = window.Telegram?.WebApp || null;
+      if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+        try { tg.sendData(commandFallback); return; } catch (_) {}
+      }
+      if (typeof openDeepLink === "function") openDeepLink(key);
+      else if (typeof window.lgOpenDeepLink === "function") window.lgOpenDeepLink(key);
+    },
+    true
+  );
+
+  if (window.jQuery) {
+    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+      try {
+        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+          syncPlanButtons(Boolean(data.user.is_vip));
+        }
+      } catch (_) {}
+    });
+  }
+
+  const badge = document.getElementById("tier-badge");
+  if (badge) {
+    new MutationObserver(() => syncPlanButtons()).observe(badge, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  }
+
   const tick = () => { const el = document.getElementById("lg-promo-countdown"); if (el) el.textContent = formatCountdown(); };
   tick();
   setInterval(tick, 1000);
@@ -6818,13 +6979,27 @@ function detectIsPro() {
     const state = loadCartState();
     if (!state.items?.length || document.hidden) return;
     const t = calcTotals(state);
-    showFuturisticToast(`⚡ ${state.items.length} anuncio(s) en carrito (Total: ${t.total})⭐. Oferta hasta 31/12.`);
+    showFuturisticToast(`⚡ ${state.items.length} anuncio(s) en carrito (Total: ${t.total} ⭐). Oferta hasta 31/12.`);
   }, 3600000);
 
-  window.LGStore = { CATALOG, loadCartState, saveCartState, calcTotals, checkoutToTelegram, openStorePane, renderAll };
+  window.detectIsPro = detectIsPro;
+  window.syncPlanButtons = syncPlanButtons;
+  window.LGStore = {
+    CATALOG,
+    loadCartState,
+    saveCartState,
+    calcItemTotal,
+    calcTotals,
+    checkoutToTelegram,
+    openStorePane,
+    renderAll,
+    syncPlanButtons,
+  };
+
+  syncPlanButtons();
   renderAll();
 })();
-    
+
   </script>
 </body>
 </html>
