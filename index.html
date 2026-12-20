@@ -5241,10 +5241,40 @@ document.addEventListener("click", (ev) => {
 
 <script>
 
+  (() => {
+  const PLAN_KEY = "lg_user_plan";
+  const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
+
+  function detectIsPro() {
+    if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
+    const bsUser = window.bootstrapState?.user;
+    if (bsUser && typeof bsUser.is_vip === "boolean") return bsUser.is_vip;
+    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
+    if (badgeText.includes("PRO") || badgeText.includes("VIP")) return true;
+    try {
+      return localStorage.getItem(PLAN_KEY) === "pro";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function ensureProNotice(el) {
+    let notice = el.nextElementSibling;
+    if (notice && notice.classList?.contains("lg-ad-pro-notice")) return notice;
+
+    notice = document.createElement("div");
+    notice.className = "lg-ad-pro-notice";
+    notice.innerHTML = "<span>✦ Anuncio oculto por <strong>Plan PRO</strong></span>";
+    el.insertAdjacentElement("afterend", notice);
+    return notice;
+  }
+
   function syncPlanAndAds(forceIsPro) {
     const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
     const plan = isPro ? "pro" : "free";
-    localStorage.setItem(PLAN_KEY, plan);
+    try {
+      localStorage.setItem(PLAN_KEY, plan);
+    } catch (_) {}
 
     // Tarjeta dinámica
     const viewFree = document.getElementById("view-free");
@@ -5260,12 +5290,17 @@ document.addEventListener("click", (ev) => {
     let hideAds = false;
 
     if (isPro) {
-      const savedPref = localStorage.getItem(PRO_HIDE_ADS_KEY);
+      let savedPref = null;
+      try {
+        savedPref = localStorage.getItem(PRO_HIDE_ADS_KEY);
+      } catch (_) {}
       hideAds = savedPref === null ? true : savedPref === "1";
       if (toggleWrap) toggleWrap.style.display = "flex";
       if (toggleInput) toggleInput.checked = hideAds;
     } else {
-      localStorage.removeItem(PRO_HIDE_ADS_KEY);
+      try {
+        localStorage.removeItem(PRO_HIDE_ADS_KEY);
+      } catch (_) {}
       if (toggleWrap) toggleWrap.style.display = "none";
       if (toggleInput) toggleInput.checked = true;
       hideAds = false;
@@ -5325,14 +5360,16 @@ document.addEventListener("click", (ev) => {
       syncPlanAndAds(false);
       return;
     }
-    localStorage.setItem(PRO_HIDE_ADS_KEY, input.checked ? "1" : "0");
+    try {
+      localStorage.setItem(PRO_HIDE_ADS_KEY, input.checked ? "1" : "0");
+    } catch (_) {}
     syncPlanAndAds(true);
   });
 
   window.syncPlanAndAds = syncPlanAndAds;
   syncPlanAndAds();
 })();
-  
+
 </script>
   
   <script>
