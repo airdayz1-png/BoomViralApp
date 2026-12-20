@@ -2002,285 +2002,9 @@ body.is-plan-pro [data-only-free] {
   }
 }
 
-    .lg-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 200000;
-  display: grid;
-  place-items: center;
-  background: radial-gradient(circle at 50% 42%, #0e1730 0%, #05070d 72%);
-  overflow: hidden;
-  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.lg-loader.is-done {
-  opacity: 0;
-  visibility: hidden;
-  transform: scale(1.06);
-  pointer-events: none;
-}
-
-.lg-loader-grid {
-  position: absolute;
-  inset: -40%;
-  background-image:
-    linear-gradient(rgba(0, 245, 255, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 0, 127, 0.08) 1px, transparent 1px);
-  background-size: 38px 38px;
-  transform: perspective(520px) rotateX(58deg);
-  animation: lgGridWarp 4.5s linear infinite;
-  opacity: 0.65;
-}
-
-@keyframes lgGridWarp {
-  from { background-position: 0 0; }
-  to { background-position: 0 152px; }
-}
-
-.lg-loader-vignette {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle, transparent 35%, rgba(2, 4, 10, 0.88) 100%);
-  pointer-events: none;
-}
-
-.lg-loader-stage {
-  position: relative;
-  z-index: 2;
-  width: min(340px, 90vw);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.lg-hud-ring {
-  position: absolute;
-  top: 14px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.lg-hud-ring--outer {
-  width: 230px;
-  height: 230px;
-  border: 1px dashed rgba(0, 245, 255, 0.45);
-  box-shadow: 0 0 28px rgba(0, 245, 255, 0.14);
-  animation: lgSpinCW 9s linear infinite;
-}
-
-.lg-hud-ring--mid {
-  width: 186px;
-  height: 186px;
-  top: 36px;
-  border: 2px solid transparent;
-  border-top-color: var(--neon-pink, #ff007f);
-  border-right-color: var(--neon-gold, #ffd000);
-  animation: lgSpinCCW 4.2s linear infinite;
-}
-
-.lg-hud-ring--inner {
-  width: 144px;
-  height: 144px;
-  top: 57px;
-  border: 1px solid rgba(0, 255, 157, 0.35);
-  box-shadow: inset 0 0 22px rgba(0, 245, 255, 0.18);
-  animation: lgPulseRing 1.8s ease-in-out infinite;
-}
-
-@keyframes lgSpinCW { to { transform: rotate(360deg); } }
-@keyframes lgSpinCCW { to { transform: rotate(-360deg); } }
-@keyframes lgPulseRing {
-  0%, 100% { transform: scale(0.96); opacity: 0.55; }
-  50% { transform: scale(1.04); opacity: 1; }
-}
-
-.lg-rocket-wrap {
-  position: relative;
-  width: 130px;
-  height: 190px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 18px;
-  animation: lgRocketLaunch 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
-@keyframes lgRocketLaunch {
-  0%   { transform: translateY(28px) scale(0.94); filter: drop-shadow(0 0 12px rgba(0, 245, 255, 0.45)); }
-  45%  { transform: translateY(-16px) scale(1.03); filter: drop-shadow(0 14px 28px rgba(255, 0, 127, 0.65)); }
-  70%  { transform: translateY(-10px) scale(1.01); }
-  100% { transform: translateY(28px) scale(0.94); }
-}
-
-.lg-rocket-svg {
-  width: 112px;
-  height: 152px;
-  overflow: visible;
-}
-
-.lg-flame-core {
-  transform-origin: 60px 116px;
-  animation: lgFlameFlicker 0.14s ease-in-out infinite alternate;
-}
-
-.lg-flame-halo {
-  transform-origin: 60px 114px;
-  animation: lgFlameFlicker 0.2s ease-in-out infinite alternate-reverse;
-}
-
-@keyframes lgFlameFlicker {
-  from { transform: scaleY(0.84) scaleX(0.94); opacity: 0.85; }
-  to   { transform: scaleY(1.26) scaleX(1.08); opacity: 1; }
-}
-
-.lg-rocket-plume {
-  position: absolute;
-  bottom: 4px;
-  width: 78px;
-  height: 22px;
-  border-radius: 999px;
-  background: radial-gradient(circle, rgba(255, 208, 0, 0.7), rgba(255, 0, 127, 0.25), transparent 75%);
-  filter: blur(6px);
-  animation: lgPlumePulse 0.55s ease-in-out infinite alternate;
-}
-
-@keyframes lgPlumePulse {
-  from { transform: scaleX(0.8); opacity: 0.45; }
-  to   { transform: scaleX(1.35); opacity: 0.95; }
-}
-
-.lg-lg-monogram {
-  position: absolute;
-  top: 76px;
-  font-family: 'Orbitron', sans-serif;
-  font-weight: 900;
-  font-size: 22px;
-  letter-spacing: 2px;
-  color: #05070d;
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.95), 0 0 22px var(--neon-cyan, #00f5ff);
-  animation: lgGlitchLG 2.6s infinite;
-}
-
-@keyframes lgGlitchLG {
-  0%, 92%, 100% { transform: translate(0, 0); }
-  94% { transform: translate(-2px, 1px); text-shadow: 2px 0 var(--neon-pink), -2px 0 var(--neon-cyan); }
-  96% { transform: translate(2px, -1px); text-shadow: -2px 0 var(--neon-gold), 2px 0 var(--neon-cyan); }
-}
-
-.lg-loader-brand {
-  font-family: 'Orbitron', sans-serif;
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 2.4px;
-  color: var(--neon-cyan, #00f5ff);
-  text-shadow: 0 0 14px rgba(0, 245, 255, 0.65);
-}
-
-.lg-loader-status {
-  margin-top: 6px;
-  font-size: 11px;
-  letter-spacing: 0.9px;
-  color: var(--text-dim, #7b8fb2);
-}
-
-.lg-loader-bar {
-  width: 100%;
-  height: 5px;
-  margin-top: 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(0, 245, 255, 0.25);
-  overflow: hidden;
-}
-
-.lg-loader-bar-fill {
-  height: 100%;
-  width: 18%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-gold), var(--neon-pink));
-  box-shadow: 0 0 16px rgba(0, 245, 255, 0.75);
-  transition: width 0.35s ease;
-}
-
-.lg-loader.is-launching .lg-rocket-wrap {
-  animation: lgRocketLiftoff 0.55s cubic-bezier(0.32, 0, 0.67, 0) forwards;
-}
-
-@keyframes lgRocketLiftoff {
-  to { transform: translateY(-280px) scale(1.22); opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lg-loader-grid, .lg-hud-ring, .lg-rocket-wrap, .lg-flame-core, .lg-flame-halo, .lg-rocket-plume, .lg-lg-monogram {
-    animation: none;
-  }
-}
-
   </style>
 </head>
 <body>
-  <div id="lg-boot-loader" class="lg-loader" aria-live="polite" aria-label="Cargando ListaGolden">
-  <div class="lg-loader-grid"></div>
-  <div class="lg-loader-vignette"></div>
-
-  <div class="lg-loader-stage">
-    <div class="lg-hud-ring lg-hud-ring--outer"></div>
-    <div class="lg-hud-ring lg-hud-ring--mid"></div>
-    <div class="lg-hud-ring lg-hud-ring--inner"></div>
-
-    <div class="lg-rocket-wrap">
-      <div class="lg-rocket-plume"></div>
-      <svg class="lg-rocket-svg" viewBox="0 0 120 160" fill="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="lgHullGrad" x1="25" y1="12" x2="95" y2="128" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="48%" stop-color="#00f5ff" />
-            <stop offset="100%" stop-color="#9d4edd" />
-          </linearGradient>
-          <linearGradient id="lgFlameGrad" x1="60" y1="114" x2="60" y2="158" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" />
-            <stop offset="35%" stop-color="#ffd000" />
-            <stop offset="75%" stop-color="#ff007f" />
-            <stop offset="100%" stop-color="#00f5ff" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-
-        <!-- Estela / llama -->
-        <path class="lg-flame-core" d="M48 116 Q60 156 72 116 Z" fill="url(#lgFlameGrad)" />
-        <path class="lg-flame-halo" d="M42 114 Q60 162 78 114 Z" fill="rgba(255, 0, 127, 0.35)" />
-
-        <!-- Aletas laterales -->
-        <path d="M36 92 L14 124 L42 118 Z" fill="#0b101e" stroke="#00f5ff" stroke-width="2.5" />
-        <path d="M84 92 L106 124 L78 118 Z" fill="#0b101e" stroke="#ff007f" stroke-width="2.5" />
-
-        <!-- Cuerpo del cohete -->
-        <path
-          d="M60 10 C82 36 88 72 82 116 L38 116 C32 72 38 36 60 10 Z"
-          fill="url(#lgHullGrad)"
-          stroke="#05070d"
-          stroke-width="2"
-        />
-
-        <!-- Visor / núcleo -->
-        <circle cx="60" cy="54" r="14" fill="#05070d" stroke="#ffd000" stroke-width="3" />
-        <circle cx="56" cy="50" r="4" fill="#00f5ff" />
-
-        <!-- Tobera -->
-        <rect x="44" y="114" width="32" height="10" rx="3" fill="#05070d" stroke="#ffd000" stroke-width="2" />
-      </svg>
-
-      <div class="lg-lg-monogram" data-text="LG">LG</div>
-    </div>
-
-    <div class="lg-loader-brand">LISTAGOLDEN // CYBER-CORE</div>
-    <div id="lg-loader-status" class="lg-loader-status">INICIALIZANDO TELEMETRÍA...</div>
-
-    <div class="lg-loader-bar">
-      <div id="lg-loader-bar-fill" class="lg-loader-bar-fill"></div>
-    </div>
-  </div>
-</div>
-
   <canvas id="cyber-canvas"></canvas>
   <div class="cyber-grid"></div>
   <div class="scanlines"></div>
@@ -4644,7 +4368,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
   });
 })();
 
-            async function bootMiniApp() {
+      async function bootMiniApp() {
         if (typeof window.limpiarDemo3Movil === "function") {
           window.limpiarDemo3Movil({ silent: true });
         }
@@ -4658,18 +4382,9 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
           $("#user-line").text("PREVIEW MODE // SIN INITDATA DE TELEGRAM");
         }
 
-        try {
-          if (getInitData()) {
-            window.lgBootLoader?.setProgress?.(45, "SINCRONIZANDO NÚCLEO...");
-            await syncAll();
-            window.lgBootLoader?.setProgress?.(78, "CARGANDO DIRECTORIO...");
-            await loadDirectory({ keepPage: true });
-          }
-        } catch (err) {
-          console.warn("Error en bootMiniApp:", err);
-        } finally {
-          window.lgBootLoader?.setProgress?.(92, "LISTO");
-          window.lgBootLoader?.hide?.();
+        if (getInitData()) {
+          await syncAll();
+          await loadDirectory({ keepPage: true });
         }
 
         const startParam = getStartParam();
@@ -4685,6 +4400,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 
       bootMiniApp();
     });
+  </script>
 
   <script>
     const ADMIN_TELEGRAM_USERNAME = "Airdayz";
@@ -6246,53 +5962,5 @@ if (document.readyState === "loading") {
 })();
 
   </script>
-  <script>
-(() => {
-  const el = document.getElementById("lg-boot-loader");
-  const statusEl = document.getElementById("lg-loader-status");
-  const barEl = document.getElementById("lg-loader-bar-fill");
-  if (!el) return;
-
-  const startedAt = Date.now();
-  const MIN_SHOW_MS = 950;
-  let closed = false;
-
-  function setProgress(pct, msg) {
-    if (barEl) barEl.style.width = `${Math.max(8, Math.min(100, pct))}%`;
-    if (statusEl && msg) statusEl.textContent = msg;
-  }
-
-  // Avance suave mientras cargan bootstrap y directorio
-  setProgress(32, "SINCRONIZANDO NÚCLEO...");
-  const t1 = setTimeout(() => setProgress(64, "CARGANDO RED DE CANALES..."), 380);
-  const t2 = setTimeout(() => setProgress(86, "PREPARANDO INTERFAZ..."), 720);
-
-  function hideLoader() {
-    if (closed) return;
-    closed = true;
-    clearTimeout(t1);
-    clearTimeout(t2);
-
-    const elapsed = Date.now() - startedAt;
-    const wait = Math.max(0, MIN_SHOW_MS - elapsed);
-
-    setTimeout(() => {
-      setProgress(100, "DESPEGUE COMPLETADO");
-      el.classList.add("is-launching");
-      setTimeout(() => {
-        el.classList.add("is-done");
-        setTimeout(() => el.remove(), 600);
-      }, 280);
-    }, wait);
-  }
-
-  window.lgBootLoader = { setProgress, hide: hideLoader };
-
-  // Cierre automático cuando termine load + margen de seguridad (nunca se queda colgado)
-  window.addEventListener("load", () => setTimeout(hideLoader, 350), { once: true });
-  setTimeout(hideLoader, 6500);
-})();
-</script>
-
 </body>
 </html>
