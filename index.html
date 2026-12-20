@@ -5830,19 +5830,23 @@ document.addEventListener("click", (ev) => {
   const PLAN_KEY = "lg_user_plan";
 
   const DEEPLINKS = {
-    comprar: `https://t.me/${BOT_USERNAME}?start=comprar`,
-    pro: `https://t.me/${BOT_USERNAME}?start=vip`,
-    recargar: `https://t.me/${BOT_USERNAME}?start=recargar`,
-    vincular: `https://t.me/${BOT_USERNAME}?start=vincular`,
-    soporte: `https://t.me/${BOT_USERNAME}?start=soporte`,
-  };
+  comprar: { type: "start", value: "comprar" },
+  pro: { type: "start", value: "vip" },
+  recargar: { type: "start", value: "recargar" },
+  vincular: { type: "start", value: "vincular" },
+  soporte: { type: "start", value: "soporte" },
+};
 
-  function buildDeepLink(keyOrUrl) {
-    if (!keyOrUrl) return "";
-    if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
-    if (DEEPLINKS[keyOrUrl]) return DEEPLINKS[keyOrUrl];
-    return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(keyOrUrl)}`;
-  }
+function buildDeepLink(keyOrUrl) {
+  if (!keyOrUrl) return "";
+  if (/^(https?:\/\/|tg:\/\/)/i.test(keyOrUrl)) return keyOrUrl;
+
+  const entry = DEEPLINKS[keyOrUrl];
+  if (entry?.type === "url") return entry.value;
+
+  const payload = entry?.value || keyOrUrl;
+  return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(payload)}`;
+}
 
   function openDeepLink(keyOrUrl) {
     const url = buildDeepLink(keyOrUrl);
