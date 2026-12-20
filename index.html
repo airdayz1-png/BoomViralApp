@@ -1815,6 +1815,193 @@ body.is-plan-pro [data-only-free] {
   display: none !important;
 }
 
+    .nxuc-tabs-container {
+  --nxuc-bg-dark: #070911;
+  --nxuc-panel-bg: rgba(13, 18, 34, 0.88);
+  --nxuc-neon-cyan: #00f5ff;
+  --nxuc-neon-pink: #ff2a85;
+  --nxuc-neon-purple: #8b5cf6;
+  --nxuc-text-main: #e6f1ff;
+  --nxuc-text-muted: #7f93b0;
+  --nxuc-border-glow: rgba(0, 245, 255, 0.35);
+
+  width: 100%;
+  max-width: 820px;
+  position: relative;
+  background: var(--nxuc-panel-bg);
+  border: 1px solid var(--nxuc-border-glow);
+  clip-path: polygon(
+    0 18px, 18px 0,
+    calc(100% - 26px) 0, 100% 26px,
+    100% calc(100% - 18px), calc(100% - 18px) 100%,
+    26px 100%, 0 calc(100% - 26px)
+  );
+  box-shadow:
+    0 0 30px rgba(0, 245, 255, 0.12),
+    inset 0 0 24px rgba(139, 92, 246, 0.08);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  color: var(--nxuc-text-main);
+}
+
+.nxuc-tabs-container,
+.nxuc-tabs-container * {
+  box-sizing: border-box;
+}
+
+.nxuc-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--nxuc-neon-cyan);
+  background: linear-gradient(90deg, rgba(0, 245, 255, 0.12), rgba(255, 42, 133, 0.08));
+  border-bottom: 1px solid rgba(0, 245, 255, 0.18);
+}
+
+.nxuc-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--nxuc-text-muted);
+}
+
+.nxuc-status-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--nxuc-neon-cyan);
+  box-shadow: 0 0 10px var(--nxuc-neon-cyan);
+  animation: nxucPulse 2s infinite;
+}
+
+@keyframes nxucPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.8); }
+}
+
+.nxuc-tablist {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  background: rgba(6, 9, 18, 0.85);
+  border-bottom: 1px solid rgba(0, 245, 255, 0.2);
+}
+
+.nxuc-tab {
+  position: relative;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--nxuc-text-muted);
+  padding: 16px 14px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.28s ease, text-shadow 0.28s ease;
+  z-index: 1;
+}
+
+.nxuc-tab:hover {
+  color: var(--nxuc-text-main);
+}
+
+.nxuc-tab[aria-selected="true"] {
+  color: #ffffff;
+  text-shadow: 0 0 12px rgba(0, 245, 255, 0.75);
+}
+
+.nxuc-tab:focus-visible {
+  outline: 2px solid var(--nxuc-neon-pink);
+  outline-offset: -2px;
+}
+
+.nxuc-indicator {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  width: calc(100% / 3);
+  background: linear-gradient(90deg, var(--nxuc-neon-cyan), var(--nxuc-neon-purple), var(--nxuc-neon-pink));
+  box-shadow: 0 0 14px var(--nxuc-neon-cyan), 0 0 26px rgba(255, 42, 133, 0.6);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 2;
+}
+
+.nxuc-panels {
+  position: relative;
+  padding: 24px;
+  min-height: 260px;
+}
+
+.nxuc-tabpanel {
+  display: none;
+}
+
+.nxuc-tabpanel.is-active {
+  display: block;
+  animation: nxucEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes nxucEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    filter: blur(6px);
+  }
+  60% {
+    opacity: 1;
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+.nxuc-sample-card {
+  padding: 20px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(0, 245, 255, 0.16);
+}
+
+.nxuc-sample-card h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+  color: var(--nxuc-neon-cyan);
+}
+
+.nxuc-sample-card p {
+  color: var(--nxuc-text-muted);
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .nxuc-tablist {
+    grid-template-columns: 1fr;
+  }
+  .nxuc-indicator {
+    display: none;
+  }
+  .nxuc-tab[aria-selected="true"] {
+    background: rgba(0, 245, 255, 0.1);
+    border-left: 3px solid var(--nxuc-neon-pink);
+  }
+  .nxuc-panels {
+    padding: 16px;
+  }
+}
+
   </style>
 </head>
 <body>
@@ -1875,13 +2062,10 @@ body.is-plan-pro [data-only-free] {
             <div id="hud-posts" class="hud-value cyan">0 / 1</div>
           </div>
           <div class="hud-cell">
-            <div class="hud-label">Canales LOOP</div>
+            <div class="hud-label">Canales vinculados</div>
             <div id="hud-channels" class="hud-value">0 / 1</div>
           </div>
-           <div class="hud-cell">
-    <div class="hud-label">Total Canales</div>
-    <div id="hud-channels-total" class="hud-value cyan">0</div>
-  </div>
+        
         </div>
 
         <div class="btn-row">
@@ -1890,7 +2074,62 @@ body.is-plan-pro [data-only-free] {
         <div id="bonus-hint" class="dim-note" style="margin-top: 8px;">Sincronizando estado de recompensa...</div>
       </div>
 
-      <section id="user-profile-card" class="cyber-card">
+      <section class="nxuc-tabs-container" id="nxucTabsRoot" aria-label="Paneles cyberpunk">
+  <div class="nxuc-topbar">
+    <span>SYS // NEXUS_UI</span>
+    <span class="nxuc-status-dot">ONLINE</span>
+  </div>
+
+  <div class="nxuc-tablist" role="tablist" aria-label="Secciones">
+    <button
+      type="button"
+      class="nxuc-tab"
+      role="tab"
+      id="nxuc-tab-usuario"
+      aria-controls="nxuc-panel-usuario"
+      aria-selected="true"
+      data-nxuc-index="0"
+    >
+      👤 Datos de Usuario
+    </button>
+
+    <button
+      type="button"
+      class="nxuc-tab"
+      role="tab"
+      id="nxuc-tab-canales"
+      aria-controls="nxuc-panel-canales"
+      aria-selected="false"
+      data-nxuc-index="1"
+    >
+      Mis canales
+    </button>
+
+    <button
+      type="button"
+      class="nxuc-tab"
+      role="tab"
+      id="nxuc-tab-ejemplo"
+      aria-controls="nxuc-panel-ejemplo"
+      aria-selected="false"
+      data-nxuc-index="2"
+    >
+      Otra de ejemplo
+    </button>
+
+    <div class="nxuc-indicator" id="nxucIndicator"></div>
+  </div>
+
+  <div class="nxuc-panels">
+    <!-- PESTAÑA 1: TARJETA DATOS DE USUARIO -->
+    <div
+      class="nxuc-tabpanel is-active"
+      role="tabpanel"
+      id="nxuc-panel-usuario"
+      aria-labelledby="nxuc-tab-usuario"
+    >
+      <div class="nxuc-sample-card">
+         <section id="user-profile-card" class="cyber-card">
         <div class="card-head">
           <div class="card-heading">🪪 Datos de Usuario <button
   id="btn-pro"
@@ -1904,16 +2143,20 @@ body.is-plan-pro [data-only-free] {
         </div>
         <div id="user-profile-details" class="user-meta-grid"></div>
       </section>
-<section id="all-user-channels-aside" class="cyber-card" style="display: none;">
-  <div class="card-head">
-    <div class="card-heading">🗂️ Mis canales</div>
-    <span id="all-ch-aside-total" class="tag-pill">0</span>
-  </div>
-  <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
-  <div id="all-ch-aside-list" class="mc-grid"></div>
-</section>
       
-      <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
+      </div>
+    </div>
+
+    <!-- PESTAÑA 2: TARJETA MIS CANALES -->
+    <div
+      class="nxuc-tabpanel"
+      role="tabpanel"
+      id="nxuc-panel-canales"
+      aria-labelledby="nxuc-tab-canales"
+      hidden
+    >
+      <div class="nxuc-sample-card">
+        <!-- MIS CANALES EN INICIO (CONDICIONAL) -->
       <section id="my-channels-section" class="cyber-card" style="display: none;">
         <div class="card-head">
           <div class="card-heading">📺 Mis Canales</div>
@@ -1925,6 +2168,37 @@ body.is-plan-pro [data-only-free] {
         </div>
         <div id="my-channels-list" class="mc-grid"></div>
       </section>
+      
+      </div>
+    </div>
+
+    <!-- PESTAÑA 3: TARJETA DE EJEMPLO -->
+    <div
+      class="nxuc-tabpanel"
+      role="tabpanel"
+      id="nxuc-panel-ejemplo"
+      aria-labelledby="nxuc-tab-ejemplo"
+      hidden
+    >
+      <div class="nxuc-sample-card">
+        <h3>Módulo extra</h3>
+        <p>Sustituye este bloque por el HTML de tu tercera tarjeta de ejemplo.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+      
+<section id="all-user-channels-aside" class="cyber-card" style="display: none;">
+  <div class="card-head">
+    <div class="card-heading">🗂️ Mis canales</div>
+    <span id="all-ch-aside-total" class="tag-pill">0</span>
+  </div>
+  <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
+  <div id="all-ch-aside-list" class="mc-grid"></div>
+</section>
+      
+      
 
       <div id="dynamic-plan-card" class="plan-card-container">
   <!-- Vista Gratis -->
