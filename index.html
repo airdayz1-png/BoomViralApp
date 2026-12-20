@@ -6004,22 +6004,35 @@ document.body.classList.toggle("is-plan-free", !isPro);
   });
 }
 
-  document.addEventListener("click", (ev) => {
-    const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
-    if (!trigger) return;
-    ev.preventDefault();
-    const key = trigger.getAttribute("data-deeplink") || "";
-    const commandFallback = trigger.getAttribute("data-tg-command") || "";
-    const tg = window.Telegram?.WebApp || null;
-
-    if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
-      try {
-        tg.sendData(commandFallback);
+    document.addEventListener(
+    "click",
+    (ev) => {
+      const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+      if (!trigger) return;
+      if (trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
         return;
-      } catch (_) {}
-    }
-    openDeepLink(key);
-  });
+      }
+
+      ev.preventDefault();
+      const key = (trigger.getAttribute("data-deeplink") || "").trim();
+      const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
+      const tg = window.Telegram?.WebApp || null;
+
+      if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+        try {
+          tg.sendData(commandFallback);
+          return;
+        } catch (_) {}
+      }
+
+      if (typeof openDeepLink === "function") {
+        openDeepLink(key);
+      } else if (typeof window.lgOpenDeepLink === "function") {
+        window.lgOpenDeepLink(key);
+      }
+    },
+    true
+  );
 
   if (window.jQuery) {
     $(document).ajaxSuccess((_event, _xhr, settings, data) => {
@@ -6054,7 +6067,7 @@ document.body.classList.toggle("is-plan-free", !isPro);
   window.lgSyncPlanButtons = syncPlanButtons;
 
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => syncPlanButtons());
+    document.addEventListener("DOMContentLoaded", () => syncPlanAndButtonsOrSyncPlanButtons());
   } else {
     syncPlanButtons();
   }
