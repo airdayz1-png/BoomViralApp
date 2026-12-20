@@ -1758,8 +1758,14 @@
 
         <div class="hud-grid">
           <div class="hud-cell">
-            <div class="hud-label">Saldo</div>
-            <div id="hud-balance" class="hud-value">0 GLD</div>
+            <div class="hud-label">Saldo <button
+  type="button"
+  class="hud-mini-btn"
+  data-deeplink="comprar"
+  data-tg-command="/comprar"
+>RECARGAR</button>
+ </div>
+            <div id="hud-balance" class="hud-value">0 GLD</div> 
           </div>
           <div class="hud-cell">
             <div class="hud-label">Racha Activa</div>
@@ -1787,7 +1793,12 @@
 
       <section id="user-profile-card" class="cyber-card">
         <div class="card-head">
-          <div class="card-heading">🪪 Datos de Usuario</div>
+          <div class="card-heading">🪪 Datos de Usuario <button
+  type="button"
+  class="hud-mini-btn"
+  data-deeplink="pro"
+  data-only-free="true"
+>MEJORAR MI PLAN</button></div>
         </div>
         <div id="user-profile-details" class="user-meta-grid"></div>
       </section>
@@ -5826,5 +5837,133 @@ document.addEventListener("click", (ev) => {
 })();
 </script>
 
+  <script>
+    (() => {
+  const BOT_USERNAME = String(window.LISTAGOLDEN_BOT_USERNAME || "ListaGoldenBot").replace(/^@/, "");
+  const PLAN_KEY = "lg_user_plan";
+
+  const DEEPLINKS = {
+    comprar: `https://t.me/${BOT_USERNAME}?start=comprar`,
+    pro: `https://t.me/${BOT_USERNAME}?start=vip`,
+    recargar: `https://t.me/${BOT_USERNAME}?start=recargar`,
+    vincular: `https://t.me/${BOT_USERNAME}?start=vincular`,
+    soporte: `https://t.me/${BOT_USERNAME}?start=soporte`,
+  };
+
+  function buildDeepLink(keyOrUrl) {
+    if (!keyOrUrl) return "";
+    if (/^https?:\/\//i.test(keyOrUrl)) return keyOrUrl;
+    if (DEEPLINKS[keyOrUrl]) return DEEPLINKS[keyOrUrl];
+    return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(keyOrUrl)}`;
+  }
+
+  function openDeepLink(keyOrUrl) {
+    const url = buildDeepLink(keyOrUrl);
+    if (!url) return;
+    const tg = window.Telegram?.WebApp || null;
+    if (tg && typeof tg.openTelegramLink === "function") {
+      tg.openTelegramLink(url);
+    } else if (tg && typeof tg.openLink === "function") {
+      tg.openLink(url);
+    } else {
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  function detectIsPro() {
+    if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
+    const bsUser = window.bootstrapState?.user;
+    if (bsUser && typeof bsUser.is_vip === "boolean") return bsUser.is_vip;
+    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
+    if (badgeText.includes("PRO") || badgeText.includes("VIP")) return true;
+    try {
+      return localStorage.getItem(PLAN_KEY) === "pro";
+    } catch (_) {
+      return false;
+    }
+  }
+
+      document.body.dataset.plan = isPro ? "pro" : "free";
+document.body.classList.toggle("is-plan-pro", isPro);
+document.body.classList.toggle("is-plan-free", !isPro);
+
+  function syncPlanButtons(forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+
+    function syncPlanButtons(forceIsPro) {
+  const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+
+  if (document.body) {
+    document.body.dataset.plan = isPro ? "pro" : "free";
+    document.body.classList.toggle("is-plan-pro", isPro);
+    document.body.classList.toggle("is-plan-free", !isPro);
+  }
+
+  document.querySelectorAll("[data-only-free]").forEach((el) => {
+    el.style.setProperty("display", isPro ? "none" : "inline-flex", "important");
+  });
+
+  document.querySelectorAll("[data-only-pro]").forEach((el) => {
+    el.style.setProperty("display", isPro ? "inline-flex" : "none", "important");
+  });
+}
+
+  document.addEventListener("click", (ev) => {
+    const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+    if (!trigger) return;
+    ev.preventDefault();
+    const key = trigger.getAttribute("data-deeplink") || "";
+    const commandFallback = trigger.getAttribute("data-tg-command") || "";
+    const tg = window.Telegram?.WebApp || null;
+
+    if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+      try {
+        tg.sendData(commandFallback);
+        return;
+      } catch (_) {}
+    }
+    openDeepLink(key);
+  });
+
+  if (window.jQuery) {
+    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+      try {
+        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+          window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
+          syncPlanButtons(window.__LG_IS_VIP__);
+        }
+      } catch (_) {}
+    });
+  }
+
+  const badge = document.getElementById("tier-badge");
+  if (badge) {
+    new MutationObserver(() => syncPlanButtons()).observe(badge, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  }
+
+  window.addEventListener("lg:plan-changed", (ev) => {
+    if (typeof ev?.detail?.isPro === "boolean") {
+      window.__LG_IS_VIP__ = ev.detail.isPro;
+    }
+    syncPlanButtons();
+  });
+
+  window.LG_DEEPLINKS = DEEPLINKS;
+  window.lgOpenDeepLink = openDeepLink;
+  window.lgSyncPlanButtons = syncPlanButtons;
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => syncPlanButtons());
+  } else {
+    syncPlanButtons();
+  }
+})();
+
+  </script>
 </body>
 </html>
