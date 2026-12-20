@@ -5552,44 +5552,44 @@ document.addEventListener("click", (ev) => {
       </article>`;
   }
 
-  function fillSection(cfg, pool) {
-  const sec = document.querySelector(cfg.selector);
-  if (!sec) return;
+    function fillSection(cfg, pool) {
+    const sec = document.querySelector(cfg.selector);
+    if (!sec) return;
 
-  const track = sec.querySelector(".lg-track");
-  if (!track) return;
+    const track = sec.querySelector(".lg-track");
+    if (!track) return;
 
-  const isSponsoredSec =
-    cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
-  const categoryName = String(cfg.category || "").trim();
-  const catKey = normCat(categoryName);
-  const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
+    const isSponsoredSec =
+      cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
+    const categoryName = String(cfg.category || "").trim();
+    const catKey = normCat(categoryName);
+    const activePool = Array.isArray(pool) ? pool : [];
 
-  if (!isSponsoredSec) {
-    sec.setAttribute("data-carousel-category", categoryName);
-    const labelEl = sec.querySelector(".lg-cat-label");
-    const moreBtn = sec.querySelector(".lg-carousel-more");
-    if (labelEl) labelEl.textContent = categoryName;
-    if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
-    track.setAttribute("aria-label", `Categoría ${categoryName}`);
-  } else {
-    track.setAttribute("aria-label", "Canales patrocinados");
+    if (!isSponsoredSec) {
+      sec.setAttribute("data-carousel-category", categoryName);
+      const labelEl = sec.querySelector(".lg-cat-label");
+      const moreBtn = sec.querySelector(".lg-carousel-more");
+      if (labelEl) labelEl.textContent = categoryName;
+      if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
+      track.setAttribute("aria-label", `Categoría ${categoryName}`);
+    } else {
+      track.setAttribute("aria-label", "Canales patrocinados");
+    }
+
+    const includeExpired = Boolean(cfg.includeExpired);
+    const items = (
+      isSponsoredSec
+        ? activePool.filter((ch) => isSponsored(ch, { includeExpired }))
+        : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
+    ).slice(0, MAX_PER_CAROUSEL);
+
+    if (!items.length) {
+      track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
+      return;
+    }
+
+    track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
   }
-
-  const includeExpired = Boolean(cfg.includeExpired);
-  const items = (
-    isSponsoredSec
-      ? activePool.filter((ch) => isSponsored(ch, { includeExpired }))
-      : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
-  ).slice(0, MAX_PER_CAROUSEL);
-
-  if (!items.length) {
-    track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
-    return;
-  }
-
-  track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
-}
 
     const track = sec.querySelector(".lg-track");
     if (!track) return;
@@ -6207,26 +6207,19 @@ document.addEventListener("click", (ev) => {
   }
 
   function detectIsPro() {
-    if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
-    const bsUser = window.bootstrapState?.user;
-    if (bsUser && typeof bsUser.is_vip === "boolean") return bsUser.is_vip;
-    const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
-    if (badgeText.includes("PRO") || badgeText.includes("VIP")) return true;
-    try {
-      return localStorage.getItem(PLAN_KEY) === "pro";
-    } catch (_) {
-      return false;
-    }
+  if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
+  const bsUser = window.bootstrapState?.user;
+  if (bsUser && typeof bsUser.is_vip === "boolean") return bsUser.is_vip;
+  const badgeText = (document.getElementById("tier-badge")?.textContent || "").toUpperCase();
+  if (badgeText.includes("PRO") || badgeText.includes("VIP")) return true;
+  try {
+    return localStorage.getItem(PLAN_KEY) === "pro";
+  } catch (_) {
+    return false;
   }
+}
 
-      document.body.dataset.plan = isPro ? "pro" : "free";
-document.body.classList.toggle("is-plan-pro", isPro);
-document.body.classList.toggle("is-plan-free", !isPro);
-
-  function syncPlanButtons(forceIsPro) {
-    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
-
-    function syncPlanButtons(forceIsPro) {
+function syncPlanButtons(forceIsPro) {
   const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
 
   if (document.body) {
