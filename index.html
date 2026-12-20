@@ -5095,7 +5095,176 @@ document.addEventListener("click", (ev) => {
 </script>
 
 <script>
-const categoryName = String(cfg.category || "").trim();
+(() => {
+  const MAX_PER_CAROUSEL = 10;
+  const CAT_STORAGE_KEY = "lg_carousel_cats_v1";
+
+  // Edita aquí fácilmente las categorías de los carruseles reemplazables:
+  const DEFAULT_CAROUSELS = [
+  { selector: "#carousel-sponsored", variant: "hero",  kind: "sponsored", category: "Patrocinados", includeExpired: true },
+  { selector: "#carousel-cat-a",     variant: "glass", kind: "category",  category: "Tecnología" },
+  { selector: "#carousel-cat-b",     variant: "rail",  kind: "category",  category: "General" },
+];
+
+  let lastPool = [];
+
+  function normCat(value) {
+    return String(value ?? "")
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .trim()
+      .toLowerCase();
+  }
+
+  function loadSavedCategories() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(CAT_STORAGE_KEY) || "{}");
+      return raw && typeof raw === "object" ? raw : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function saveCategoryOverride(selector, category) {
+    const saved = loadSavedCategories();
+    saved[selector] = String(category || "").trim();
+    localStorage.setItem(CAT_STORAGE_KEY, JSON.stringify(saved));
+  }
+
+  function clearCategoryOverrides() {
+    localStorage.removeItem(CAT_STORAGE_KEY);
+  }
+
+  function getCarouselConfigs() {
+    const saved = loadSavedCategories();
+    return DEFAULT_CAROUSELS.map((cfg) => {
+      if (cfg.kind === "sponsored") return cfg;
+      const sec = document.querySelector(cfg.selector);
+      const attrCat = sec?.getAttribute("data-carousel-category");
+      const category = (saved[cfg.selector] || attrCat || cfg.category || "").trim();
+      return { ...cfg, category };
+    });
+  }
+
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function isSponsored(ch, { includeExpired = false } = {}) {
+  const hasExplicitFlag = Boolean(ch?.is_sponsored || ch?.isSponsored);
+  const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
+  const statusOk = ["active", "activo", "approved"].includes(st);
+
+  if (!hasExplicitFlag && !statusOk) return false;
+  if (includeExpired) return true;
+
+  const now = Date.now();
+  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
+  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+  return startOk && endOk;
+}
+
+  const now = Date.now();
+  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
+  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+  return startOk && endOk;
+}
+
+  function actionsHtml(ch) {
+    const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
+    const chId = String(ch?.channelId ?? ch?.channel_id ?? "");
+    const title = String(ch?.title ?? ch?.channel_title ?? "Canal");
+    const url = channelUrl(ch);
+    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
+    const pts = Number(ch?.votePoints ?? ch?.vote_points ?? ch?.votes ?? 0);
+    const lvl = Number(ch?.voteLevel ?? ch?.vote_level ?? 1);
+
+    const openBtn = url
+      ? `<a class="cyber-btn cyber-btn-ghost btn-open-channel" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-id="${subId || ""}" data-channel-id="${esc(chId)}">🔗</a>`
+      : "";
+    const voteBtn = subId > 0
+      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${subId}">▲</button>`
+      : "";
+    const favBtn = subId > 0
+      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">☆</button>`
+      : "";
+    const shareBtn = `<button type="button" class="cyber-btn cyber-btn-ghost btn-ch-opts" data-id="${subId || ""}" data-channel-id="${esc(chId)}" data-title="${esc(title)}" data-url="${esc(url)}">⋯</button>`;
+
+    return `
+      <div class="lg-score-row">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts · Nv.${lvl}</div>
+      <div class="lg-card-actions">${openBtn}${voteBtn}${favBtn}${shareBtn}</div>
+    `;
+  }
+
+  function renderCardByVariant(ch, variant, idx) {
+    const title = String(ch?.title ?? ch?.channel_title ?? `Canal #${idx + 1}`);
+    const cat = String(ch?.category ?? ch?.category_name ?? "General");
+    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0).toLocaleString("es-ES");
+    const photo = String(ch?.photoUrl ?? ch?.photo_url ?? ch?.avatar_url ?? "").trim();
+    const imgTag = photo
+      ? `<img src="${esc(photo)}" alt="${esc(title)}" loading="lazy" onerror="this.style.display='none';" />`
+      : `<div style="width:100%;height:100%;display:grid;place-items:center;font-family:Orbitron,sans-serif;font-size:18px;color:var(--neon-cyan,#00f5ff);">LG</div>`;
+    const desc = esc((ch?.description ?? "").trim() || "Sin descripción disponible.");
+
+    if (variant === "hero") {
+      return `
+        <article class="lg-card-hero">
+          <div class="lg-hero-media" data-toggle-desc="1" title="Toca para ver descripción">
+            ${imgTag}
+            <div class="lg-hero-top">
+              <span class="lg-pill-subs">👥 ${subs}</span>
+              <span class="lg-pill-cat">${esc(cat)}</span>
+            </div>
+            <div class="lg-hero-title">${esc(title)}</div>
+          </div>
+          <div class="lg-desc-drawer">${desc}</div>
+          ${actionsHtml(ch)}
+        </article>`;
+    }
+
+    if (variant === "glass") {
+      return `
+        <article class="lg-card-glass">
+          <div class="lg-glass-head">
+            <span class="lg-glass-title">${esc(title)}</span>
+            <span class="lg-pill-cat">${esc(cat)}</span>
+          </div>
+          <div class="lg-glass-frame" data-toggle-desc="1" title="Toca para ver descripción">
+            ${imgTag}
+            <div class="lg-glass-overlay"><span class="lg-pill-subs">👥 ${subs}</span></div>
+          </div>
+          <div class="lg-desc-drawer">${desc}</div>
+          ${actionsHtml(ch)}
+        </article>`;
+    }
+
+    return `
+      <article class="lg-card-rail">
+        <div class="lg-rail-meta">
+          <span class="lg-pill-cat">${esc(cat)}</span>
+          <span class="lg-pill-subs">👥 ${subs}</span>
+        </div>
+        <div class="lg-glass-title">${esc(title)}</div>
+        <div class="lg-rail-banner" data-toggle-desc="1" title="Toca para ver descripción">${imgTag}</div>
+        <div class="lg-desc-drawer">${desc}</div>
+        ${actionsHtml(ch)}
+      </article>`;
+  }
+
+  function fillSection(cfg, pool) {
+  const sec = document.querySelector(cfg.selector);
+  if (!sec) return;
+
+  const track = sec.querySelector(".lg-track");
+  if (!track) return;
+
+  const isSponsoredSec =
+    cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
+  const categoryName = String(cfg.category || "").trim();
   const catKey = normCat(categoryName);
   const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
 
@@ -5123,7 +5292,7 @@ const categoryName = String(cfg.category || "").trim();
   }
 
   track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
-  }    
+}
 
     const track = sec.querySelector(".lg-track");
     if (!track) return;
