@@ -2445,6 +2445,46 @@ body.is-plan-pro [data-only-free] {
   }
 }
 
+    .lg-catalog-accordion {
+  display: grid;
+  gap: 8px;
+}
+
+.lg-cat-card {
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.lg-cat-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  font-weight: 600;
+}
+
+.lg-cat-body {
+  padding: 0 12px 12px;
+  display: grid;
+  gap: 8px;
+}
+
+.lg-cat-toggle[aria-expanded="true"] .lg-cat-arrow {
+  transform: rotate(180deg);
+}
+
+.lg-cat-arrow {
+  transition: transform 0.18s ease;
+}
+
   </style>
 </head>
 <body>
@@ -2924,16 +2964,15 @@ body.is-plan-pro [data-only-free] {
       </div>
     </section>
 
-    <!-- TIENDA Y CARRITO LISTAGOLDEN -->
-    
-<!-- Sección de tienda -->
+<!-- TIENDA Y CARRITO LISTAGOLDEN -->
 <section id="pane-store" class="view-pane">
   <div class="lg-promo-banner">
     <span class="lg-promo-title">🔥 Oferta 31 Dic · Dto. 5% / 12% / 20%</span>
     <span id="lg-promo-countdown" class="lg-promo-countdown">00d 00h 00m 00s</span>
   </div>
 
-  <div id="lg-store-catalog" class="lg-store-compact"></div>
+  <!-- Contenedor de apartados en tarjetas desplegables -->
+  <div id="lg-store-catalog" class="lg-store-compact lg-catalog-accordion"></div>
 
   <div id="lg-cart-panel" class="lg-cart-panel">
     <div class="lg-cart-head">
@@ -6935,6 +6974,67 @@ function buildDeepLink(keyOrUrl) {
   renderAll();
 })();
 
+  </script>
+
+  <script>
+
+function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
+  const host = document.getElementById("lg-store-catalog");
+  if (!host) return;
+
+  // Conserva qué apartados estaban abiertos antes de repintar
+  const openIds = new Set(
+    Array.from(host.querySelectorAll('.lg-cat-toggle[aria-expanded="true"]')).map(
+      (btn) => btn.dataset.catId
+    )
+  );
+
+  host.innerHTML = "";
+
+  categories.forEach((cat, idx) => {
+    const isOpen = openIds.size ? openIds.has(cat.id) : idx === 0;
+    const catCount = (cat.items || []).reduce((acc, it) => acc + (cartQtyById[it.id] || 0), 0);
+
+    const card = document.createElement("div");
+    card.className = "lg-cat-card";
+    card.dataset.catId = cat.id;
+
+    const header = document.createElement("button");
+    header.type = "button";
+    header.className = "lg-cat-toggle";
+    header.dataset.catId = cat.id;
+    header.setAttribute("aria-expanded", String(isOpen));
+    header.innerHTML = `
+      <span>${cat.title}</span>
+      <span>${catCount ? `${catCount} en carrito · ` : ""}${(cat.items || []).length} opc. <span class="lg-cat-arrow">▾</span></span>
+    `;
+
+    const body = document.createElement("div");
+    body.className = "lg-cat-body";
+    body.hidden = !isOpen;
+
+    (cat.items || []).forEach((item) => {
+      const row = document.createElement("div");
+      row.className = "lg-catalog-item";
+      row.innerHTML = `
+        <span>${item.name} — <strong>${item.price}</strong></span>
+        <button type="button" data-add-item="${item.id}">+ Añadir</button>
+      `;
+      row.querySelector("[data-add-item]")?.addEventListener("click", () => onAddItem?.(item, cat));
+      body.appendChild(row);
+    });
+
+    header.addEventListener("click", () => {
+      const nextOpen = header.getAttribute("aria-expanded") !== "true";
+      header.setAttribute("aria-expanded", String(nextOpen));
+      body.hidden = !nextOpen;
+    });
+
+    card.append(header, body);
+    host.appendChild(card);
+  });
+}
+    
   </script>
 </body>
 </html>
