@@ -2411,63 +2411,92 @@ body.is-plan-pro [data-only-free] {
     </section>
 
     <!-- 5. POST LOOP -->
-    <section id="pane-loop" class="view-pane">
-      <div class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">🔁 Programar Post LOOP</div>
-        </div>
-        <form id="form-create-loop">
-          <label for="loop-body">Mensaje del bucle *</label>
-          <textarea id="loop-body" placeholder="Escribe el contenido automático para tus canales..." required></textarea>
+<section id="pane-loop" class="view-pane">
+  <div class="cyber-card">
+    <div class="card-head">
+      <div class="card-heading">🔁 Programar Post LOOP</div>
+    </div>
+    <form id="form-create-loop">
+      <input type="hidden" id="loop-edit-id" value="" />
 
-          <label for="loop-mode">Modo de disparo</label>
-          <select id="loop-mode">
-            <option value="daily_count">Repeticiones diarias (daily_count)</option>
-            <option value="every_hours">Intervalo por horas (every_hours)</option>
-          </select>
+      <label for="loop-title">Título interno del Post LOOP</label>
+      <input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
 
-          <div id="wrap-daily">
-            <label for="loop-daily">Veces al día (1–12)</label>
-            <input id="loop-daily" type="number" min="1" max="12" value="1" />
-          </div>
+      <label for="loop-body">Mensaje del bucle *</label>
+      <textarea id="loop-body" placeholder="Escribe el contenido automático para tus canales..." required></textarea>
 
-          <div id="wrap-hours" style="display:none;">
-            <label for="loop-hours">Cada cuántas horas (1–168)</label>
-            <input id="loop-hours" type="number" min="1" max="168" value="12" />
-          </div>
+      <label for="loop-mode">Modo de disparo</label>
+      <select id="loop-mode">
+        <option value="daily_count">Repeticiones diarias (daily_count)</option>
+        <option value="every_hours">Intervalo por horas (every_hours)</option>
+      </select>
 
-          <label for="loop-btn-text">Botón inline opcional (texto)</label>
-          <input id="loop-btn-text" type="text" placeholder="Ej. Entrar ahora" />
-
-          <label for="loop-btn-url">Botón inline opcional (URL https://)</label>
-          <input id="loop-btn-url" type="url" placeholder="https://..." />
-
-          <div class="btn-row">
-            <button id="btn-create-loop" type="submit" class="cyber-btn cyber-btn-pink">🚀 ACTIVAR POST LOOP</button>
-          </div>
-
-          <label for="loop-title">Título interno del Post LOOP</label>
-<input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
-
-<label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
-<input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
-
-<label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
-<input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
-
-        </form>
+      <div id="wrap-daily">
+        <label for="loop-daily">Veces al día (1–12)</label>
+        <input id="loop-daily" type="number" min="1" max="12" value="1" />
       </div>
 
-      <div class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">🎛️ Bucles Activos</div>
-        </div>
-        <div id="loop-list">
-          <p class="dim-note">Cargando posts LOOP...</p>
+      <div id="wrap-hours" style="display:none;">
+        <label for="loop-hours">Cada cuántas horas (1–168)</label>
+        <input id="loop-hours" type="number" min="1" max="168" value="12" />
+      </div>
+
+      <label for="loop-media-type">Adjunto multimedia</label>
+      <select id="loop-media-type">
+        <option value="none">Sin multimedia</option>
+        <option value="photo">Foto</option>
+        <option value="video">Vídeo</option>
+        <option value="animation">GIF / Animación</option>
+        <option value="document">Documento</option>
+      </select>
+
+      <div id="loop-media-fields" style="display:none;">
+        <label for="loop-media-url">URL https:// o file_id de Telegram</label>
+        <input id="loop-media-url" type="text" placeholder="https://... o AgACAgIAAxk..." />
+        <label class="inline-check" style="margin-top:6px;">
+          <input type="checkbox" id="loop-media-spoiler" /> Marcar como spoiler
+        </label>
+      </div>
+
+      <label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
+      <input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
+
+      <label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
+      <input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
+
+      <label for="loop-btn-text">Botón inline opcional (texto)</label>
+      <input id="loop-btn-text" type="text" placeholder="Ej. Entrar ahora" />
+
+      <label for="loop-btn-url">Botón inline opcional (URL https://)</label>
+      <input id="loop-btn-url" type="url" placeholder="https://..." />
+
+      <div data-only-pro style="margin-top:10px;">
+        <label class="inline-check">
+          <input type="checkbox" id="loop-stars-enabled" /> Cobrar en Estrellas (XTR)
+        </label>
+        <div id="loop-stars-price-wrap" style="display:none;margin-top:6px;">
+          <label for="loop-stars-price">Precio en Estrellas (1–2500)</label>
+          <input id="loop-stars-price" type="number" min="1" max="2500" value="1" />
         </div>
       </div>
-    </section>
 
+      <div class="btn-row">
+        <button id="btn-create-loop" type="submit" class="cyber-btn cyber-btn-pink">🚀 ACTIVAR POST LOOP</button>
+        <button id="loop-cancel-edit" type="button" class="cyber-btn cyber-btn-ghost" style="display:none;">✖ CANCELAR EDICIÓN</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="cyber-card">
+    <div class="card-head">
+      <div class="card-heading">🎛️ Bucles Activos</div>
+    </div>
+    <div id="loop-list">
+      <p class="dim-note">Cargando posts LOOP...</p>
+    </div>
+  </div>
+</section>
+    
     <!-- MODAL OPCIONES DE CANAL -->
     <div id="ch-opts-backdrop" class="ch-opts-backdrop" aria-hidden="true">
       <div class="ch-opts-modal" role="dialog" aria-modal="true" aria-labelledby="ch-opts-title">
@@ -4109,6 +4138,12 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
       .slice(0, maxChannels);
   }
 
+         const esc = typeof window.escapeText === "function"
+    ? window.escapeText
+    : (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+        
   function renderLoopItems() {
     const $container = $("#loop-list");
     const posts = getLoopPostsRaw().map(normalizeLoopPost);
@@ -4186,6 +4221,39 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 
     $container.html(html);
   }
+
+          const esc = typeof window.escapeText === "function"
+    ? window.escapeText
+    : (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+      }[c]));
+
+  function syncLoopFormVisibility() {
+    const isHours = $("#loop-mode").val() === "every_hours";
+    $("#wrap-hours").toggle(isHours);
+    $("#wrap-daily").toggle(!isHours);
+
+    const hasMedia = ($("#loop-media-type").val() || "none") !== "none";
+    $("#loop-media-fields").toggle(hasMedia);
+
+    const starsOn = $("#loop-stars-enabled").is(":checked");
+    $("#loop-stars-price-wrap").toggle(starsOn);
+  }
+
+  $("#loop-mode").on("change", syncLoopFormVisibility);
+  $("#loop-media-type").on("change", syncLoopFormVisibility);
+  $("#loop-stars-enabled").on("change", syncLoopFormVisibility);
+
+  $("#loop-cancel-edit").on("click", function () {
+    const form = document.getElementById("form-create-loop");
+    form?.reset();
+    $("#loop-edit-id").val("");
+    $("#loop-cancel-edit").hide();
+    $("#btn-create-loop").text("🚀 ACTIVAR POST LOOP");
+    syncLoopFormVisibility();
+  });
+
+  syncLoopFormVisibility();
 
   window.renderLoopItems = renderLoopItems;
 
