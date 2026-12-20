@@ -5095,184 +5095,42 @@ document.addEventListener("click", (ev) => {
 </script>
 
 <script>
-(() => {
-  if (window.lgCarousels) return;
+const categoryName = String(cfg.category || "").trim();
+  const catKey = normCat(categoryName);
+  const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
 
-  const MAX_PER_CAROUSEL = 10;
-  const OVERRIDES_KEY = "lg_carousel_category_overrides_v1";
-  const DEFAULT_CAROUSELS = [
-    { selector: "#carousel-sponsored", kind: "sponsored", variant: "hero", includeExpired: false },
-    { selector: "#carousel-cat-a", category: "Cripto", variant: "glass" },
-    { selector: "#carousel-cat-b", category: "Tech", variant: "rail" },
-  ];
-
-  let lastPool = [];
-
-  function esc(v) {
-    return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+  if (!isSponsoredSec) {
+    sec.setAttribute("data-carousel-category", categoryName);
+    const labelEl = sec.querySelector(".lg-cat-label");
+    const moreBtn = sec.querySelector(".lg-carousel-more");
+    if (labelEl) labelEl.textContent = categoryName;
+    if (moreBtn) moreBtn.setAttribute("data-filter-cat", categoryName);
+    track.setAttribute("aria-label", `Categoría ${categoryName}`);
+  } else {
+    track.setAttribute("aria-label", "Canales patrocinados");
   }
 
-  function normCat(v) {
-    return String(v ?? "")
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .trim()
-      .toLowerCase();
+  const includeExpired = Boolean(cfg.includeExpired);
+  const items = (
+    isSponsoredSec
+      ? activePool.filter((ch) => isSponsored(ch, { includeExpired }))
+      : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
+  ).slice(0, MAX_PER_CAROUSEL);
+
+  if (!items.length) {
+    track.innerHTML = `<p class="dim-note">Sin canales en este carrusel por ahora.</p>`;
+    return;
   }
 
-  function loadCategoryOverrides() {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(OVERRIDES_KEY) || "{}");
-      return parsed && typeof parsed === "object" ? parsed : {};
-    } catch (_) {
-      return {};
-    }
-  }
+  track.innerHTML = items.map((ch, i) => renderCardByVariant(ch, cfg.variant, i)).join("");
+  }    
 
-  function saveCategoryOverride(selector, categoryName) {
-    const map = loadCategoryOverrides();
-    map[selector] = categoryName;
-    try { localStorage.setItem(OVERRIDES_KEY, JSON.stringify(map)); } catch (_) {}
-  }
-
-  function clearCategoryOverrides() {
-    try { localStorage.removeItem(OVERRIDES_KEY); } catch (_) {}
-  }
-
-  function getCarouselConfigs() {
-    const overrides = loadCategoryOverrides();
-    return DEFAULT_CAROUSELS.map((cfg) => {
-      if (cfg.kind === "sponsored") return { ...cfg };
-      const sec = document.querySelector(cfg.selector);
-      const attrCat = sec?.getAttribute("data-carousel-category");
-      const category = overrides[cfg.selector] || attrCat || cfg.category;
-      return { ...cfg, category };
-    });
-  }
-
-  function isApprovedOrActive(ch) {
-    const st = String(ch?.status ?? ch?.review_status ?? "approved").toLowerCase().trim();
-    return !["rejected", "denied", "deleted", "removed"].includes(st);
-  }
-
-  function isSponsored(ch, { includeExpired = false } = {}) {
-    const hasFlag = Boolean(ch?.is_sponsored || ch?.isSponsored);
-    const st = String(ch?.sponsored_status ?? ch?.sponsor_status ?? "").toLowerCase().trim();
-    const statusOk = ["active", "activo", "approved"].includes(st);
-    if (!hasFlag && !statusOk) return false;
-    if (includeExpired) return true;
-    const now = Date.now();
-    const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
-    const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
-    return startOk && endOk;
-  }
-
-  function resolveCardUrl(ch) {
-    const rawRef = String(
-      ch?.url ?? ch?.channel_url ?? ch?.invite_link ?? ch?.ref ?? ch?.channel_ref ?? ch?.username ?? ""
-    ).trim();
-    if (rawRef.startsWith("http")) return rawRef;
-    const cleanUser = String(
-      ch?.username ?? ch?.username_clean ?? ch?.usernameClean ?? rawRef
-    ).replace(/^@/, "").trim();
-    return cleanUser && !/^-?\d+$/.test(cleanUser) ? `https://t.me/${cleanUser}` : "";
-  }
-
-  function actionsHtml(ch) {
-    const subId = Number(ch?.submissionId ?? ch?.submission_id ?? ch?.id ?? 0);
-    const chId = String(ch?.channelId ?? ch?.channel_id ?? "");
-    const title = String(ch?.title ?? ch?.channel_title ?? "Canal");
-    const url = resolveCardUrl(ch);
-    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
-    const pts = Number(ch?.votePoints ?? ch?.vote_points ?? ch?.votes ?? 0);
-    const lvl = Number(ch?.voteLevel ?? ch?.vote_level ?? 1);
-
-    const openBtn = url
-      ? `<a class="cyber-btn cyber-btn-ghost btn-open-channel" href="${esc(url)}" target="_blank" rel="noopener noreferrer" data-id="${subId || ""}" data-channel-id="${esc(chId)}">🔗</a>`
-      : "";
-    const voteBtn = subId > 0
-      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-vote" data-id="${subId}">▲</button>`
-      : "";
-    const favBtn = subId > 0
-      ? `<button type="button" class="cyber-btn cyber-btn-ghost btn-fav" data-id="${subId}">☆</button>`
-      : "";
-    const shareBtn = `<button type="button" class="cyber-btn cyber-btn-ghost btn-ch-opts" data-id="${subId || ""}" data-channel-id="${esc(chId)}" data-title="${esc(title)}" data-url="${esc(url)}">⋯</button>`;
-
-    return `
-      <div class="lg-score-row">👥 ${subs.toLocaleString("es-ES")} · ⚡ ${pts} pts · Nv.${lvl}</div>
-      <div class="lg-card-actions">${openBtn}${voteBtn}${favBtn}${shareBtn}</div>
-    `;
-  }
-
-  function renderCardByVariant(ch, variant, idx) {
-    const title = String(ch?.title ?? ch?.channel_title ?? `Canal #${idx + 1}`);
-    const cat = String(ch?.category ?? ch?.category_name ?? "General");
-    const subs = Number(ch?.subscribersCount ?? ch?.subscribers_count ?? 0);
-    const photo = String(ch?.photoUrl ?? ch?.photo_url ?? ch?.avatarUrl ?? ch?.avatar_url ?? "").trim();
-    const desc = String(ch?.description ?? "").trim() || "Sin descripción disponible.";
-    const imgTag = photo
-      ? `<img src="${esc(photo)}" alt="${esc(title)}" loading="lazy" onerror="this.remove();" />`
-      : "";
-    const drawer = `<div class="lg-desc-drawer">${esc(desc)}</div>`;
-
-    if (variant === "hero") {
-      return `
-        <article class="lg-card-hero">
-          <div class="lg-hero-media" data-toggle-desc="1">
-            ${imgTag}
-            <div class="lg-hero-top">
-              <span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span>
-              <span class="lg-pill-cat">${esc(cat)}</span>
-            </div>
-            <div class="lg-hero-title">${esc(title)}</div>
-          </div>
-          ${drawer}
-          ${actionsHtml(ch)}
-        </article>`;
-    }
-
-    if (variant === "rail") {
-      return `
-        <article class="lg-card-rail">
-          <div class="lg-rail-banner" data-toggle-desc="1">${imgTag}</div>
-          <div class="lg-rail-meta">
-            <span class="lg-glass-title">${esc(title)}</span>
-            <span class="tag-pill">${esc(cat)}</span>
-          </div>
-          ${drawer}
-          ${actionsHtml(ch)}
-        </article>`;
-    }
-
-    return `
-      <article class="lg-card-glass">
-        <div class="lg-glass-head">
-          <span class="lg-glass-title">${esc(title)}</span>
-          <span class="tag-pill">${esc(cat)}</span>
-        </div>
-        <div class="lg-glass-frame" data-toggle-desc="1">
-          ${imgTag}
-          <div class="lg-glass-overlay"><span class="lg-pill-subs">👥 ${subs.toLocaleString("es-ES")}</span></div>
-        </div>
-        ${drawer}
-        ${actionsHtml(ch)}
-      </article>`;
-  }
-
-  function fillSection(cfg, pool) {
-    const sec = document.querySelector(cfg.selector);
-    if (!sec) return;
     const track = sec.querySelector(".lg-track");
     if (!track) return;
 
     const isSponsoredSec = cfg.kind === "sponsored" || sec.getAttribute("data-carousel-kind") === "sponsored";
-    const categoryName = String(cfg.category || "").trim();
+    const categoryName = cfg.category;
     const catKey = normCat(categoryName);
-    const activePool = Array.isArray(pool) ? pool.filter(isApprovedOrActive) : [];
 
     if (!isSponsoredSec) {
       sec.setAttribute("data-carousel-category", categoryName);
@@ -5285,10 +5143,9 @@ document.addEventListener("click", (ev) => {
       track.setAttribute("aria-label", "Canales patrocinados");
     }
 
-    const items = (
-      isSponsoredSec
-        ? activePool.filter((ch) => isSponsored(ch, { includeExpired: Boolean(cfg.includeExpired) }))
-        : activePool.filter((ch) => normCat(ch?.category ?? ch?.category_name ?? "") === catKey)
+    const items = (isSponsoredSec
+      ? pool.filter(isSponsored)
+      : pool.filter((c) => normCat(c?.category ?? c?.category_name ?? "") === catKey)
     ).slice(0, MAX_PER_CAROUSEL);
 
     if (!items.length) {
@@ -5313,21 +5170,26 @@ document.addEventListener("click", (ev) => {
 
   function renderAllCarousels(sourceList) {
     const pool = resolvePool(sourceList);
-    getCarouselConfigs().forEach((cfg) => fillSection(cfg, pool));
+    const configs = getCarouselConfigs();
+    configs.forEach((cfg) => fillSection(cfg, pool));
   }
 
+  // Desplegar descripción al tocar la imagen
   document.addEventListener("click", (ev) => {
     const media = ev.target instanceof Element ? ev.target.closest("[data-toggle-desc='1']") : null;
     if (!media) return;
-    const drawer = media.closest("article")?.querySelector(".lg-desc-drawer");
+    const card = media.closest("article");
+    const drawer = card?.querySelector(".lg-desc-drawer");
     if (drawer) drawer.classList.toggle("is-open");
   });
 
+  // Botón "Ver más →" hacia el Directorio filtrado
   document.addEventListener("click", (ev) => {
     const btn = ev.target instanceof Element ? ev.target.closest(".lg-carousel-more") : null;
     if (!btn) return;
     const targetFilter = btn.getAttribute("data-filter-cat") || "__ALL__";
-    document.querySelector('.nav-item[data-pane="directory"]')?.click();
+    const navBtn = document.querySelector('.nav-item[data-pane="directory"]');
+    if (navBtn) navBtn.click();
 
     if (targetFilter === "__SPONSORED__") {
       const search = document.getElementById("dir-search");
@@ -5339,12 +5201,12 @@ document.addEventListener("click", (ev) => {
     }
 
     const targetKey = normCat(targetFilter);
-    const match = Array.from(document.querySelectorAll("#dir-chips .cyber-chip")).find(
-      (chip) => normCat(chip.getAttribute("data-cat") || chip.textContent) === targetKey
-    );
+    const chips = Array.from(document.querySelectorAll("#dir-chips .cyber-chip"));
+    const match = chips.find((chip) => normCat(chip.getAttribute("data-cat") || chip.textContent) === targetKey);
     if (match) match.click();
   });
 
+  // API pública para editar categorías fácil (y persistir en localStorage)
   window.lgCarousels = {
     render: renderAllCarousels,
     setCategory(selector, categoryName, { persist = true } = {}) {
@@ -5376,6 +5238,7 @@ document.addEventListener("click", (ev) => {
     },
   };
 
+  // Engancha tras cargar directorio en jQuery sin tocar tu función original
   if (window.jQuery) {
     $(document).ajaxSuccess((_e, _x, settings, data) => {
       try {
@@ -5390,8 +5253,7 @@ document.addEventListener("click", (ev) => {
 
   setTimeout(() => renderAllCarousels(), 600);
 })();
-</script>
-    
+  </script>
   <style>
   .lg-pane-swipe-in {
     animation: lgPaneSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
