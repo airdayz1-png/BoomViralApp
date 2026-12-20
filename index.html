@@ -6374,97 +6374,43 @@ function buildDeepLink(keyOrUrl) {
   }
 }
 
-      function syncPlanButtons(forceIsPro) {
-  const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+        window.lgBuildDeepLink = buildDeepLink;
+  window.lgOpenDeepLink = openDeepLink;
+  window.detectIsPro = detectIsPro;
 
-  if (document.body) {
-    document.body.dataset.plan = isPro ? "pro" : "free";
-    document.body.classList.toggle("is-plan-pro", isPro);
-    document.body.classList.toggle("is-plan-free", !isPro);
+  if (!window.__LG_DEEPLINK_BOUND__) {
+    window.__LG_DEEPLINK_BOUND__ = true;
+
+    document.addEventListener(
+      "click",
+      (ev) => {
+        const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+        if (!trigger || trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
+          return;
+        }
+        ev.preventDefault();
+        const key = (trigger.getAttribute("data-deeplink") || "").trim();
+        const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
+        const tg = window.Telegram?.WebApp || null;
+        if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+          try {
+            tg.sendData(commandFallback);
+            return;
+          } catch (_) {}
+        }
+        openDeepLink(key);
+      },
+      true
+    );
   }
-
-  document.querySelectorAll("[data-only-free]").forEach((el) => {
-    el.style.setProperty("display", isPro ? "none" : "inline-flex", "important");
-  });
-
-  document.querySelectorAll("[data-only-pro]").forEach((el) => {
-    el.style.setProperty("display", isPro ? "inline-flex" : "none", "important");
-  });
-}
-
-document.addEventListener(
-  "click",
-  (ev) => {
-    const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
-    if (!trigger) return;
-    if (trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
-      return;
-    }
-
-    ev.preventDefault();
-    const key = (trigger.getAttribute("data-deeplink") || "").trim();
-    const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
-    const tg = window.Telegram?.WebApp || null;
-
-    if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
-      try {
-        tg.sendData(commandFallback);
-        return;
-      } catch (_) {}
-    }
-
-    if (typeof openDeepLink === "function") {
-      openDeepLink(key);
-    } else if (typeof window.lgOpenDeepLink === "function") {
-      window.lgOpenDeepLink(key);
-    }
-  },
-  true
-);
-
-if (window.jQuery) {
-  $(document).ajaxSuccess((_event, _xhr, settings, data) => {
-    try {
-      const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
-      if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
-        window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
-        syncPlanButtons(window.__LG_IS_VIP__);
-      }
-    } catch (_) {}
-  });
-}
-
-const badge = document.getElementById("tier-badge");
-if (badge) {
-  new MutationObserver(() => syncPlanButtons()).observe(badge, {
-    childList: true,
-    characterData: true,
-    subtree: true,
-  });
-}
-
-function detectIsPro() {
-  if (typeof window.__LG_IS_VIP__ === "boolean") {
-    return window.__LG_IS_VIP__;
-  }
-
-  const bs = window.bootstrapState || {};
-  if (typeof bs.user?.is_vip === "boolean") return bs.user.is_vip;
-  if (typeof bs.is_vip === "boolean") return bs.is_vip;
-  if (bs.plan === "pro" || bs.plan === "vip") return true;
-
-  const badge = document.getElementById("tier-badge");
-  const txt = (badge?.textContent || "").toLowerCase();
-  if (txt.includes("vip") || txt.includes("pro")) return true;
-
-  return false;
-}
+})();
+      
       </script>
   <script>
 
     (() => {
   const STORAGE_KEY = "lg_store_cart_v1";
-  const SALES_HANDLE = "TuUsuarioOPlaza"; // Cambia por tu @usuario sin @
+  const SALES_HANDLE = "Airdayz"; // Cambia por tu @usuario sin @
   const MAX_GLD_REDEEM_PCT = 0.20;
   const CASHBACK_RATE = 0.10;
   const PRO_VOLUME_BONUS = 0.05; // +5% extra sobre el descuento por volumen
@@ -6525,17 +6471,6 @@ function detectIsPro() {
     if (id.includes("low")) return 2;
     return 3;
   };
-
-  function detectIsPro() {
-    if (typeof window.__LG_IS_VIP__ === "boolean") return window.__LG_IS_VIP__;
-    const bs = window.bootstrapState || {};
-    if (typeof bs.user?.is_vip === "boolean") return bs.user.is_vip;
-    if (typeof bs.is_vip === "boolean") return bs.is_vip;
-    if (bs.plan === "pro" || bs.plan === "vip") return true;
-    const badge = document.getElementById("tier-badge");
-    const txt = (badge?.textContent || "").toLowerCase();
-    return txt.includes("vip") || txt.includes("pro");
-  }
 
   function createDefaultCartState() {
     return { items: [], upsells: [], gldToRedeem: 0 };
