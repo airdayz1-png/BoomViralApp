@@ -6219,7 +6219,7 @@ document.addEventListener("click", (ev) => {
   }
 }
 
-function syncPlanButtons(forceIsPro) {
+      function syncPlanButtons(forceIsPro) {
   const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
 
   if (document.body) {
@@ -6237,73 +6237,73 @@ function syncPlanButtons(forceIsPro) {
   });
 }
 
-    document.addEventListener(
-    "click",
-    (ev) => {
-      const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
-      if (!trigger) return;
-      if (trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
-        return;
-      }
-
-      ev.preventDefault();
-      const key = (trigger.getAttribute("data-deeplink") || "").trim();
-      const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
-      const tg = window.Telegram?.WebApp || null;
-
-      if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
-        try {
-          tg.sendData(commandFallback);
-          return;
-        } catch (_) {}
-      }
-
-      if (typeof openDeepLink === "function") {
-        openDeepLink(key);
-      } else if (typeof window.lgOpenDeepLink === "function") {
-        window.lgOpenDeepLink(key);
-      }
-    },
-    true
-  );
-
-  if (window.jQuery) {
-    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
-      try {
-        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
-        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
-          window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
-          syncPlanButtons(window.__LG_IS_VIP__);
-        }
-      } catch (_) {}
-    });
-  }
-
-  const badge = document.getElementById("tier-badge");
-  if (badge) {
-    new MutationObserver(() => syncPlanButtons()).observe(badge, {
-      childList: true,
-      characterData: true,
-      subtree: true,
-    });
-  }
-
-  window.addEventListener("lg:plan-changed", (ev) => {
-    if (typeof ev?.detail?.isPro === "boolean") {
-      window.__LG_IS_VIP__ = ev.detail.isPro;
+document.addEventListener(
+  "click",
+  (ev) => {
+    const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+    if (!trigger) return;
+    if (trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
+      return;
     }
-    syncPlanButtons();
+
+    ev.preventDefault();
+    const key = (trigger.getAttribute("data-deeplink") || "").trim();
+    const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
+    const tg = window.Telegram?.WebApp || null;
+
+    if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+      try {
+        tg.sendData(commandFallback);
+        return;
+      } catch (_) {}
+    }
+
+    if (typeof openDeepLink === "function") {
+      openDeepLink(key);
+    } else if (typeof window.lgOpenDeepLink === "function") {
+      window.lgOpenDeepLink(key);
+    }
+  },
+  true
+);
+
+if (window.jQuery) {
+  $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+    try {
+      const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+      if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+        window.__LG_IS_VIP__ = Boolean(data.user.is_vip);
+        syncPlanButtons(window.__LG_IS_VIP__);
+      }
+    } catch (_) {}
   });
+}
 
-  window.LG_DEEPLINKS = DEEPLINKS;
-  window.lgOpenDeepLink = openDeepLink;
-  window.lgSyncPlanButtons = syncPlanButtons;
+const badge = document.getElementById("tier-badge");
+if (badge) {
+  new MutationObserver(() => syncPlanButtons()).observe(badge, {
+    childList: true,
+    characterData: true,
+    subtree: true,
+  });
+}
 
-    if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => syncPlanButtons(), { once: true });
-  } else {
-    syncPlanButtons();
+window.addEventListener("lg:plan-changed", (ev) => {
+  if (typeof ev?.detail?.isPro === "boolean") {
+    window.__LG_IS_VIP__ = ev.detail.isPro;
   }
+  syncPlanButtons();
+});
+
+window.LG_DEEPLINKS = DEEPLINKS;
+window.lgOpenDeepLink = openDeepLink;
+window.lgSyncPlanButtons = syncPlanButtons;
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => syncPlanButtons(), { once: true });
+} else {
+  syncPlanButtons();
+}
 })();
 
   </script>
