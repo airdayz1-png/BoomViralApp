@@ -1854,14 +1854,14 @@ body.is-plan-pro [data-only-free] {
 
         <div class="hud-grid">
           <div class="hud-cell">
-            <div class="hud-label">Saldo <a
-  href="https://t.me/ListaGoldenBot?start=comprar"
-  target="_blank"
-  rel="noopener noreferrer"
+            <div class="hud-label">Saldo <button
+  id="btn-recargar"
+  type="button"
   class="hud-mini-btn"
-  data-deeplink="comprar"
-  data-tg-command="/comprar"
->RECARGAR</a>
+  data-only-free
+  data-launch-bot="comprar"
+  onclick="window.launchBuyBot?.('comprar')"
+>RECARGAR</button>
 
  </div>
             <div id="hud-balance" class="hud-value">0 GLD</div> 
@@ -1892,20 +1892,21 @@ body.is-plan-pro [data-only-free] {
 
       <section id="user-profile-card" class="cyber-card">
         <div class="card-head">
-          <div class="card-heading">🪪 Datos de Usuario <a
-  href="https://t.me/ListaGoldenBot?start=comprar"
-  target="_blank"
-  rel="noopener noreferrer"
+          <div class="card-heading">🪪 Datos de Usuario <button
+  id="btn-pro"
+  type="button"
   class="hud-mini-btn"
-  data-deeplink="comprar"
-  data-tg-command="/comprar"
->MEJORAR PLAN</a></div>
+  data-only-free
+  data-launch-bot="pro"
+  onclick="window.launchBuyBot?.('pro')"
+>⭐ MEJORAR PLAN</button>
+</div>
         </div>
         <div id="user-profile-details" class="user-meta-grid"></div>
       </section>
 <section id="all-user-channels-aside" class="cyber-card" style="display: none;">
   <div class="card-head">
-    <div class="card-heading">🗂️ Todos mis canales (cualquier estado)</div>
+    <div class="card-heading">🗂️ Mis canales</div>
     <span id="all-ch-aside-total" class="tag-pill">0</span>
   </div>
   <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
@@ -1948,11 +1949,6 @@ body.is-plan-pro [data-only-free] {
     </ul>
   </div>
 </div>
-
-      <label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
-  <input id="toggle-hide-ads-pro" type="checkbox" checked />
-  <span>Desactivar anuncios en mi cuenta PRO</span>
-</label>
 
       <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
   <div class="card-head">
@@ -2089,6 +2085,11 @@ body.is-plan-pro [data-only-free] {
   <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
 </section>
 
+      <label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
+  <input id="toggle-hide-ads-pro" type="checkbox" checked />
+  <span>Desactivar anuncios en mi cuenta PRO</span>
+</label>
+      
       <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
 <div class="lg-ad-slot" data-ad-placement="home_mid">
   <span class="lg-ad-tag">PUBLICIDAD</span>
@@ -5018,13 +5019,16 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
 <script>
 (() => {
   if (typeof window.launchBuyBot === "function") return;
-  window.launchBuyBot = function launchBuyBot() {
+  window.launchBuyBot = function launchBuyBot(startParam = "comprar") {
     const tg = window.Telegram?.WebApp;
     const rawBot =
       window.LG_BOT_USERNAME ||
       window.LISTAGOLDEN_BOT_USERNAME ||
       "ListaGoldenBot";
-    const botUrl = `https://t.me/${String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot"}?start=comprar`;
+    const bot = String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot";
+    const param = encodeURIComponent(String(startParam || "comprar").trim() || "comprar");
+    const botUrl = `https://t.me/${bot}?start=${param}`;
+
     try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
     if (tg?.openTelegramLink) tg.openTelegramLink(botUrl);
     else if (tg?.openLink) tg.openLink(botUrl);
@@ -5032,6 +5036,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
   };
 })();
 </script>
+
 <!-- 3. Listener con respaldo -->
 <script>
 document.addEventListener("click", (ev) => {
