@@ -5231,7 +5231,6 @@ document.addEventListener("click", (ev) => {
 </script>
 
 <script>
-
   (() => {
   const PLAN_KEY = "lg_user_plan";
   const PRO_HIDE_ADS_KEY = "lg_pro_hide_ads";
@@ -5381,55 +5380,6 @@ document.addEventListener("click", (ev) => {
   });
 })();
 </script>
-
-<script>
-
-setCategories(mapping = {}, { persist = true } = {}) {
-      Object.entries(mapping).forEach(([selector, categoryName]) => {
-        const clean = String(categoryName || "").trim();
-        if (!clean) return;
-        if (persist) saveCategoryOverride(selector, clean);
-        const sec = document.querySelector(selector);
-        if (sec) sec.setAttribute("data-carousel-category", clean);
-      });
-      renderAllCarousels();
-    },
-    resetCategories() {
-      clearCategoryOverrides();
-      DEFAULT_CAROUSELS.forEach((cfg) => {
-        if (cfg.kind === "sponsored") return;
-        const sec = document.querySelector(cfg.selector);
-        if (sec) sec.setAttribute("data-carousel-category", cfg.category);
-      });
-      renderAllCarousels();
-    },
-  };
-
-  // Engancha tras cargar directorio en jQuery sin tocar tu función original
-  if (window.jQuery) {
-    $(document).ajaxSuccess((_e, _x, settings, data) => {
-      try {
-        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
-        if (body?.action === "miniapp_directory") {
-          const raw = Array.isArray(data?.items) ? data.items : (data?.channels || []);
-          setTimeout(() => renderAllCarousels(raw.length ? raw : window.dirAllItems), 50);
-        }
-      } catch (_) {}
-    });
-  }
-
-  setTimeout(() => renderAllCarousels(), 600);
-})();
-  </script>
-  <style>
-  .lg-pane-swipe-in {
-    animation: lgPaneSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  @keyframes lgPaneSlideIn {
-    from { opacity: 0.72; transform: translateX(var(--lg-slide-from, 18px)); }
-    to   { opacity: 1; transform: translateX(0); }
-  }
-</style>
 
 <script>
 (() => {
