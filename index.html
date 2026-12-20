@@ -6251,68 +6251,46 @@ if (document.readyState === "loading") {
   const el = document.getElementById("lg-boot-loader");
   const statusEl = document.getElementById("lg-loader-status");
   const barEl = document.getElementById("lg-loader-bar-fill");
-  const skipHintEl = document.getElementById("lg-loader-skip-hint");
   if (!el) return;
 
   const startedAt = Date.now();
-  const MIN_SHOW_MS = 3500;
-  const SKIP_DELAY_MS = 1200; // Margen antes de permitir omitir con un toque
+  const MIN_SHOW_MS = 3500; // antes 950: duración mínima visible
   let closed = false;
-  let canSkip = false;
 
   function setProgress(pct, msg) {
     if (barEl) barEl.style.width = `${Math.max(8, Math.min(100, pct))}%`;
     if (statusEl && msg) statusEl.textContent = msg;
   }
 
+  // Escalonado repartido dentro de la ventana de carga
   setProgress(28, "SINCRONIZANDO NÚCLEO...");
   const t1 = setTimeout(() => setProgress(55, "CARGANDO RED DE CANALES..."), 550);
   const t2 = setTimeout(() => setProgress(82, "PREPARANDO INTERFAZ..."), 1250);
 
-  const skipTimer = setTimeout(() => {
-    if (closed) return;
-    canSkip = true;
-    el.classList.add("can-skip");
-    if (skipHintEl) skipHintEl.setAttribute("aria-hidden", "false");
-  }, SKIP_DELAY_MS);
-
-  function finishAndRemove() {
-    clearTimeout(t1);
-    clearTimeout(t2);
-    clearTimeout(skipTimer);
-    setProgress(100, "DESPEGUE COMPLETADO");
-    el.classList.add("is-launching");
-    setTimeout(() => {
-      el.classList.add("is-done");
-      setTimeout(() => el.remove(), 600);
-    }, 280);
-  }
-
-  function hideLoader({ force = false } = {}) {
+  function hideLoader() {
     if (closed) return;
     closed = true;
-
-    if (force) {
-      finishAndRemove();
-      return;
-    }
+    clearTimeout(t1);
+    clearTimeout(t2);
 
     const elapsed = Date.now() - startedAt;
     const wait = Math.max(0, MIN_SHOW_MS - elapsed);
-    setTimeout(finishAndRemove, wait);
-  }
 
-  // Omitir al tocar cualquier parte del loader (tras SKIP_DELAY_MS)
-  el.addEventListener("pointerup", () => {
-    if (!canSkip || closed) return;
-    try { window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.("light"); } catch (_) {}
-    hideLoader({ force: true });
-  });
+    setTimeout(() => {
+      setProgress(100, "DESPEGUE COMPLETADO");
+      el.classList.add("is-launching");
+      setTimeout(() => {
+        el.classList.add("is-done");
+        setTimeout(() => el.remove(), 600);
+      }, 280);
+    }, wait);
+  }
 
   window.lgBootLoader = { setProgress, hide: hideLoader };
 
-  window.addEventListener("load", () => setTimeout(() => hideLoader(), 900), { once: true });
-  setTimeout(() => hideLoader(), 8000);
+  // Deja un margen mayor que MIN_SHOW_MS si la red responde rápido
+  window.addEventListener("load", () => setTimeout(hideLoader, 900), { once: true });
+  setTimeout(hideLoader, 8000);
 })();
 
 </script>
