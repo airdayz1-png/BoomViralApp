@@ -5460,14 +5460,14 @@ document.addEventListener("click", (ev) => {
   if (includeExpired) return true;
 
   const now = Date.now();
-  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
-  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
-  return startOk && endOk;
-}
+  const startRaw = ch?.sponsored_starts_at;
+  const endRaw = ch?.sponsored_ends_at;
 
-  const now = Date.now();
-  const startOk = !ch?.sponsored_starts_at || Date.parse(ch.sponsored_starts_at) <= now;
-  const endOk = !ch?.sponsored_ends_at || Date.parse(ch.sponsored_ends_at) >= now;
+  const startMs = startRaw ? Date.parse(startRaw) : NaN;
+  const endMs = endRaw ? Date.parse(endRaw) : NaN;
+
+  const startOk = !startRaw || Number.isNaN(startMs) || startMs <= now;
+  const endOk = !endRaw || Number.isNaN(endMs) || endMs >= now;
   return startOk && endOk;
 }
 
@@ -6306,8 +6306,8 @@ document.body.classList.toggle("is-plan-free", !isPro);
   window.lgOpenDeepLink = openDeepLink;
   window.lgSyncPlanButtons = syncPlanButtons;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => syncPlanAndButtonsOrSyncPlanButtons());
+    if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => syncPlanButtons(), { once: true });
   } else {
     syncPlanButtons();
   }
