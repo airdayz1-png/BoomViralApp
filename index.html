@@ -7041,5 +7041,38 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 }
     
   </script>
+<script>
+(() => {
+  if (window.__LG_ACCORDION_TOOLBAR_BOUND__) return;
+  window.__LG_ACCORDION_TOOLBAR_BOUND__ = true;
+
+  const OPEN_CATS_KEY = "lg_store_open_cats_v1";
+
+  function applyAllCategoriesState(open) {
+    const cards = Array.from(document.querySelectorAll("#lg-store-catalog .lg-cat-card"));
+    const ids = cards.map((card) => String(card.dataset.catId || "")).filter(Boolean);
+
+    try {
+      sessionStorage.setItem(OPEN_CATS_KEY, JSON.stringify(open ? ids : []));
+    } catch (_) {}
+
+    cards.forEach((card) => {
+      const btn = card.querySelector(".lg-cat-toggle");
+      const body = card.querySelector(".lg-cat-body");
+      card.classList.toggle("is-open", open);
+      if (btn) btn.setAttribute("aria-expanded", String(open));
+      if (body) body.hidden = !open;
+    });
+
+    if (typeof window.refreshStoreAccordionBridge === "function") {
+      window.refreshStoreAccordionBridge();
+    }
+  }
+
+  document.getElementById("lg-btn-expand-all")?.addEventListener("click", () => applyAllCategoriesState(true));
+  document.getElementById("lg-btn-collapse-all")?.addEventListener("click", () => applyAllCategoriesState(false));
+})();
+    
+  </script>
 </body>
 </html>
