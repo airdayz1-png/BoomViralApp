@@ -3160,7 +3160,7 @@ body.is-plan-pro [data-only-free],
   <div id="view-free" class="plan-view" style="display: none;">
     <div class="plan-badge free-badge">Acceso Estándar</div>
     <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
-    <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
+    <p class="plan-desc">Elimina límites y obtén soporte prioritario.</p>
     <button class="btn-primary" onclick="launchBuyBot()">
       🚀 Activar PRO ahora
     </button>
@@ -3181,7 +3181,7 @@ body.is-plan-pro [data-only-free],
       <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
   <div class="card-head">
     <div class="lg-tour-launcher-title">
-      <span class="card-heading">✦ Tour Holográfico</span>
+      <span class="card-heading">✦ Tour </span>
       <span id="lg-tour-status-badge" class="lg-tour-badge is-pending" role="status" aria-live="polite">
         <span class="lg-tour-dot-pulse"></span>
         <span id="lg-tour-status-text">NO COMPLETADO · false</span>
@@ -3254,7 +3254,17 @@ body.is-plan-pro [data-only-free],
         </div>
         <div id="featured-carousel" class="h-scroll-track"></div>
       </section>
- 
+
+    <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
+<div class="lg-ad-slot" data-ad-placement="home_mid">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Sube tu canal más rápido con PRO</strong>
+    <span>Sin banners y con prioridad en el directorio.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
+</div>
+  
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
       <section id="news-slider-section" class="cyber-card">
         <div class="card-head">
@@ -3290,7 +3300,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-sponsored" class="cyber-card lg-carousel-sec" data-carousel-kind="sponsored">
   <div class="card-head">
     <div class="card-heading">📢 Patrocinados</div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="__SPONSORED__">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="_SPONSORED_">Ver más →</button>
   </div>
   <div class="lg-track lg-track-hero" role="region" aria-label="Canales patrocinados"></div>
 </section>
@@ -3299,7 +3309,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-cat-a" class="cyber-card lg-carousel-sec" data-carousel-category="Cripto">
   <div class="card-head">
     <div class="card-heading">◈ <span class="lg-cat-label">Cripto</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Cripto">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="General">Ver más →</button>
   </div>
   <div class="lg-track lg-track-glass" role="region" aria-label="Categoría Cripto"></div>
 </section>
@@ -3308,7 +3318,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-cat-b" class="cyber-card lg-carousel-sec" data-carousel-category="Tech">
   <div class="card-head">
     <div class="card-heading">⚡ <span class="lg-cat-label">Tech</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tech">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tecnología">Ver más →</button>
   </div>
   <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
 </section>
@@ -3317,36 +3327,6 @@ body.is-plan-pro [data-only-free],
   <input id="toggle-hide-ads-pro" type="checkbox" checked />
   <span>Desactivar anuncios en mi cuenta PRO</span>
 </label>
-      
-      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
-<div class="lg-ad-slot" data-ad-placement="home_mid">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Sube tu canal más rápido con PRO</strong>
-    <span>Sin banners y con prioridad en el directorio.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
-</div>
-
-<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
-<div class="lg-ad-slot" data-ad-placement="directory_mid">
-  <span class="lg-ad-tag">PATROCINADO</span>
-  <div class="lg-ad-copy">
-    <strong>¿Quieres destacar en el carrusel?</strong>
-    <span>Activa el pase PRO desde el bot.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
-</div>
-
-<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
-<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Favoritos ilimitados y alertas VIP</strong>
-    <span>Elimina este bloque pasando a PRO.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
-</div>
 
 <!-- En #pane-loop (antes de la tarjeta de Bucles Activos) -->
 <div class="lg-ad-slot" data-ad-placement="loop_top">
@@ -3372,6 +3352,15 @@ body.is-plan-pro [data-only-free],
           <p class="dim-note">Cargando canales favoritos...</p>
         </div>
       </div>
+      <!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
+<div class="lg-ad-slot" data-ad-placement="directory_mid">
+  <span class="lg-ad-tag">PATROCINADO</span>
+  <div class="lg-ad-copy">
+    <strong>¿Quieres destacar en el carrusel?</strong>
+    <span>Activa el pase PRO desde el bot.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
+</div>
     </section>
 
     <!-- 4. ENVIAR CANAL -->
@@ -3403,10 +3392,10 @@ body.is-plan-pro [data-only-free],
               target="_blank"
               rel="noopener noreferrer"
             >
-              ⚡ Añadir @ListaGoldenBot al canal
+              ⚡ Añadir Bot al canal
             </a>
             <button type="button" class="inj-copy-btn" data-copy-bot="@ListaGoldenBot">
-              Copiar @ListaGoldenBot
+              Copiar
             </button>
           </div>
         </div>
@@ -3457,6 +3446,16 @@ body.is-plan-pro [data-only-free],
           </div>
         </form>
       </div>
+      <!-- En #pane-favorites (dentro de .cyber-card, al final) -->
+<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Favoritos ilimitados y alertas VIP</strong>
+    <span>Elimina este bloque pasando a PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+</div>
+
     </section>
 
     <!-- 5. POST LOOP -->
@@ -3641,10 +3640,6 @@ body.is-plan-pro [data-only-free],
     <button class="nav-item" data-pane="submit">
       <span class="ico">📡</span>
       <span>Enviar</span>
-    </button>
-    <button class="nav-item" data-pane="loop">
-      <span class="ico">🔁</span>
-      <span>Loop</span>
     </button>
   </nav>
 
@@ -4903,7 +4898,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         const username = user.username ?? tgSdkUser?.username ?? null;
 
         const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
-        $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
+        $("#user-line").text(`${labelName} // ID:${uid ?? "desconocido"}`);
 
         const $badge = $("#tier-badge");
         if (user.is_vip) {
