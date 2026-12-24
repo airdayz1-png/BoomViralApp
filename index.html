@@ -6014,77 +6014,19 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
     };
   </script>
   <script>
-  (function initAllUserChannelsAside() {
-    let activeFilter = "all";
 
-    function esc(v) {
-      return String(v ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
+    (() => {
+  let activeFilter = "all";
 
-    function collectRawChannels() {
-      const state = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
-      const buckets = [
-        { source: "linked_channels", list: state.linked_channels },
-        { source: "channels", list: state.channels },
-        { source: "user_channels", list: state.user_channels },
-        { source: "my_channels", list: state.my_channels },
-        { source: "currentChannels", list: window.currentChannels },
-        { source: "submissions", list: state.submissions },
-        { source: "channel_submissions", list: state.channel_submissions },
-      ];
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
-      const seen = new Map();
-      const out = [];
-
-      buckets.forEach(({ source, list }) => {
-        if (!Array.isArray(list)) return;
-        list.forEach((raw, i) => {
-          if (!raw || typeof raw !== "object") return;
-          const subId = raw.submission_id ?? raw.submissionId ?? (raw.channel_ref ? raw.id : null);
-          const chatId = raw.chat_id ?? raw.channel_id ?? raw.channel_chat_id ?? null;
-          const ref = String(raw.channel_ref ?? raw.ref ?? raw.channel_username ?? raw.username ?? "").trim();
-          const key =
-            (subId ? `sub:${subId}` : "") ||
-            (chatId ? `ch:${chatId}` : "") ||
-            (ref ? `ref:${ref.toLowerCase()}` : "") ||
-            `${source}:${i}`;
-
-          const status = String(raw.status ?? raw.review_status ?? raw.state ?? (source === "submissions" || source === "channel_submissions" ? "unknown" : "linked"))
-            .trim()
-            .toLowerCase() || "unknown";
-
-          const title =
-            raw.title ??
-            raw.channel_title ??
-            raw.name ??
-            (ref ? (ref.startsWith("@") ? ref : `@${ref}`) : `Canal ${chatId || subId || i + 1}`);
-
-          if (!seen.has(key)) {
-            const item = { key, title, status, source, subId, chatId, ref, raw };
-            seen.set(key, item);
-            out.push(item);
-          } else {
-            const existing = seen.get(key);
-            if (existing.status === "linked" && status !== "linked") existing.status = status;
-          }
-        });
-      });
-
-      return out;
-    }
-
-    window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
-  const $sec = document.getElementById("all-user-channels-aside");
-  const $filters = document.getElementById("all-ch-aside-filters");
-  const $list = document.getElementById("all-ch-aside-list");
-  const $total = document.getElementById("all-ch-aside-total");
-  if (!$sec || !$filters || !$list || !$total) return;
-
-  const normalizeStatusKey = (rawStatus) => {
+  function normalizeStatusKey(rawStatus) {
     const raw = String(rawStatus ?? "").trim().toLowerCase();
     if (["published", "approved", "active", "live"].includes(raw)) return "published";
     if (["pending", "review", "in_review", "queued"].includes(raw)) return "pending";
@@ -6092,95 +6034,143 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
     if (["paused", "disabled", "inactive"].includes(raw)) return "paused";
     if (["linked", "connected"].includes(raw)) return "linked";
     return raw || "unknown";
-  };
-
-  const items = collectRawChannels().map((it) => ({
-    ...it,
-    _statusKey: normalizeStatusKey(it?.status),
-  }));
-
-  $total.textContent = String(items.length);
-
-  if (!items.length) {
-    $sec.style.display = "none";
-    return;
   }
-  $sec.style.display = "";
 
-  const counts = items.reduce((acc, it) => {
-    acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
-    return acc;
-  }, {});
+  function statusLabel(key) {
+    const labels = {
+      published: "Publicados",
+      pending: "Pendientes",
+      rejected: "Rechazados",
+      paused: "Pausados",
+      linked: "Vinculados",
+      unknown: "Sin estado",
+    };
+    return labels[key] || key;
+  }
 
-            const normalizedFilter =
-        activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
+  window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
+    const $sec = document.getElementById("all-user-channels-aside");
+    const $filters = document.getElementById("all-ch-aside-filters");
+    const $list = document.getElementById("all-ch-aside-list");
+    const $total = document.getElementById("all-ch-aside-total");
+    if (!$sec || !$filters || !$list || !$total) return;
 
-      const statuses = ["all", ...Object.keys(counts)];
-      $filters.innerHTML = statuses
-        .map((st) => {
-          const count = st === "all" ? items.length : counts[st];
-          const label = st === "all" ? "Todos" : st;
-          const active = normalizedFilter === st ? "active" : "";
-          return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
-        })
-        .join("");
+    const rawItems = typeof collectRawChannels === "function" ? collectRawChannels() : [];
+    const items = rawItems.map((it) => {
+      const src = it?.merged || it?.raw || it || {};
+      const rawStatus =
+        it?.status ??
+        src.status ??
+        src.botonera_status ??
+        src.review_status ??
+        src.state;
+      return {
+        ...it,
+        src,
+        _statusKey: normalizeStatusKey(rawStatus),
+      };
+    });
 
-      const filtered =
-        normalizedFilter === "all"
-          ? items
-          : items.filter((it) => it._statusKey === normalizedFilter);
+    $total.textContent = String(items.length);
 
-      $list.innerHTML = filtered
-        .map((it) => {
-          const src = it.merged || it.raw || it;
-          const subs = src.subscribersCount ?? src.subscribers_count ?? null;
-          const pts = src.votePoints ?? src.vote_points ?? 0;
-          const lvl = src.voteLevel ?? src.vote_level ?? 1;
-          const featured = Boolean(src.isFeatured ?? src.is_featured);
-          const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
-          const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? 0;
+    if (!items.length) {
+      $sec.style.display = "none";
+      $filters.innerHTML = "";
+      $list.innerHTML = "";
+      return;
+    }
+    $sec.style.display = "";
 
-          return `
+    const counts = items.reduce((acc, it) => {
+      acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
+      return acc;
+    }, {});
+
+    const normalizedFilter =
+      activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
+
+    const orderedKeys = ["published", "pending", "linked", "paused", "rejected", "unknown"];
+    const extraKeys = Object.keys(counts).filter((k) => !orderedKeys.includes(k));
+    const statuses = ["all", ...orderedKeys.filter((k) => counts[k] > 0), ...extraKeys];
+
+    $filters.innerHTML = statuses
+      .map((st) => {
+        const count = st === "all" ? items.length : (counts[st] || 0);
+        const label = st === "all" ? "Todos" : statusLabel(st);
+        const activeClass = normalizedFilter === st ? "active" : "";
+        return `<button type="button" class="cyber-chip ${activeClass}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
+      })
+      .join("");
+
+    const filtered =
+      normalizedFilter === "all"
+        ? items
+        : items.filter((it) => it._statusKey === normalizedFilter);
+
+    if (!filtered.length) {
+      $list.innerHTML = `<p class="dim-note">No hay canales en "${esc(statusLabel(normalizedFilter))}".</p>`;
+      return;
+    }
+
+    $list.innerHTML = filtered
+      .map((it) => {
+        const src = it.src;
+        const subs = src.subscribersCount ?? src.subscribers_count ?? src.members_count ?? null;
+        const pts = src.votePoints ?? src.vote_points ?? src.votes ?? 0;
+        const lvl = src.voteLevel ?? src.vote_level ?? 1;
+        const featured = Boolean(src.isFeatured ?? src.is_featured);
+        const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
+        const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? src.views ?? 0;
+
+        return `
           <article class="mc-card">
             <div class="mc-card-top">
               <div class="mc-card-title">${esc(it.title)}</div>
-              <span class="tag-pill">${esc(it._statusKey)}</span>
+              <span class="tag-pill">${esc(statusLabel(it._statusKey))}</span>
             </div>
             <div class="mc-badges">
-              <span class="mc-pill">origen: ${esc(it.source)}</span>
+              <span class="mc-pill">origen: ${esc(it.source || "unknown")}</span>
               ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
               ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
               <span class="mc-pill">👥 ${esc(subs != null ? Number(subs).toLocaleString("es-ES") : "N/D")}</span>
-              <span class="mc-pill">⚡ ${esc(pts)} pts · Nv.${esc(lvl)}</span>
+              <span class="mc-pill">⚡ ${esc(Number(pts || 0))} pts · Nv.${esc(Number(lvl || 1))}</span>
               <span class="mc-pill">👁️ ${esc(Number(views || 0).toLocaleString("es-ES"))}</span>
               <span class="mc-pill">${featured ? "★ Destacado" : "Destacado: No"}</span>
               <span class="mc-pill">📢 ${esc(sponsored)}</span>
             </div>
           </article>`;
-        })
-        .join("");
-    };
+      })
+      .join("");
+  };
 
-    document.addEventListener("click", function (ev) {
+  if (!window.__LG_ASIDE_BOUND__) {
+    window.__LG_ASIDE_BOUND__ = true;
+    document.addEventListener("click", (ev) => {
       const btn = ev.target instanceof Element ? ev.target.closest("[data-aside-status]") : null;
       if (!btn) return;
       activeFilter = btn.getAttribute("data-aside-status") || "all";
       window.renderAllUserChannelsAside();
     });
+  }
 
-    // Refresca tras sincronizar sin tocar renderBootstrap
-    const origAjax = window.jQuery && window.jQuery.ajaxSettings;
+  const target = document.getElementById("my-channels-list");
+  if (target && !window.__LG_ASIDE_OBSERVER__) {
+    window.__LG_ASIDE_OBSERVER__ = true;
     const observer = new MutationObserver(() => {
-      if (document.getElementById("my-channels-list")?.children.length) {
+      if (target.children.length) {
         window.renderAllUserChannelsAside();
       }
     });
-    const target = document.getElementById("my-channels-list");
-    if (target) observer.observe(target, { childList: true, subtree: false });
+    observer.observe(target, { childList: true, subtree: false });
+  }
 
-    setTimeout(() => window.renderAllUserChannelsAside(), 1200);
-    if (origAjax) setInterval(() => window.renderAllUserChannelsAside(), 5000);
-  })();
+  setTimeout(() => window.renderAllUserChannelsAside(), 1200);
+  if (window.jQuery?.ajaxSettings && !window.__LG_ASIDE_POLL__) {
+    window.__LG_ASIDE_POLL__ = true;
+    setInterval(() => window.renderAllUserChannelsAside(), 5000);
+  }
+})();
+
 </script>
 
 <script>
