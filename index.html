@@ -6842,98 +6842,35 @@ document.addEventListener("click", (ev) => {
     try { return localStorage.getItem(PLAN_KEY) === "pro"; } catch (_) { return false; }
   }
 
-  (() => {
-  const BOT_USERNAME_RAW =
-    typeof BOT_USERNAME !== "undefined"
-      ? BOT_USERNAME
-      : window.BOT_USERNAME || window.LG_BOT_USERNAME || "";
-  const BOT_USERNAME = String(BOT_USERNAME_RAW).trim().replace(/^@+/, "");
-
-  const DEEPLINKS_MAP =
-    typeof DEEPLINKS !== "undefined" && DEEPLINKS && typeof DEEPLINKS === "object"
-      ? DEEPLINKS
-      : window.LG_DEEPLINKS || {};
-
-  function sanitizePayload(raw, fallback = "start") {
-    const clean = String(raw ?? "")
-      .trim()
-      .replace(/[^A-Za-z0-9_-]/g, "_")
-      .replace(/_+/g, "_")
-      .replace(/^_+|_+$/g, "")
-      .slice(0, 64);
-    return clean || fallback;
-  }
-
   function buildDeepLink(keyOrUrl) {
     if (!keyOrUrl) return "";
-    const raw = String(keyOrUrl).trim();
-    if (!raw) return "";
+    if (/^(https?:\/\/|tg:\/\/)/i.test(keyOrUrl)) return keyOrUrl;
 
-    if (/^(https?:\/\/|tg:\/\/)/i.test(raw)) {
-      return raw;
-    }
+    const entry = DEEPLINKS[keyOrUrl];
+    if (entry?.type === "url") return entry.value;
 
-    const entry = DEEPLINKS_MAP[raw];
-    if (entry && typeof entry === "object") {
-      if (entry.type === "url" && entry.value) {
-        return String(entry.value).trim();
-      }
-
-      if (entry.type === "startapp") {
-        if (!BOT_USERNAME) return "";
-        const appSlug = entry.appName
-          ? `/${String(entry.appName).trim().replace(/^\/+|\/+$/g, "")}`
-          : "";
-        const appParam = sanitizePayload(entry.value || raw, "home");
-        return `https://t.me/${BOT_USERNAME}${appSlug}?startapp=${appParam}`;
-      }
-    }
-
-    if (!BOT_USERNAME) return "";
-
-    const rawPayload =
-      entry && typeof entry === "object" && entry.value ? entry.value : raw;
-    const payload = sanitizePayload(rawPayload, "start");
-    return `https://t.me/${BOT_USERNAME}?start=${payload}`;
+    const payload = entry?.value || keyOrUrl;
+    return `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(payload)}`;
   }
 
   function openDeepLink(keyOrUrl) {
     const url = buildDeepLink(keyOrUrl);
-    if (!url) return false;
-
+    if (!url) return;
     const tg = window.Telegram?.WebApp || null;
-    const isTelegramHttpUrl = /^https?:\/\/(t|telegram)\.me\//i.test(url);
-    const isTgScheme = /^tg:\/\//i.test(url);
+    const isTelegramUrl = /^https?:\/\/t\.me\//i.test(url) || /^tg:\/\//i.test(url);
 
-    try {
-      tg?.HapticFeedback?.impactOccurred?.("medium");
-    } catch (_) {}
+    try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
 
-    if (isTelegramHttpUrl && typeof tg?.openTelegramLink === "function") {
+    if (isTelegramUrl && typeof tg?.openTelegramLink === "function") {
       tg.openTelegramLink(url);
-      return true;
-    }
-
-    if (isTgScheme) {
-      if (typeof tg?.openLink === "function") {
-        tg.openLink(url);
-      } else {
-        window.location.href = url;
-      }
-      return true;
-    }
-
-    if (typeof tg?.openLink === "function") {
+    } else if (typeof tg?.openLink === "function") {
       tg.openLink(url);
     } else {
       window.open(url, "_blank", "noopener,noreferrer");
     }
-    return true;
   }
 
-  if (typeof detectIsPro === "function") {
-    window.detectIsPro = detectIsPro;
-  }
+  window.detectIsPro = detectIsPro;
   window.lgBuildDeepLink = buildDeepLink;
   window.lgOpenDeepLink = openDeepLink;
   window.launchBuyBot = (startParam = "comprar") => openDeepLink(startParam);
@@ -6944,28 +6881,18 @@ document.addEventListener("click", (ev) => {
     document.addEventListener(
       "click",
       (ev) => {
-        const target = ev.target instanceof Element ? ev.target : null;
-        const trigger = target ? target.closest("[data-deeplink]") : null;
-        if (
-          !trigger ||
-          trigger.hasAttribute("disabled") ||
-          trigger.getAttribute("aria-disabled") === "true"
-        ) {
+        const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+        if (!trigger || trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") {
           return;
         }
-
-        const key = (trigger.getAttribute("data-deeplink") || "").trim();
-        if (!key) return;
-
         ev.preventDefault();
-        ev.stopPropagation();
+        const key = (trigger.getAttribute("data-deeplink") || "").trim();
         openDeepLink(key);
       },
       true
     );
   }
 })();
-
   </script>
 
   <script>
