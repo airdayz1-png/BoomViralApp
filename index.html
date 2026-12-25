@@ -3583,12 +3583,144 @@ body.is-plan-pro [data-only-free],
 
     <!-- 5. POST LOOP -->
 
+    <button type="button" id="lg-notif-bell" class="lg-notif-bell" aria-label="Notificaciones" aria-live="polite">
+  <span class="lg-bell-icon" aria-hidden="true">🔔</span>
+  <span id="lg-notif-badge" class="lg-notif-badge" hidden>0</span>
+</button>
+    
     <section class="lg-lists-wrap">
   <div id="lg-notifications-box" class="lg-list-card"></div>
   <div id="lg-history-box" class="lg-list-card"></div>
 </section>
 
 <style>
+    .lg-notif-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: var(--tg-theme-secondary-bg-color, #181c24);
+    color: var(--tg-theme-text-color, #f3f5f8);
+    cursor: pointer;
+  }
+  .lg-bell-icon {
+    font-size: 18px;
+    opacity: 0.65;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .lg-notif-bell.has-unread .lg-bell-icon {
+    opacity: 1;
+    transform: rotate(-10deg);
+  }
+  .lg-notif-badge {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #ef4444;
+    color: #ffffff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 17px;
+    text-align: center;
+  }
+
+  .lg-fav-card {
+    background: var(--tg-theme-secondary-bg-color, #181c24);
+    color: var(--tg-theme-text-color, #f3f5f8);
+    border-radius: 14px;
+    padding: 14px;
+    margin-top: 14px;
+  }
+  .lg-fav-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lg-fav-title-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lg-fav-header h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .lg-fav-counter {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: rgba(46, 166, 255, 0.16);
+    color: var(--tg-theme-link-color, #7dd3fc);
+    border: 1px solid rgba(46, 166, 255, 0.35);
+  }
+  .lg-fav-counter.is-pro {
+    background: rgba(16, 185, 129, 0.16);
+    color: #6ee7b7;
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+  .lg-fav-counter.is-full {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+    border-color: rgba(239, 68, 68, 0.45);
+  }
+  .lg-fav-upgrade-btn {
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+    color: #111827;
+  }
+  .lg-fav-hint {
+    margin: 8px 0 10px;
+    font-size: 12px;
+    opacity: 0.8;
+  }
+  .lg-fav-hint.is-full {
+    color: #fca5a5;
+    opacity: 1;
+  }
+  .lg-fav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lg-fav-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .lg-fav-row button {
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+  }
+
   .lg-lists-wrap {
     display: grid;
     gap: 14px;
@@ -3625,9 +3757,28 @@ body.is-plan-pro [data-only-free],
     border-radius: 10px;
     background: rgba(255, 255, 255, 0.04);
   }
+  .lg-list-row.is-unread {
+    border-left: 3px solid var(--tg-theme-button-color, #2ea6ff);
+    background: rgba(46, 166, 255, 0.09);
+  }
+  .lg-list-row[data-notif-read="1"] {
+    cursor: pointer;
+  }
   .lg-list-main {
     min-width: 0;
     flex: 1;
+  }
+  .lg-list-title-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .lg-unread-dot {
+    width: 8px;
+    height: 8px;
+    flex: 0 0 8px;
+    border-radius: 50%;
+    background: var(--tg-theme-button-color, #2ea6ff);
   }
   .lg-list-main strong {
     display: block;
@@ -3642,7 +3793,8 @@ body.is-plan-pro [data-only-free],
   }
   .lg-btn-danger-sm,
   .lg-btn-clear,
-  .lg-pager button {
+  .lg-pager button,
+  .lg-btn-retry {
     border: 0;
     border-radius: 8px;
     padding: 7px 11px;
@@ -3665,14 +3817,45 @@ body.is-plan-pro [data-only-free],
     margin-top: 12px;
     font-size: 12px;
   }
+  .lg-sync-banner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: rgba(46, 166, 255, 0.14);
+    color: var(--tg-theme-link-color, #7dd3fc);
+  }
+  .lg-sync-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    animation: lgPulse 1s infinite ease-in-out;
+  }
+  @keyframes lgPulse {
+    0%, 100% { opacity: 0.25; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
   .lg-empty,
   .lg-list-error {
     margin: 6px 0;
     font-size: 13px;
     opacity: 0.85;
   }
+  .lg-list-error-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
   .lg-list-error {
     color: #fca5a5;
+    margin: 0;
   }
   button:disabled {
     opacity: 0.45;
@@ -3689,31 +3872,72 @@ body.is-plan-pro [data-only-free],
     "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
 
   const LIST_PAGE_SIZE = 10;
+  const VALID_SCOPES = new Set(["notifications", "history"]);
 
   const listState = {
-    notifications: { page: 1, totalPages: 1, busy: false, lastError: "" },
+    notifications: { page: 1, totalPages: 1, busy: false, lastError: "", unreadCount: 0 },
     history: { page: 1, totalPages: 1, busy: false, lastError: "" },
   };
+
+  let starsReloadTimer = null;
+  let starsSyncSeq = 0;
+
+  function isValidScope(scope) {
+    return typeof scope === "string" && VALID_SCOPES.has(scope);
+  }
 
   function escapeListHtml(v) {
     return String(v ?? "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function updateNotifBell(unreadCount) {
+    const count = Math.max(0, Number(unreadCount) || 0);
+    listState.notifications.unreadCount = count;
+
+    const bell = document.getElementById("lg-notif-bell");
+    const badge = document.getElementById("lg-notif-badge");
+    if (!bell || !badge) return;
+
+    const hasUnread = count > 0;
+    bell.classList.toggle("has-unread", hasUnread);
+    bell.dataset.unreadCount = String(count);
+    bell.setAttribute(
+      "aria-label",
+      hasUnread ? `${count} notificaciones sin leer` : "Sin notificaciones nuevas"
+    );
+    badge.hidden = !hasUnread;
+    badge.textContent = count > 99 ? "99+" : String(count);
   }
 
   async function apiListPost(body) {
     const tg = window.Telegram?.WebApp || null;
     const initData = tg?.initData || "";
-    const res = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-telegram-init-data": initData,
-      },
-      body: JSON.stringify({ ...body, initData }),
-    });
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+
+    let res;
+    try {
+      res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-telegram-init-data": initData,
+        },
+        body: JSON.stringify({ ...body, initData }),
+        signal: controller?.signal,
+      });
+    } catch (err) {
+      if (timeoutId) clearTimeout(timeoutId);
+      const msg = err?.name === "AbortError" ? "Tiempo de espera agotado" : "Error de red";
+      throw new Error(msg);
+    }
+    if (timeoutId) clearTimeout(timeoutId);
+
     const raw = await res.text();
     let data = null;
     try {
@@ -3721,8 +3945,18 @@ body.is-plan-pro [data-only-free],
     } catch {
       throw new Error(`Respuesta no JSON (${res.status})`);
     }
+
     if (!res.ok || !data?.ok) {
-      throw new Error(data?.error || `HTTP ${res.status}`);
+      const err = new Error(data?.error || `HTTP ${res.status}`);
+      err.status = res.status;
+      err.code = data?.code;
+      err.favorites_used = data?.favorites_used;
+      err.favorites_limit = data?.favorites_limit;
+      err.is_pro = data?.is_pro;
+      if (res.status === 400) {
+        console.warn("[LG 400]", { action: body?.action, hasInitData: Boolean(initData), data });
+      }
+      throw err;
     }
     return data;
   }
@@ -3740,18 +3974,34 @@ body.is-plan-pro [data-only-free],
     busy = false,
     errorMsg = "",
   }) {
+    if (!isValidScope(scope)) return;
     const box = document.getElementById(containerId);
     if (!box) return;
+
+    const safePage = Math.max(1, Number(page) || 1);
+    const safeTotalPages = Math.max(1, Number(totalPages) || 1);
 
     const rowsHtml = (items || []).length
       ? items
           .map((it) => {
             const itemId = String(it.id ?? it.history_key ?? "");
             const meta = formatItem(it);
+            const isUnread = Boolean(meta.isUnread);
+            const isUnreadNotif = scope === "notifications" && isUnread && Boolean(itemId);
+            const dotHtml = isUnread
+              ? `<span class="lg-unread-dot" title="Sin leer" aria-label="Sin leer"></span>`
+              : "";
+            const rowAttrs = isUnreadNotif
+              ? ` data-notif-read="1" data-id="${escapeListHtml(itemId)}" role="button" tabindex="0"`
+              : "";
+
             return `
-              <div class="lg-list-row">
+              <div class="lg-list-row${isUnread ? " is-unread" : ""}"${rowAttrs}>
                 <div class="lg-list-main">
-                  <strong>${escapeListHtml(meta.title)}</strong>
+                  <div class="lg-list-title-wrap">
+                    ${dotHtml}
+                    <strong>${escapeListHtml(meta.title)}</strong>
+                  </div>
                   <p>${escapeListHtml(meta.subtitle)}</p>
                 </div>
                 <button
@@ -3759,7 +4009,7 @@ body.is-plan-pro [data-only-free],
                   class="lg-btn-danger-sm"
                   data-list-delete="1"
                   data-scope="${scope}"
-                  data-action="${deleteAction}"
+                  data-action="${escapeListHtml(deleteAction)}"
                   data-id="${escapeListHtml(itemId)}"
                   ${busy || !itemId ? "disabled" : ""}
                 >
@@ -3771,7 +4021,10 @@ body.is-plan-pro [data-only-free],
       : `<p class="lg-empty">No hay elementos para mostrar.</p>`;
 
     const errorHtml = errorMsg
-      ? `<p class="lg-list-error">${escapeListHtml(errorMsg)}</p>`
+      ? `<div class="lg-list-error-wrap">
+           <p class="lg-list-error">${escapeListHtml(errorMsg)}</p>
+           <button type="button" class="lg-btn-retry" data-list-retry="${scope}" ${busy ? "disabled" : ""}>Reintentar</button>
+         </div>`
       : "";
 
     box.innerHTML = `
@@ -3782,7 +4035,7 @@ body.is-plan-pro [data-only-free],
           class="lg-btn-clear"
           data-list-clear="1"
           data-scope="${scope}"
-          data-action="${clearAction}"
+          data-action="${escapeListHtml(clearAction)}"
           ${busy || (items || []).length === 0 ? "disabled" : ""}
         >
           Limpiar todo
@@ -3791,15 +4044,75 @@ body.is-plan-pro [data-only-free],
       ${errorHtml}
       <div class="lg-list-body">${rowsHtml}</div>
       <div class="lg-pager">
-        <button type="button" data-page-prev="${scope}" ${busy || page <= 1 ? "disabled" : ""}>Anterior</button>
-        <span>Página ${page} de ${Math.max(1, totalPages)}</span>
-        <button type="button" data-page-next="${scope}" ${busy || page >= totalPages ? "disabled" : ""}>Siguiente</button>
+        <button type="button" data-page-prev="${scope}" ${busy || safePage <= 1 ? "disabled" : ""}>Anterior</button>
+        <span>Página ${safePage} de ${safeTotalPages}</span>
+        <button type="button" data-page-next="${scope}" ${busy || safePage >= safeTotalPages ? "disabled" : ""}>Siguiente</button>
       </div>
     `;
   }
 
+  function setButtonSyncState(btn, disabled) {
+    if (!btn) return;
+    if (disabled) {
+      if (btn.dataset.syncPrevDisabled === undefined) {
+        btn.dataset.syncPrevDisabled = btn.disabled ? "1" : "0";
+      }
+      btn.disabled = true;
+      btn.setAttribute("aria-busy", "true");
+    } else {
+      const wasDisabled = btn.dataset.syncPrevDisabled === "1";
+      delete btn.dataset.syncPrevDisabled;
+      btn.disabled = wasDisabled;
+      btn.removeAttribute("aria-busy");
+    }
+  }
+
+  function setHistoryButtonsDisabled(disabled) {
+    const box = document.getElementById("lg-history-box");
+    if (!box) return;
+    const buttons = box.querySelectorAll(
+      "[data-list-clear], [data-list-delete], [data-page-prev], [data-page-next], [data-list-retry]"
+    );
+    buttons.forEach((btn) => setButtonSyncState(btn, disabled));
+  }
+
+  function setHistorySyncIndicator(message) {
+    const box = document.getElementById("lg-history-box");
+    if (!box) return;
+
+    const isSyncing = Boolean(message);
+    setHistoryButtonsDisabled(isSyncing);
+
+    let banner = box.querySelector("[data-history-sync]");
+    if (!isSyncing) {
+      banner?.remove();
+      return;
+    }
+
+    if (!banner) {
+      banner = document.createElement("div");
+      banner.className = "lg-sync-banner";
+      banner.setAttribute("data-history-sync", "1");
+      banner.setAttribute("role", "status");
+      banner.setAttribute("aria-live", "polite");
+
+      const dot = document.createElement("span");
+      dot.className = "lg-sync-dot";
+
+      const text = document.createElement("span");
+      text.setAttribute("data-sync-text", "1");
+
+      banner.append(dot, text);
+      box.prepend(banner);
+    }
+
+    const textEl = banner.querySelector("[data-sync-text]");
+    if (textEl) textEl.textContent = message;
+  }
+
   async function loadNotifications(page = 1) {
     const safePage = Math.max(1, Number(page) || 1);
+    if (listState.notifications.busy) return;
     listState.notifications.busy = true;
     try {
       const data = await apiListPost({
@@ -3807,16 +4120,20 @@ body.is-plan-pro [data-only-free],
         page: safePage,
         limit: LIST_PAGE_SIZE,
       });
-      const items = data.items || [];
+      const items = Array.isArray(data.items) ? data.items : [];
       if (items.length === 0 && safePage > 1) {
+        listState.notifications.busy = false;
         return loadNotifications(safePage - 1);
       }
+      const unreadCount = Math.max(0, Number(data.unread_count ?? 0));
       listState.notifications = {
         page: Number(data.page || safePage),
         totalPages: Math.max(1, Number(data.total_pages || 1)),
         busy: false,
         lastError: "",
+        unreadCount,
       };
+      updateNotifBell(unreadCount);
       renderListSection({
         containerId: "lg-notifications-box",
         scope: "notifications",
@@ -3829,6 +4146,7 @@ body.is-plan-pro [data-only-free],
         formatItem: (it) => ({
           title: it.title || "Notificación",
           subtitle: it.body || "",
+          isUnread: it.is_read === false,
         }),
       });
     } catch (err) {
@@ -3844,13 +4162,14 @@ body.is-plan-pro [data-only-free],
         clearAction: "clear_notifications",
         deleteAction: "delete_notification",
         errorMsg: listState.notifications.lastError,
-        formatItem: () => ({ title: "", subtitle: "" }),
+        formatItem: () => ({ title: "", subtitle: "", isUnread: false }),
       });
     }
   }
 
   async function loadPurchaseHistory(page = 1) {
     const safePage = Math.max(1, Number(page) || 1);
+    if (listState.history.busy) return;
     listState.history.busy = true;
     try {
       const data = await apiListPost({
@@ -3858,8 +4177,9 @@ body.is-plan-pro [data-only-free],
         page: safePage,
         limit: LIST_PAGE_SIZE,
       });
-      const items = data.items || [];
+      const items = Array.isArray(data.items) ? data.items : [];
       if (items.length === 0 && safePage > 1) {
+        listState.history.busy = false;
         return loadPurchaseHistory(safePage - 1);
       }
       listState.history = {
@@ -3880,6 +4200,7 @@ body.is-plan-pro [data-only-free],
         formatItem: (it) => ({
           title: it.title || it.sku || "Compra",
           subtitle: `${it.stars_paid ?? it.stars ?? 0} XTR · ${it.created_at || ""}`,
+          isUnread: false,
         }),
       });
     } catch (err) {
@@ -3895,31 +4216,54 @@ body.is-plan-pro [data-only-free],
         clearAction: "clear_purchase_history",
         deleteAction: "delete_purchase_history_item",
         errorMsg: listState.history.lastError,
-        formatItem: () => ({ title: "", subtitle: "" }),
+        formatItem: () => ({ title: "", subtitle: "", isUnread: false }),
       });
     }
   }
 
+  document.getElementById("lg-notif-bell")?.addEventListener("click", async () => {
+    document.getElementById("lg-notifications-box")?.scrollIntoView({ behavior: "smooth" });
+    try {
+      await apiListPost({ action: "mark_notifications_read" });
+      updateNotifBell(0);
+      await loadNotifications(1);
+    } catch (_) {}
+  });
+
   document.addEventListener("click", async (ev) => {
     const el = ev.target instanceof Element ? ev.target : null;
     if (!el) return;
+
+    const retryBtn = el.closest("[data-list-retry]");
+    if (retryBtn && !retryBtn.hasAttribute("disabled")) {
+      const scope = retryBtn.getAttribute("data-list-retry");
+      if (scope === "notifications") await loadNotifications(listState.notifications.page);
+      if (scope === "history") await loadPurchaseHistory(listState.history.page);
+      return;
+    }
 
     const delBtn = el.closest("[data-list-delete]");
     if (delBtn && !delBtn.hasAttribute("disabled")) {
       const scope = delBtn.getAttribute("data-scope");
       const action = delBtn.getAttribute("data-action");
       const id = delBtn.getAttribute("data-id");
-      if (!scope || !action || !id) return;
+      if (!isValidScope(scope) || !action || !id || listState[scope].busy) return;
+      listState[scope].busy = true;
+      setButtonSyncState(delBtn, true);
       try {
-        listState[scope].busy = true;
-        await apiListPost({ action, id });
-        if (scope === "notifications") await loadNotifications(listState.notifications.page);
-        if (scope === "history") await loadPurchaseHistory(listState.history.page);
+        const res = await apiListPost({ action, id });
+        listState[scope].busy = false;
+        if (scope === "notifications") {
+          if (typeof res?.unread_count === "number") updateNotifBell(res.unread_count);
+          await loadNotifications(listState.notifications.page);
+        } else {
+          await loadPurchaseHistory(listState.history.page);
+        }
       } catch (err) {
         listState[scope].busy = false;
         listState[scope].lastError = err?.message || "No se pudo eliminar.";
         if (scope === "notifications") await loadNotifications(listState.notifications.page);
-        if (scope === "history") await loadPurchaseHistory(listState.history.page);
+        else await loadPurchaseHistory(listState.history.page);
       }
       return;
     }
@@ -3928,17 +4272,23 @@ body.is-plan-pro [data-only-free],
     if (clearBtn && !clearBtn.hasAttribute("disabled")) {
       const scope = clearBtn.getAttribute("data-scope");
       const action = clearBtn.getAttribute("data-action");
-      if (!scope || !action) return;
+      if (!isValidScope(scope) || !action || listState[scope].busy) return;
+      listState[scope].busy = true;
+      setButtonSyncState(clearBtn, true);
       try {
-        listState[scope].busy = true;
         await apiListPost({ action });
-        if (scope === "notifications") await loadNotifications(1);
-        if (scope === "history") await loadPurchaseHistory(1);
+        listState[scope].busy = false;
+        if (scope === "notifications") {
+          updateNotifBell(0);
+          await loadNotifications(1);
+        } else {
+          await loadPurchaseHistory(1);
+        }
       } catch (err) {
         listState[scope].busy = false;
         listState[scope].lastError = err?.message || "No se pudo limpiar.";
         if (scope === "notifications") await loadNotifications(1);
-        if (scope === "history") await loadPurchaseHistory(1);
+        else await loadPurchaseHistory(1);
       }
       return;
     }
@@ -3956,7 +4306,77 @@ body.is-plan-pro [data-only-free],
       const scope = nextBtn.getAttribute("data-page-next");
       if (scope === "notifications") await loadNotifications(listState.notifications.page + 1);
       if (scope === "history") await loadPurchaseHistory(listState.history.page + 1);
+      return;
     }
+
+    const unreadRow = el.closest("#lg-notifications-box [data-notif-read='1']");
+    if (unreadRow && !unreadRow.dataset.readingBusy) {
+      const notifId = unreadRow.getAttribute("data-id");
+      if (!notifId) return;
+
+      unreadRow.dataset.readingBusy = "1";
+      const dot = unreadRow.querySelector(".lg-unread-dot");
+      const prevCount = listState.notifications.unreadCount;
+
+      unreadRow.classList.remove("is-unread");
+      unreadRow.removeAttribute("data-notif-read");
+      unreadRow.removeAttribute("role");
+      unreadRow.removeAttribute("tabindex");
+      dot?.remove();
+      updateNotifBell(Math.max(0, prevCount - 1));
+
+      try {
+        const res = await apiListPost({ action: "mark_notification_read", id: notifId });
+        if (typeof res?.unread_count === "number") {
+          updateNotifBell(res.unread_count);
+        }
+      } catch (_) {
+        unreadRow.classList.add("is-unread");
+        unreadRow.setAttribute("data-notif-read", "1");
+        unreadRow.setAttribute("role", "button");
+        unreadRow.setAttribute("tabindex", "0");
+        if (!unreadRow.querySelector(".lg-unread-dot")) {
+          const wrap = unreadRow.querySelector(".lg-list-title-wrap");
+          const restoreDot = document.createElement("span");
+          restoreDot.className = "lg-unread-dot";
+          restoreDot.title = "Sin leer";
+          restoreDot.setAttribute("aria-label", "Sin leer");
+          wrap?.prepend(restoreDot);
+        }
+        updateNotifBell(prevCount);
+      } finally {
+        delete unreadRow.dataset.readingBusy;
+      }
+    }
+  });
+
+  document.addEventListener("lg:stars-paid", async (ev) => {
+    const detail = ev?.detail || {};
+    const seq = ++starsSyncSeq;
+    clearTimeout(starsReloadTimer);
+
+    setHistorySyncIndicator("Actualizando historial de compras...");
+    try {
+      await loadPurchaseHistory(1);
+      if (seq === starsSyncSeq) setHistoryButtonsDisabled(true);
+    } catch (_) {}
+
+    if (seq !== starsSyncSeq) return;
+
+    starsReloadTimer = setTimeout(async () => {
+      if (seq !== starsSyncSeq) return;
+      setHistorySyncIndicator("Confirmando pago con Telegram...");
+      try {
+        await loadPurchaseHistory(1);
+        if (detail.kind === "sponsor" || detail.kind === "vip" || detail.kind === "pro") {
+          await loadNotifications(1);
+        }
+      } catch (_) {} finally {
+        if (seq === starsSyncSeq) {
+          setHistorySyncIndicator("");
+        }
+      }
+    }, 1800);
   });
 
   function initLists() {
@@ -3970,7 +4390,7 @@ body.is-plan-pro [data-only-free],
     initLists();
   }
 
-  window.LG_LISTS = { loadNotifications, loadPurchaseHistory };
+  window.LG_LISTS = { loadNotifications, loadPurchaseHistory, updateNotifBell };
 })();
 </script>
 
