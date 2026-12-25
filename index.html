@@ -3038,6 +3038,118 @@ body.is-plan-pro [data-only-free],
 .lg-cat-toggle[aria-expanded="true"] .lg-cat-arrow { transform: rotate(180deg); }
 .lg-cat-arrow { transition: transform 0.18s ease; }
 
+    .lg-store {
+    background: #111521;
+    color: #f4f7ff;
+    border: 1px solid #232b42;
+    border-radius: 16px;
+    padding: 16px;
+    font-family: system-ui, -apple-system, sans-serif;
+  }
+  .lg-store-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .lg-store-title { margin: 0; font-size: 1.15rem; }
+  .lg-store-subtitle { margin: 4px 0 0; font-size: 0.85rem; color: #9aa7c7; }
+  .lg-store-badge {
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #232b42;
+    color: #dbe6ff;
+    white-space: nowrap;
+  }
+  .lg-store-badge.is-pro {
+    background: #2f260c;
+    color: #ffd166;
+    border: 1px solid #ffd16666;
+  }
+  .lg-store-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .lg-tab {
+    border: 1px solid #2a3350;
+    background: #171c2d;
+    color: #b7c3e0;
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .lg-tab.is-active {
+    background: #2c6bed;
+    border-color: #2c6bed;
+    color: #fff;
+  }
+  .lg-panel { display: none; }
+  .lg-panel.is-active { display: block; }
+  .lg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 10px;
+  }
+  .lg-card {
+    background: #171c2d;
+    border: 1px solid #26304d;
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lg-card h3 { margin: 0; font-size: 0.96rem; }
+  .lg-card p { margin: 0; font-size: 0.8rem; color: #9aa7c7; flex: 1; }
+  .lg-price { font-weight: 700; font-size: 0.95rem; color: #ffd166; }
+  .lg-buy-btn {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    background: #2c6bed;
+    color: #fff;
+    cursor: pointer;
+  }
+  .lg-buy-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .lg-sponsor-controls {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 10px;
+    border-radius: 12px;
+    background: #171c2d;
+    border: 1px solid #26304d;
+  }
+  .lg-field { display: grid; gap: 6px; font-size: 0.8rem; color: #c7d2f0; }
+  .lg-field input {
+    background: #0f1320;
+    border: 1px solid #2c3759;
+    border-radius: 8px;
+    padding: 8px 10px;
+    color: #fff;
+  }
+  .lg-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.82rem;
+    color: #dbe6ff;
+  }
+  .lg-store-status {
+    min-height: 1.2em;
+    margin: 12px 0 0;
+    font-size: 0.82rem;
+    color: #9ed8ff;
+  }
+  .lg-store-status.is-error { color: #ff8e8e; }
   </style>
 </head>
 <body>
@@ -3139,21 +3251,43 @@ body.is-plan-pro [data-only-free],
         </div>
         <div id="my-channels-tabs" class="chip-bar" style="margin-top: 0;">
           <button type="button" class="cyber-chip active" data-mctab="linked">Vinculados (<span id="mc-count-linked">0</span>)</button>
+          <button type="button" class="cyber-chip" data-mctab="published">Publicados (<span id="mc-count-published">0</span>)</button>
+          <button type="button" class="cyber-chip" data-mctab="rejected">Rechazados (<span id="mc-count-rejected">0</span>)</button>
         </div>
         <div id="my-channels-list" class="mc-grid"></div>
       </section>
       
+<section id="all-user-channels-aside" class="cyber-card" style="display: none;">
+  <div class="card-head">
+    <div class="card-heading">🗂️ Mis canales</div>
+    <span id="all-ch-aside-total" class="tag-pill">0</span>
+  </div>
+  <div id="all-ch-aside-filters" class="chip-bar" style="margin-top: 0;"></div>
+  <div id="all-ch-aside-list" class="mc-grid"></div>
+</section>
+      
+
       <div id="dynamic-plan-card" class="plan-card-container">
   <!-- Vista Gratis -->
   <div id="view-free" class="plan-view" style="display: none;">
     <div class="plan-badge free-badge">Acceso Estándar</div>
     <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
-    <p class="plan-desc">Elimina límites y obtén soporte prioritario.</p>
+    <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
     <button class="btn-primary" onclick="launchBuyBot()">
       🚀 Activar PRO ahora
     </button>
   </div>
+ <button type="button" data-stars-sku="pack_250" data-stars-kind="coins">
+  ⭐ Comprar 280 GLD
+</button>
 
+<button type="button" data-stars-sku="1m" data-stars-kind="vip">
+  👑 Activar VIP 1 mes
+</button>
+
+<button type="button" data-stars-sku="72h" data-stars-kind="sponsor" data-stars-target="42">
+  📢 Patrocinar 72h
+</button>
   <!-- Vista PRO / VIP -->
   <div id="view-pro" class="plan-view" style="display: none;">
     <div class="plan-badge pro-badge">✨ Miembro PRO Activo</div>
@@ -3169,7 +3303,7 @@ body.is-plan-pro [data-only-free],
       <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
   <div class="card-head">
     <div class="lg-tour-launcher-title">
-      <span class="card-heading">✦ Tour </span>
+      <span class="card-heading">✦ Tour Holográfico</span>
       <span id="lg-tour-status-badge" class="lg-tour-badge is-pending" role="status" aria-live="polite">
         <span class="lg-tour-dot-pulse"></span>
         <span id="lg-tour-status-text">NO COMPLETADO · false</span>
@@ -3243,16 +3377,6 @@ body.is-plan-pro [data-only-free],
         <div id="featured-carousel" class="h-scroll-track"></div>
       </section>
 
-    <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
-<div class="lg-ad-slot" data-ad-placement="home_mid">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Sube tu canal más rápido con PRO</strong>
-    <span>Sin banners y con prioridad en el directorio.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
-</div>
-  
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
       <section id="news-slider-section" class="cyber-card">
         <div class="card-head">
@@ -3288,7 +3412,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-sponsored" class="cyber-card lg-carousel-sec" data-carousel-kind="sponsored">
   <div class="card-head">
     <div class="card-heading">📢 Patrocinados</div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="_SPONSORED_">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="__SPONSORED__">Ver más →</button>
   </div>
   <div class="lg-track lg-track-hero" role="region" aria-label="Canales patrocinados"></div>
 </section>
@@ -3297,7 +3421,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-cat-a" class="cyber-card lg-carousel-sec" data-carousel-category="Cripto">
   <div class="card-head">
     <div class="card-heading">◈ <span class="lg-cat-label">Cripto</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="General">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Cripto">Ver más →</button>
   </div>
   <div class="lg-track lg-track-glass" role="region" aria-label="Categoría Cripto"></div>
 </section>
@@ -3306,7 +3430,7 @@ body.is-plan-pro [data-only-free],
 <section id="carousel-cat-b" class="cyber-card lg-carousel-sec" data-carousel-category="Tech">
   <div class="card-head">
     <div class="card-heading">⚡ <span class="lg-cat-label">Tech</span></div>
-    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tecnología">Ver más →</button>
+    <button type="button" class="cyber-btn cyber-btn-ghost lg-carousel-more" data-filter-cat="Tech">Ver más →</button>
   </div>
   <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
 </section>
@@ -3315,6 +3439,36 @@ body.is-plan-pro [data-only-free],
   <input id="toggle-hide-ads-pro" type="checkbox" checked />
   <span>Desactivar anuncios en mi cuenta PRO</span>
 </label>
+      
+      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
+<div class="lg-ad-slot" data-ad-placement="home_mid">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Sube tu canal más rápido con PRO</strong>
+    <span>Sin banners y con prioridad en el directorio.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
+</div>
+
+<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
+<div class="lg-ad-slot" data-ad-placement="directory_mid">
+  <span class="lg-ad-tag">PATROCINADO</span>
+  <div class="lg-ad-copy">
+    <strong>¿Quieres destacar en el carrusel?</strong>
+    <span>Activa el pase PRO desde el bot.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
+</div>
+
+<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
+<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Favoritos ilimitados y alertas VIP</strong>
+    <span>Elimina este bloque pasando a PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+</div>
 
 <!-- En #pane-loop (antes de la tarjeta de Bucles Activos) -->
 <div class="lg-ad-slot" data-ad-placement="loop_top">
@@ -3340,15 +3494,6 @@ body.is-plan-pro [data-only-free],
           <p class="dim-note">Cargando canales favoritos...</p>
         </div>
       </div>
-      <!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
-<div class="lg-ad-slot" data-ad-placement="directory_mid">
-  <span class="lg-ad-tag">PATROCINADO</span>
-  <div class="lg-ad-copy">
-    <strong>¿Quieres destacar en el carrusel?</strong>
-    <span>Activa el pase PRO desde el bot.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
-</div>
     </section>
 
     <!-- 4. ENVIAR CANAL -->
@@ -3380,10 +3525,10 @@ body.is-plan-pro [data-only-free],
               target="_blank"
               rel="noopener noreferrer"
             >
-              ⚡ Añadir Bot al canal
+              ⚡ Añadir @ListaGoldenBot al canal
             </a>
             <button type="button" class="inj-copy-btn" data-copy-bot="@ListaGoldenBot">
-              Copiar
+              Copiar @ListaGoldenBot
             </button>
           </div>
         </div>
@@ -3434,75 +3579,62 @@ body.is-plan-pro [data-only-free],
           </div>
         </form>
       </div>
-      <!-- En #pane-favorites (dentro de .cyber-card, al final) -->
-<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Favoritos ilimitados y alertas VIP</strong>
-    <span>Elimina este bloque pasando a PRO.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
-</div>
-
     </section>
 
     <!-- 5. POST LOOP -->
-    <section id="pane-loop" class="view-pane">
-      <div class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">🔁 Programar Post LOOP</div>
-        </div>
-        <form id="form-create-loop">
-          <label for="loop-body">Mensaje del bucle *</label>
-          <textarea id="loop-body" placeholder="Escribe el contenido automático para tus canales..." required></textarea>
+    <section data-pane="loop" id="lg-store" class="lg-store" aria-label="Tienda oficial">
+  <header class="lg-store-header">
+    <div>
+      <h2 class="lg-store-title">🛒 Tienda GPlus</h2>
+      <p class="lg-store-subtitle">Pago instantáneo con Estrellas de Telegram (XTR)</p>
+    </div>
+    <span id="lg-store-badge" class="lg-store-badge">Gratis</span>
+  </header>
 
-          <label for="loop-mode">Modo de disparo</label>
-          <select id="loop-mode">
-            <option value="daily_count">Repeticiones diarias (daily_count)</option>
-            <option value="every_hours">Intervalo por horas (every_hours)</option>
-          </select>
+  <nav class="lg-store-tabs" role="tablist">
+    <button type="button" class="lg-tab is-active" data-store-tab="vip" role="tab" aria-selected="true">
+      ⭐ PRO VIP
+    </button>
+    <button type="button" class="lg-tab" data-store-tab="coins" role="tab" aria-selected="false">
+      🪙 GLD
+    </button>
+    <button type="button" class="lg-tab" data-store-tab="sponsor" role="tab" aria-selected="false">
+      📢 Patrocinios
+    </button>
+  </nav>
 
-          <div id="wrap-daily">
-            <label for="loop-daily">Veces al día (1–12)</label>
-            <input id="loop-daily" type="number" min="1" max="12" value="1" />
-          </div>
+  <!-- Apartado: PRO VIP -->
+  <div class="lg-panel is-active" data-store-panel="vip" role="tabpanel">
+    <div id="lg-grid-vip" class="lg-grid"></div>
+  </div>
 
-          <div id="wrap-hours" style="display:none;">
-            <label for="loop-hours">Cada cuántas horas (1–168)</label>
-            <input id="loop-hours" type="number" min="1" max="168" value="12" />
-          </div>
+  <!-- Apartado: Monedas GLD -->
+  <div class="lg-panel" data-store-panel="coins" role="tabpanel">
+    <div id="lg-grid-coins" class="lg-grid"></div>
+  </div>
 
-          <label for="loop-btn-text">Botón inline opcional (texto)</label>
-          <input id="loop-btn-text" type="text" placeholder="Ej. Entrar ahora" />
+  <!-- Apartado: Patrocinios -->
+  <div class="lg-panel" data-store-panel="sponsor" role="tabpanel">
+    <div class="lg-sponsor-controls">
+      <label class="lg-field">
+        <span>Canal / ID de envío a patrocinar (`target_id`)</span>
+        <input
+          id="lg-sponsor-target"
+          type="text"
+          placeholder="Ej: 12345 o mi_canal"
+          autocomplete="off"
+        />
+      </label>
+      <label class="lg-toggle">
+        <input id="lg-sponsor-pin" type="checkbox" />
+        <span>Incluir mensaje fijado (+ extra XTR)</span>
+      </label>
+    </div>
+    <div id="lg-grid-sponsor" class="lg-grid"></div>
+  </div>
 
-          <label for="loop-btn-url">Botón inline opcional (URL https://)</label>
-          <input id="loop-btn-url" type="url" placeholder="https://..." />
-
-          <div class="btn-row">
-            <button id="btn-create-loop" type="submit" class="cyber-btn cyber-btn-pink">🚀 ACTIVAR POST LOOP</button>
-          </div>
-
-          <label for="loop-title">Título interno del Post LOOP</label>
-<input id="loop-title" type="text" placeholder="Ej. Promo de bienvenida" maxlength="80" />
-
-<label for="loop-pin-hours">Fijar mensaje tras publicar (horas, 0 = no fijar)</label>
-<input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
-
-<label for="loop-delete-hours">Auto-eliminar tras publicar (horas, 0 = nunca)</label>
-<input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
-
-        </form>
-      </div>
-
-      <div class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">🎛️ Bucles Activos</div>
-        </div>
-        <div id="loop-list">
-          <p class="dim-note">Cargando posts LOOP...</p>
-        </div>
-      </div>
-    </section>
+  <p id="lg-store-status" class="lg-store-status" aria-live="polite"></p>
+</section>
 
 <!-- TIENDA Y CARRITO LISTAGOLDEN -->
 <section id="pane-store" class="view-pane">
@@ -3628,6 +3760,10 @@ body.is-plan-pro [data-only-free],
     <button class="nav-item" data-pane="submit">
       <span class="ico">📡</span>
       <span>Enviar</span>
+    </button>
+    <button class="nav-item" data-pane="loop">
+      <span class="ico">🛒</span>
+      <span>Loop</span>
     </button>
   </nav>
 
@@ -4886,7 +5022,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         const username = user.username ?? tgSdkUser?.username ?? null;
 
         const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
-        $("#user-line").text(`${labelName} // ID:${uid ?? "desconocido"}`);
+        $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
 
         const $badge = $("#tier-badge");
         if (user.is_vip) {
@@ -6014,19 +6150,77 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
     };
   </script>
   <script>
+  (function initAllUserChannelsAside() {
+    let activeFilter = "all";
 
-    (() => {
-  let activeFilter = "all";
+    function esc(v) {
+      return String(v ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-  function esc(v) {
-    return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+    function collectRawChannels() {
+      const state = typeof bootstrapState !== "undefined" && bootstrapState ? bootstrapState : {};
+      const buckets = [
+        { source: "linked_channels", list: state.linked_channels },
+        { source: "channels", list: state.channels },
+        { source: "user_channels", list: state.user_channels },
+        { source: "my_channels", list: state.my_channels },
+        { source: "currentChannels", list: window.currentChannels },
+        { source: "submissions", list: state.submissions },
+        { source: "channel_submissions", list: state.channel_submissions },
+      ];
 
-  function normalizeStatusKey(rawStatus) {
+      const seen = new Map();
+      const out = [];
+
+      buckets.forEach(({ source, list }) => {
+        if (!Array.isArray(list)) return;
+        list.forEach((raw, i) => {
+          if (!raw || typeof raw !== "object") return;
+          const subId = raw.submission_id ?? raw.submissionId ?? (raw.channel_ref ? raw.id : null);
+          const chatId = raw.chat_id ?? raw.channel_id ?? raw.channel_chat_id ?? null;
+          const ref = String(raw.channel_ref ?? raw.ref ?? raw.channel_username ?? raw.username ?? "").trim();
+          const key =
+            (subId ? `sub:${subId}` : "") ||
+            (chatId ? `ch:${chatId}` : "") ||
+            (ref ? `ref:${ref.toLowerCase()}` : "") ||
+            `${source}:${i}`;
+
+          const status = String(raw.status ?? raw.review_status ?? raw.state ?? (source === "submissions" || source === "channel_submissions" ? "unknown" : "linked"))
+            .trim()
+            .toLowerCase() || "unknown";
+
+          const title =
+            raw.title ??
+            raw.channel_title ??
+            raw.name ??
+            (ref ? (ref.startsWith("@") ? ref : `@${ref}`) : `Canal ${chatId || subId || i + 1}`);
+
+          if (!seen.has(key)) {
+            const item = { key, title, status, source, subId, chatId, ref, raw };
+            seen.set(key, item);
+            out.push(item);
+          } else {
+            const existing = seen.get(key);
+            if (existing.status === "linked" && status !== "linked") existing.status = status;
+          }
+        });
+      });
+
+      return out;
+    }
+
+    window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
+  const $sec = document.getElementById("all-user-channels-aside");
+  const $filters = document.getElementById("all-ch-aside-filters");
+  const $list = document.getElementById("all-ch-aside-list");
+  const $total = document.getElementById("all-ch-aside-total");
+  if (!$sec || !$filters || !$list || !$total) return;
+
+  const normalizeStatusKey = (rawStatus) => {
     const raw = String(rawStatus ?? "").trim().toLowerCase();
     if (["published", "approved", "active", "live"].includes(raw)) return "published";
     if (["pending", "review", "in_review", "queued"].includes(raw)) return "pending";
@@ -6034,143 +6228,95 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
     if (["paused", "disabled", "inactive"].includes(raw)) return "paused";
     if (["linked", "connected"].includes(raw)) return "linked";
     return raw || "unknown";
+  };
+
+  const items = collectRawChannels().map((it) => ({
+    ...it,
+    _statusKey: normalizeStatusKey(it?.status),
+  }));
+
+  $total.textContent = String(items.length);
+
+  if (!items.length) {
+    $sec.style.display = "none";
+    return;
   }
+  $sec.style.display = "";
 
-  function statusLabel(key) {
-    const labels = {
-      published: "Publicados",
-      pending: "Pendientes",
-      rejected: "Rechazados",
-      paused: "Pausados",
-      linked: "Vinculados",
-      unknown: "Sin estado",
-    };
-    return labels[key] || key;
-  }
+  const counts = items.reduce((acc, it) => {
+    acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
+    return acc;
+  }, {});
 
-  window.renderAllUserChannelsAside = function renderAllUserChannelsAside() {
-    const $sec = document.getElementById("all-user-channels-aside");
-    const $filters = document.getElementById("all-ch-aside-filters");
-    const $list = document.getElementById("all-ch-aside-list");
-    const $total = document.getElementById("all-ch-aside-total");
-    if (!$sec || !$filters || !$list || !$total) return;
+            const normalizedFilter =
+        activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
 
-    const rawItems = typeof collectRawChannels === "function" ? collectRawChannels() : [];
-    const items = rawItems.map((it) => {
-      const src = it?.merged || it?.raw || it || {};
-      const rawStatus =
-        it?.status ??
-        src.status ??
-        src.botonera_status ??
-        src.review_status ??
-        src.state;
-      return {
-        ...it,
-        src,
-        _statusKey: normalizeStatusKey(rawStatus),
-      };
-    });
+      const statuses = ["all", ...Object.keys(counts)];
+      $filters.innerHTML = statuses
+        .map((st) => {
+          const count = st === "all" ? items.length : counts[st];
+          const label = st === "all" ? "Todos" : st;
+          const active = normalizedFilter === st ? "active" : "";
+          return `<button type="button" class="cyber-chip ${active}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
+        })
+        .join("");
 
-    $total.textContent = String(items.length);
+      const filtered =
+        normalizedFilter === "all"
+          ? items
+          : items.filter((it) => it._statusKey === normalizedFilter);
 
-    if (!items.length) {
-      $sec.style.display = "none";
-      $filters.innerHTML = "";
-      $list.innerHTML = "";
-      return;
-    }
-    $sec.style.display = "";
+      $list.innerHTML = filtered
+        .map((it) => {
+          const src = it.merged || it.raw || it;
+          const subs = src.subscribersCount ?? src.subscribers_count ?? null;
+          const pts = src.votePoints ?? src.vote_points ?? 0;
+          const lvl = src.voteLevel ?? src.vote_level ?? 1;
+          const featured = Boolean(src.isFeatured ?? src.is_featured);
+          const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
+          const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? 0;
 
-    const counts = items.reduce((acc, it) => {
-      acc[it._statusKey] = (acc[it._statusKey] || 0) + 1;
-      return acc;
-    }, {});
-
-    const normalizedFilter =
-      activeFilter === "all" ? "all" : normalizeStatusKey(activeFilter);
-
-    const orderedKeys = ["published", "pending", "linked", "paused", "rejected", "unknown"];
-    const extraKeys = Object.keys(counts).filter((k) => !orderedKeys.includes(k));
-    const statuses = ["all", ...orderedKeys.filter((k) => counts[k] > 0), ...extraKeys];
-
-    $filters.innerHTML = statuses
-      .map((st) => {
-        const count = st === "all" ? items.length : (counts[st] || 0);
-        const label = st === "all" ? "Todos" : statusLabel(st);
-        const activeClass = normalizedFilter === st ? "active" : "";
-        return `<button type="button" class="cyber-chip ${activeClass}" data-aside-status="${esc(st)}">${esc(label)} (${count})</button>`;
-      })
-      .join("");
-
-    const filtered =
-      normalizedFilter === "all"
-        ? items
-        : items.filter((it) => it._statusKey === normalizedFilter);
-
-    if (!filtered.length) {
-      $list.innerHTML = `<p class="dim-note">No hay canales en "${esc(statusLabel(normalizedFilter))}".</p>`;
-      return;
-    }
-
-    $list.innerHTML = filtered
-      .map((it) => {
-        const src = it.src;
-        const subs = src.subscribersCount ?? src.subscribers_count ?? src.members_count ?? null;
-        const pts = src.votePoints ?? src.vote_points ?? src.votes ?? 0;
-        const lvl = src.voteLevel ?? src.vote_level ?? 1;
-        const featured = Boolean(src.isFeatured ?? src.is_featured);
-        const sponsored = src.sponsored_status ?? src.sponsoredStatus ?? "no";
-        const views = src.directoryViews ?? src.directory_views ?? src.views_count ?? src.views ?? 0;
-
-        return `
+          return `
           <article class="mc-card">
             <div class="mc-card-top">
               <div class="mc-card-title">${esc(it.title)}</div>
-              <span class="tag-pill">${esc(statusLabel(it._statusKey))}</span>
+              <span class="tag-pill">${esc(it._statusKey)}</span>
             </div>
             <div class="mc-badges">
-              <span class="mc-pill">origen: ${esc(it.source || "unknown")}</span>
+              <span class="mc-pill">origen: ${esc(it.source)}</span>
               ${it.subId ? `<span class="mc-pill">sub:${esc(it.subId)}</span>` : ""}
               ${it.chatId ? `<span class="mc-pill">ch:${esc(it.chatId)}</span>` : ""}
               <span class="mc-pill">👥 ${esc(subs != null ? Number(subs).toLocaleString("es-ES") : "N/D")}</span>
-              <span class="mc-pill">⚡ ${esc(Number(pts || 0))} pts · Nv.${esc(Number(lvl || 1))}</span>
+              <span class="mc-pill">⚡ ${esc(pts)} pts · Nv.${esc(lvl)}</span>
               <span class="mc-pill">👁️ ${esc(Number(views || 0).toLocaleString("es-ES"))}</span>
               <span class="mc-pill">${featured ? "★ Destacado" : "Destacado: No"}</span>
               <span class="mc-pill">📢 ${esc(sponsored)}</span>
             </div>
           </article>`;
-      })
-      .join("");
-  };
+        })
+        .join("");
+    };
 
-  if (!window.__LG_ASIDE_BOUND__) {
-    window.__LG_ASIDE_BOUND__ = true;
-    document.addEventListener("click", (ev) => {
+    document.addEventListener("click", function (ev) {
       const btn = ev.target instanceof Element ? ev.target.closest("[data-aside-status]") : null;
       if (!btn) return;
       activeFilter = btn.getAttribute("data-aside-status") || "all";
       window.renderAllUserChannelsAside();
     });
-  }
 
-  const target = document.getElementById("my-channels-list");
-  if (target && !window.__LG_ASIDE_OBSERVER__) {
-    window.__LG_ASIDE_OBSERVER__ = true;
+    // Refresca tras sincronizar sin tocar renderBootstrap
+    const origAjax = window.jQuery && window.jQuery.ajaxSettings;
     const observer = new MutationObserver(() => {
-      if (target.children.length) {
+      if (document.getElementById("my-channels-list")?.children.length) {
         window.renderAllUserChannelsAside();
       }
     });
-    observer.observe(target, { childList: true, subtree: false });
-  }
+    const target = document.getElementById("my-channels-list");
+    if (target) observer.observe(target, { childList: true, subtree: false });
 
-  setTimeout(() => window.renderAllUserChannelsAside(), 1200);
-  if (window.jQuery?.ajaxSettings && !window.__LG_ASIDE_POLL__) {
-    window.__LG_ASIDE_POLL__ = true;
-    setInterval(() => window.renderAllUserChannelsAside(), 5000);
-  }
-})();
-
+    setTimeout(() => window.renderAllUserChannelsAside(), 1200);
+    if (origAjax) setInterval(() => window.renderAllUserChannelsAside(), 5000);
+  })();
 </script>
 
 <script>
@@ -6812,7 +6958,7 @@ document.addEventListener("click", (ev) => {
   <script>
     (() => {
   const rawBot = String(window.LISTAGOLDEN_BOT_USERNAME || "ListaGolden_Bot").replace(/^@/, "").trim();
-  const BOT_USERNAME = rawBot || "ListaGoldenBot";
+  const BOT_USERNAME = rawBot || "ListaGolden_Bot";
   const PLAN_KEY = "lg_user_plan";
 
   const DEEPLINKS = {
@@ -6883,6 +7029,537 @@ document.addEventListener("click", (ev) => {
     );
   }
 })();
+
+      </script>
+  <script>
+
+    (() => {
+  const STORAGE_KEY = "lg_store_cart_v1";
+  const SALES_HANDLE = "Airdayz"; // Cambia por tu @usuario sin @
+  const MAX_GLD_REDEEM_PCT = 0.20;
+  const CASHBACK_RATE = 0.10;
+  const PRO_VOLUME_BONUS = 0.05; // +5% extra sobre el descuento por volumen
+
+  const TIERS = [
+    { min: 500, pct: 0.20, label: "20% VIP Volumen" },
+    { min: 250, pct: 0.12, label: "12% Pack Pro" },
+    { min: 100, pct: 0.05, label: "5% Escala" },
+  ];
+
+  const DURATION_MULT = { 3: 1, 7: 1.9, 14: 3.4, 30: 6.2 };
+  const PIN_PRICE = 25;
+
+  const PRODUCTION_EXTRAS = {
+    copy_ctr: { id: "copy_ctr", label: "Copy CTR", price: 18 },
+    ab_headline: { id: "ab_headline", label: "A/B titular", price: 14 },
+    creative_vertical: { id: "creative_vertical", label: "Vertical 9:16", price: 28 },
+  };
+
+  const METRICS_ADDONS = {
+    clicks_report: { id: "clicks_report", label: "Reporte clics", price: 15 },
+    loop_rebump: { id: "loop_rebump", label: "Re-bump LOOP", price: 22 },
+  };
+
+  const UPSELLS_1CLICK = {
+    pin_24h: { id: "pin_24h", label: "Fijado 24h", price: 25 },
+    stories_shoutout: { id: "stories_shoutout", label: "Stories/difusión", price: 30 },
+    fast_review: { id: "fast_review", label: "Prioridad <2h", price: 12 },
+  };
+
+  const CATALOG = [
+    { id: "combo_launch", section: "Bot / Packs", name: "Combo Lanzamiento (Dir TOP + Post Canal + Web TOP)", fixedPrice: 210, allowsPin: true, isPack: true, badge: "PACK" },
+    { id: "dir_featured", section: "Directorio Mini App", name: "DESTACADO · Prioridad en primeros resultados", base: 105, allowsPin: false, isFeatured: true, badge: "DESTACADO" },
+    { id: "dir_top", section: "Directorio Mini App", name: "Anunciarme en directorio TOP", base: 80, allowsPin: false },
+    { id: "dir_mid", section: "Directorio Mini App", name: "Anunciarme en directorio MEDIO", base: 50, allowsPin: false },
+    { id: "dir_low", section: "Directorio Mini App", name: "Anunciarme en directorio ABAJO", base: 30, allowsPin: false },
+    { id: "web_top", section: "Web oficial", name: "Anunciarme en el TOP", base: 90, allowsPin: false },
+    { id: "web_mid", section: "Web oficial", name: "Anunciarme en el MEDIO", base: 55, allowsPin: false },
+    { id: "web_low", section: "Web oficial", name: "Anunciarme en ABAJO", base: 35, allowsPin: false },
+    { id: "ch_post", section: "Canal Lista Golden", name: "Anunciarme en un POST del canal (+2000 subs)", base: 95, allowsPin: true },
+    { id: "ch_desc", section: "Canal Lista Golden", name: "Anunciarme en la DESCRIPCIÓN del canal (+2000 subs)", base: 110, allowsPin: true },
+    { id: "ch_list_90_sponsor", section: "Listado +90 canales", name: "Patrocinado en Listado de +90 canales", base: 130, allowsPin: true, isSponsor: true, badge: "PATROCINADO +90" },
+  ];
+
+  const SECTION_ORDER = [
+    "Bot / Packs",
+    "Directorio Mini App",
+    "Web oficial",
+    "Canal Lista Golden",
+    "Listado +90 canales",
+  ];
+
+  const RANK_WEIGHT = (prod) => {
+    if (prod.isFeatured || prod.id === "dir_featured") return -1;
+    const id = prod.id;
+    if (id.includes("combo") || id.includes("top") || id.includes("post") || id.includes("sponsor")) return 0;
+    if (id.includes("mid") || id.includes("desc")) return 1;
+    if (id.includes("low")) return 2;
+    return 3;
+  };
+
+  function createDefaultCartState() {
+    return { items: [], upsells: [], gldToRedeem: 0 };
+  }
+
+  function loadCartState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return createDefaultCartState();
+      const parsed = JSON.parse(raw);
+      return {
+        items: Array.isArray(parsed?.items) ? parsed.items : [],
+        upsells: Array.isArray(parsed?.upsells) ? parsed.upsells : [],
+        gldToRedeem: Math.max(0, Number(parsed?.gldToRedeem || 0)),
+      };
+    } catch (_) {
+      return createDefaultCartState();
+    }
+  }
+
+  function saveCartState(state) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function getUserGldBalance() {
+    const bs = window.bootstrapState || {};
+    const raw = window.LG_GLD_BALANCE ?? bs.user?.gld_balance ?? bs.user?.coins ?? bs.wallet?.balance ?? 0;
+    const num = Number(raw);
+    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+  }
+
+  function calcItemTotal(item) {
+    const basePart = item.fixedPrice != null
+      ? Number(item.fixedPrice)
+      : Number(item.base || 0) * (DURATION_MULT[item.days] ?? 1);
+    const pinPart = item.pinChat && item.fixedPrice == null ? PIN_PRICE : 0;
+    const prodSum = (item.productionExtras || []).reduce((s, id) => s + (PRODUCTION_EXTRAS[id]?.price || 0), 0);
+    const metricSum = (item.metricsAddons || []).reduce((s, id) => s + (METRICS_ADDONS[id]?.price || 0), 0);
+    return Math.round(basePart + pinPart + prodSum + metricSum);
+  }
+
+  function calcTotals(state, forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+    const itemsSubtotal = (state.items || []).reduce((acc, it) => acc + calcItemTotal(it), 0);
+    const upsellsSubtotal = (state.upsells || []).reduce((acc, id) => acc + (UPSELLS_1CLICK[id]?.price || 0), 0);
+    const subtotal = itemsSubtotal + upsellsSubtotal;
+
+    const tier = TIERS.find((t) => subtotal >= t.min) || null;
+    const basePct = tier ? tier.pct : 0;
+    // PRO suma +5% sobre el descuento por volumen (incluso si aún no alcanzó el tramo base)
+    const effectivePct = (tier || isPro) ? basePct + (isPro ? PRO_VOLUME_BONUS : 0) : 0;
+    const volumeDiscount = Math.round(subtotal * effectivePct);
+
+    const tierLabel = tier
+      ? (isPro ? `${tier.label} + 5% PRO` : tier.label)
+      : (isPro ? "5% Ventaja PRO" : "");
+
+    const afterVolume = Math.max(0, subtotal - volumeDiscount);
+    const maxRedeemable = Math.floor(afterVolume * MAX_GLD_REDEEM_PCT);
+    const userBalance = getUserGldBalance();
+    const gldApplied = Math.min(Math.max(0, Math.floor(Number(state.gldToRedeem || 0))), maxRedeemable, userBalance);
+    const total = Math.max(0, afterVolume - gldApplied);
+    const cashbackGld = Math.round(total * CASHBACK_RATE);
+
+    return {
+      isPro,
+      subtotal,
+      volumeDiscount,
+      effectivePct,
+      gldApplied,
+      maxRedeemable,
+      total,
+      cashbackGld,
+      tier: tierLabel ? { pct: effectivePct, label: tierLabel } : null,
+    };
+  }
+
+  function formatCountdown() {
+    const now = new Date();
+    const target = new Date(now.getFullYear(), 11, 31, 23, 59, 59);
+    if (now > target) target.setFullYear(now.getFullYear() + 1);
+    const diff = Math.max(0, target.getTime() - now.getTime());
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    return `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+  }
+
+  function showFuturisticToast(message) {
+    const cartIcon = document.getElementById("cart-icon-btn");
+    cartIcon?.classList.remove("lg-cart-alert");
+    void cartIcon?.offsetWidth;
+    cartIcon?.classList.add("lg-cart-alert");
+
+    const toast = document.createElement("div");
+    toast.className = "lg-cyber-toast";
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.classList.add("is-visible"), 20);
+    setTimeout(() => {
+      toast.classList.remove("is-visible");
+      setTimeout(() => toast.remove(), 350);
+    }, 4200);
+  }
+
+  function triggerUpgradePro() {
+    const tg = window.Telegram?.WebApp;
+    const trigger = document.querySelector('[data-deeplink="upgrade_pro"], [data-upgrade-pro]');
+    if (trigger) {
+      trigger.click();
+      return;
+    }
+    if (typeof openDeepLink === "function") {
+      openDeepLink("upgrade_pro");
+      return;
+    }
+    if (typeof window.lgOpenDeepLink === "function") {
+      window.lgOpenDeepLink("upgrade_pro");
+      return;
+    }
+    const rawHandle = window.LG_SALES_HANDLE || SALES_HANDLE;
+    const handle = String(rawHandle || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
+    if (!handle || handle === "vip") {
+      showFuturisticToast("⚠️ Configura SALES_HANDLE o tu deeplink para mejorar a PRO.");
+      return;
+    }
+    const url = `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent("Quiero mejorar mi plan a PRO en ListaGolden")}`;
+    if (typeof tg?.openTelegramLink === "function") tg.openTelegramLink(url);
+    else window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  function checkoutToTelegram(state) {
+    if (!state.items?.length) return;
+    const rawHandle = window.LG_SALES_HANDLE || SALES_HANDLE;
+    const handle = String(rawHandle || "").replace(/^@/, "").replace(/^https?:\/\/t\.me\//i, "").trim();
+    if (!handle || handle === "Airdayz") {
+      showFuturisticToast("⚠️ Configura SALES_HANDLE con tu usuario real de Telegram.");
+      return;
+    }
+
+    const t = calcTotals(state);
+    const tg = window.Telegram?.WebApp;
+    const user = tg?.initDataUnsafe?.user;
+    const lines = [
+      "Pedido ListaGolden (Oferta 31 Dic)",
+      `Plan: ${t.isPro ? "PRO (+5% volumen)" : "FREE"}`,
+      user ? `Cliente: @${user.username || user.id}` : null,
+      "",
+      ...state.items.map((it, i) => `${i + 1}. ${it.name} (${it.fixedPrice != null ? "Pack" : `${it.days || 3}d`}${it.pinChat && it.fixedPrice == null ? "+Pin" : ""}) = ${calcItemTotal(it)} ⭐`),
+      ...(state.upsells || []).map((id) => UPSELLS_1CLICK[id]).filter(Boolean).map((u) => `+ ${u.label} (${u.price} ⭐)`),
+      "",
+      `Subtotal: ${t.subtotal} ⭐`,
+      t.tier ? `Volumen (${t.tier.label}): -${t.volumeDiscount} ⭐` : null,
+      t.gldApplied > 0 ? `Canje GLD: -${t.gldApplied} GLD` : null,
+      `Total: ${t.total} ⭐`,
+      `Cashback est.: +${t.cashbackGld} GLD`,
+    ].filter(Boolean);
+
+    let msg = lines.join("\n");
+    if (msg.length > 1400) msg = `${msg.slice(0, 1360)}\n...`;
+    const url = `https://t.me/${encodeURIComponent(handle)}?text=${encodeURIComponent(msg)}`;
+    if (typeof tg?.openTelegramLink === "function") tg.openTelegramLink(url);
+    else window.open(url, "_blank", "noopener,noreferrer");
+  }
+
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const cardDrafts = new Map();
+  const getDraft = (id) => cardDrafts.get(id) || (cardDrafts.set(id, { days: 3, pinChat: false, productionExtras: [], metricsAddons: [] }), cardDrafts.get(id));
+
+  function openStorePane() {
+    document.querySelectorAll(".view-pane").forEach((p) => p.classList.remove("active", "is-active"));
+    const pane = document.getElementById("pane-store");
+    if (pane) {
+      pane.classList.add("active", "is-active");
+      pane.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    renderAll();
+  }
+
+  function renderPlanBox(isPro) {
+    const pane = document.getElementById("pane-store");
+    const panel = document.getElementById("lg-cart-panel");
+    if (!pane && !panel) return;
+
+    let box = document.getElementById("lg-pro-plan-box");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "lg-pro-plan-box";
+      box.className = "lg-group-box";
+      box.style.marginBottom = "12px";
+      if (panel && panel.parentNode) {
+        panel.parentNode.insertBefore(box, panel);
+      } else {
+        pane.appendChild(box);
+      }
+    }
+
+    if (isPro) {
+      box.innerHTML = `
+        <div class="lg-group-title">👑 Plan PRO activo</div>
+        <div class="lg-row-item" style="grid-template-columns:1fr;">
+          <span class="lg-row-name">Ya eres PRO, disfrutas todas las ventanas y +5% extra en descuento por volumen.</span>
+        </div>
+      `;
+    } else {
+      box.innerHTML = `
+        <div class="lg-group-title">⚡ Mejorar plan a PRO</div>
+        <div class="lg-row-item" style="grid-template-columns:1fr auto;">
+          <div>
+            <div class="lg-row-name">Desbloquea todas las ventanas y suma +5% adicional al descuento por volumen.</div>
+            <div class="dim-note">Visible solo para cuentas en plan gratis.</div>
+          </div>
+          <button id="lg-btn-upgrade-pro" type="button" class="lg-btn-mini">Mejorar a PRO</button>
+        </div>
+      `;
+      box.querySelector("#lg-btn-upgrade-pro")?.addEventListener("click", triggerUpgradePro);
+    }
+  }
+
+  function renderCatalog(state) {
+    const container = document.getElementById("lg-store-catalog");
+    if (!container) return;
+    const inCart = new Set((state.items || []).map((i) => i.id));
+    const prodList = Object.values(PRODUCTION_EXTRAS);
+    const metricList = Object.values(METRICS_ADDONS);
+
+    container.innerHTML = SECTION_ORDER.map((sec) => {
+      const items = CATALOG.filter((p) => p.section === sec).sort((a, b) => RANK_WEIGHT(a) - RANK_WEIGHT(b));
+      if (!items.length) return "";
+      const rows = items.map((prod) => {
+        const draft = getDraft(prod.id);
+        const active = inCart.has(prod.id);
+        const price = calcItemTotal({ ...prod, ...draft });
+        const badge = prod.badge
+          ? `<span class="lg-badge ${prod.isFeatured ? "lg-badge-featured" : "lg-badge-sponsor"}">${esc(prod.badge)}</span>`
+          : "";
+        const dur = prod.fixedPrice != null
+          ? `<span class="dim-note">Pack</span>`
+          : `<select class="lg-days-select" data-id="${esc(prod.id)}">${[3, 7, 14, 30].map((d) => `<option value="${d}" ${draft.days === d ? "selected" : ""}>${d}d</option>`).join("")}</select>`;
+        const extras = [
+          prod.allowsPin && prod.fixedPrice == null ? `<label class="lg-check-label"><input type="checkbox" class="lg-pin-check" data-id="${esc(prod.id)}" ${draft.pinChat ? "checked" : ""} />Pin +25 ⭐</label>` : "",
+          ...prodList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.productionExtras.includes(ex.id) ? "is-active" : ""}" data-kind="prod" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price} ⭐</button>`),
+          ...metricList.map((ex) => `<button type="button" class="lg-chip-toggle ${draft.metricsAddons.includes(ex.id) ? "is-active" : ""}" data-kind="metric" data-id="${esc(prod.id)}" data-addon="${esc(ex.id)}">${esc(ex.label)} +${ex.price} ⭐</button>`),
+        ].filter(Boolean).join("");
+
+        return `
+          <div class="lg-row-item ${prod.isFeatured ? "is-featured" : ""} ${active ? "is-in-cart" : ""}">
+            <span class="lg-row-name">${badge}${esc(prod.name)}</span>
+            ${dur}
+            <span class="lg-row-price">${price} ⭐</span>
+            <button type="button" class="lg-btn-mini ${active ? "is-in-cart" : ""}" data-action="toggle-item" data-id="${esc(prod.id)}">${active ? "Quitar" : "+ Añadir"}</button>
+            ${extras ? `<div class="lg-row-sub">${extras}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+      return `<div class="lg-group-box"><div class="lg-group-title">${esc(sec)}</div>${rows}</div>`;
+    }).join("");
+  }
+
+  function renderCart(state) {
+    const t = calcTotals(state);
+    renderPlanBox(t.isPro);
+
+    const count = (state.items || []).length + (state.upsells || []).length;
+    const badge = document.getElementById("cart-badge-count");
+    if (badge) {
+      badge.textContent = String(count);
+      badge.style.display = count > 0 ? "inline-block" : "none";
+    }
+    const countEl = document.getElementById("lg-cart-items-count");
+    if (countEl) countEl.textContent = String((state.items || []).length);
+
+    const itemsEl = document.getElementById("lg-cart-items");
+    if (itemsEl) {
+      itemsEl.innerHTML = !(state.items || []).length
+        ? '<p class="dim-note">Carrito vacío.</p>'
+        : state.items.map((it) => `<div class="lg-cart-item"><span>${esc(it.name)}</span><div><strong>${calcItemTotal(it)} ⭐</strong> <button type="button" class="lg-chip-toggle is-active" data-remove-id="${esc(it.id)}">X</button></div></div>`).join("");
+    }
+
+    const upsellsEl = document.getElementById("lg-upsells-grid");
+    if (upsellsEl) {
+      const set = new Set(state.upsells || []);
+      upsellsEl.innerHTML = Object.values(UPSELLS_1CLICK).map((u) => `<button type="button" class="lg-upsell-btn ${set.has(u.id) ? "is-active" : ""}" data-upsell-id="${esc(u.id)}">${set.has(u.id) ? "✓ " : "+ "}${esc(u.label)} (+${u.price} ⭐)</button>`).join("");
+    }
+
+    const gldInput = document.getElementById("lg-gld-input");
+    const gldHint = document.getElementById("lg-gld-max-hint");
+    if (gldInput) { gldInput.max = String(t.maxRedeemable); gldInput.value = String(t.gldApplied); }
+    if (gldHint) gldHint.textContent = `Tope: ${t.maxRedeemable} GLD`;
+
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
+    setTxt("lg-subtotal", `${t.subtotal} ⭐`);
+    setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} ⭐ (${t.tier.label})` : "0 ⭐");
+    setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0 GLD");
+    setTxt("lg-total", `${t.total} ⭐`);
+    setTxt("lg-cashback", `+${t.cashbackGld} GLD`);
+  }
+
+  function renderAll() {
+    const state = loadCartState();
+    renderCatalog(state);
+    renderCart(state);
+  }
+
+  function syncPlanButtons(forceIsPro) {
+    const isPro = typeof forceIsPro === "boolean" ? forceIsPro : detectIsPro();
+    window.__LG_IS_VIP__ = isPro;
+
+    if (document.body) {
+      document.body.dataset.plan = isPro ? "pro" : "free";
+      document.body.classList.toggle("is-plan-pro", isPro);
+      document.body.classList.toggle("is-plan-free", !isPro);
+    }
+
+    document.querySelectorAll("[data-only-free]").forEach((el) => {
+      el.style.setProperty("display", isPro ? "none" : "inline-flex", "important");
+    });
+
+    document.querySelectorAll("[data-only-pro]").forEach((el) => {
+      el.style.setProperty("display", isPro ? "inline-flex" : "none", "important");
+    });
+
+    renderCart(loadCartState());
+  }
+
+  document.getElementById("cart-icon-btn")?.addEventListener("click", openStorePane);
+
+  document.getElementById("lg-store-catalog")?.addEventListener("change", (e) => {
+    const el = e.target;
+    if (el.matches(".lg-days-select")) { getDraft(el.dataset.id).days = Number(el.value) || 3; renderCatalog(loadCartState()); }
+    if (el.matches(".lg-pin-check")) { getDraft(el.dataset.id).pinChat = el.checked; renderCatalog(loadCartState()); }
+  });
+
+  document.getElementById("lg-store-catalog")?.addEventListener("click", (e) => {
+    const chip = e.target.closest(".lg-chip-toggle");
+    if (chip) {
+      const d = getDraft(chip.dataset.id);
+      const arr = chip.dataset.kind === "metric" ? d.metricsAddons : d.productionExtras;
+      const i = arr.indexOf(chip.dataset.addon);
+      if (i >= 0) arr.splice(i, 1); else arr.push(chip.dataset.addon);
+      renderCatalog(loadCartState());
+      return;
+    }
+    const btn = e.target.closest('[data-action="toggle-item"]');
+    if (!btn) return;
+    const prod = CATALOG.find((p) => p.id === btn.dataset.id);
+    if (!prod) return;
+    const state = loadCartState();
+    const exists = state.items.some((i) => i.id === prod.id);
+    if (exists) state.items = state.items.filter((i) => i.id !== prod.id);
+    else {
+      const d = getDraft(prod.id);
+      state.items.push({ id: prod.id, name: prod.name, base: prod.base ?? 0, fixedPrice: prod.fixedPrice ?? null, days: d.days, pinChat: d.pinChat, productionExtras: [...d.productionExtras], metricsAddons: [...d.metricsAddons] });
+    }
+    saveCartState(state);
+    renderAll();
+  });
+
+  document.getElementById("lg-cart-items")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-remove-id]");
+    if (!btn) return;
+    const state = loadCartState();
+    state.items = state.items.filter((i) => i.id !== btn.dataset.removeId);
+    saveCartState(state);
+    renderAll();
+  });
+
+  document.getElementById("lg-upsells-grid")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-upsell-id]");
+    if (!btn) return;
+    const state = loadCartState();
+    const set = new Set(state.upsells || []);
+    if (set.has(btn.dataset.upsellId)) set.delete(btn.dataset.upsellId); else set.add(btn.dataset.upsellId);
+    state.upsells = [...set];
+    saveCartState(state);
+    renderAll();
+  });
+
+  document.getElementById("lg-gld-input")?.addEventListener("input", (e) => {
+    const state = loadCartState();
+    state.gldToRedeem = Math.max(0, Math.floor(Number(e.target.value || 0)));
+    saveCartState(state);
+    renderCart(state);
+  });
+
+  document.getElementById("lg-btn-clear-cart")?.addEventListener("click", () => {
+    saveCartState(createDefaultCartState());
+    renderAll();
+  });
+
+  document.getElementById("lg-btn-checkout")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    checkoutToTelegram(loadCartState());
+  });
+
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const trigger = ev.target instanceof Element ? ev.target.closest("[data-deeplink]") : null;
+      if (!trigger || trigger.hasAttribute("disabled") || trigger.getAttribute("aria-disabled") === "true") return;
+      ev.preventDefault();
+      const key = (trigger.getAttribute("data-deeplink") || "").trim();
+      const commandFallback = (trigger.getAttribute("data-tg-command") || "").trim();
+      const tg = window.Telegram?.WebApp || null;
+      if (commandFallback && tg && typeof tg.sendData === "function" && tg.initDataUnsafe?.chat_instance) {
+        try { tg.sendData(commandFallback); return; } catch (_) {}
+      }
+      if (typeof openDeepLink === "function") openDeepLink(key);
+      else if (typeof window.lgOpenDeepLink === "function") window.lgOpenDeepLink(key);
+    },
+    true
+  );
+
+  if (window.jQuery) {
+    $(document).ajaxSuccess((_event, _xhr, settings, data) => {
+      try {
+        const body = typeof settings?.data === "string" ? JSON.parse(settings.data) : null;
+        if (body?.action === "bootstrap" && data?.user && typeof data.user.is_vip === "boolean") {
+          syncPlanButtons(Boolean(data.user.is_vip));
+        }
+      } catch (_) {}
+    });
+  }
+
+  const badge = document.getElementById("tier-badge");
+  if (badge) {
+    new MutationObserver(() => syncPlanButtons()).observe(badge, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  }
+
+  const tick = () => { const el = document.getElementById("lg-promo-countdown"); if (el) el.textContent = formatCountdown(); };
+  tick();
+  setInterval(tick, 1000);
+
+  if (window.__LG_STORE_INTERVAL__) clearInterval(window.__LG_STORE_INTERVAL__);
+  window.__LG_STORE_INTERVAL__ = setInterval(() => {
+    const state = loadCartState();
+    if (!state.items?.length || document.hidden) return;
+    const t = calcTotals(state);
+    showFuturisticToast(`⚡ ${state.items.length} anuncio(s) en carrito (Total: ${t.total} ⭐). Oferta hasta 31/12.`);
+  }, 3600000);
+
+  window.detectIsPro = detectIsPro;
+  window.syncPlanButtons = syncPlanButtons;
+  window.LGStore = {
+    CATALOG,
+    loadCartState,
+    saveCartState,
+    calcItemTotal,
+    calcTotals,
+    checkoutToTelegram,
+    openStorePane,
+    renderAll,
+    syncPlanButtons,
+  };
+
+  syncPlanButtons();
+  renderAll();
+})();
+
   </script>
 
   <script>
@@ -7348,6 +8025,388 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   window.LGStore = { CATALOG, loadCartState, saveCartState, calcItemTotal, calcTotals, checkoutToTelegram, openStorePane, renderAll };
   renderAll();
+})();
+</script>
+<script>
+(() => {
+  if (window.__LG_STARS_PAY_BOUND__) return;
+  window.__LG_STARS_PAY_BOUND__ = true;
+
+  // Configura aquí tu endpoint HTTP que invoca manejarMiniAppApi (ej. Supabase Edge Function)
+  const MINI_APP_API_URL =
+    window.LG_MINI_APP_API_URL ||
+    window.MINI_APP_API_URL ||
+    "";
+
+  const DEFAULT_ACTION = "create_stars_invoice";
+
+  function getInitData() {
+    return (
+      window.Telegram?.WebApp?.initData ||
+      window.__LG_INIT_DATA__ ||
+      ""
+    ).trim();
+  }
+
+  async function callMiniAppApi(payload) {
+    const initData = getInitData();
+    if (!initData) {
+      throw new Error("Falta Telegram.WebApp.initData (abre la Mini App desde Telegram).");
+    }
+
+    if (typeof window.manejarMiniAppApi === "function" && !MINI_APP_API_URL) {
+      return await window.manejarMiniAppApi(payload);
+    }
+
+    if (!MINI_APP_API_URL) {
+      throw new Error("Configura window.LG_MINI_APP_API_URL con la URL de tu Edge Function.");
+    }
+
+    const res = await fetch(MINI_APP_API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-telegram-init-data": initData,
+      },
+      body: JSON.stringify({
+        initData,
+        ...payload,
+      }),
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || data?.ok === false) {
+      throw new Error(data?.error || `Error HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function openInvoicePromise(invoiceUrl) {
+    const tg = window.Telegram?.WebApp;
+    if (tg && typeof tg.openInvoice === "function") {
+      return new Promise((resolve) => {
+        try {
+          tg.openInvoice(invoiceUrl, (status) => resolve(String(status || "unknown")));
+        } catch (_) {
+          window.open(invoiceUrl, "_blank", "noopener,noreferrer");
+          resolve("external");
+        }
+      });
+    }
+    window.open(invoiceUrl, "_blank", "noopener,noreferrer");
+    return Promise.resolve("external");
+  }
+
+  function notifyUser(message, isError = false) {
+    if (typeof window.showFuturisticToast === "function") {
+      window.showFuturisticToast(message);
+      return;
+    }
+    const tg = window.Telegram?.WebApp;
+    if (tg?.showPopup) {
+      tg.showPopup({ title: isError ? "Aviso" : "Estrellas XTR", message, buttons: [{ type: "ok" }] });
+    } else {
+      console[isError ? "error" : "log"](message);
+    }
+  }
+
+  async function refreshAfterPayment(sku, targetId) {
+    try {
+      await callMiniAppApi({ action: "bootstrap" });
+    } catch (_) {}
+
+    if (typeof window.syncPlanAndAds === "function") {
+      window.syncPlanAndAds();
+    }
+    if (window.LGStore?.renderAll) {
+      window.LGStore.renderAll();
+    }
+    document.dispatchEvent(
+      new CustomEvent("lg:stars-paid", { detail: { sku, targetId } })
+    );
+  }
+
+  async function handleStarsButtonClick(btn) {
+    if (btn.dataset.starsBusy === "1") return;
+
+    const sku = (btn.getAttribute("data-stars-sku") || "").trim();
+    if (!sku) return;
+
+    const kind = (btn.getAttribute("data-stars-kind") || "").trim() || undefined;
+    const targetId = (btn.getAttribute("data-stars-target") || "").trim() || undefined;
+    const action = (btn.getAttribute("data-stars-action") || DEFAULT_ACTION).trim();
+
+    const prevText = btn.textContent;
+    btn.dataset.starsBusy = "1";
+    btn.disabled = true;
+    btn.setAttribute("aria-busy", "true");
+
+    try {
+      const tg = window.Telegram?.WebApp;
+      try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
+
+      const data = await callMiniAppApi({
+        action,
+        sku,
+        code: sku,
+        kind,
+        target_id: targetId,
+      });
+
+      const invoiceUrl = String(
+        data?.invoice_link || data?.invoiceUrl || data?.url || ""
+      ).trim();
+
+      if (!invoiceUrl) {
+        throw new Error("El backend no devolvió invoice_link.");
+      }
+
+      const status = await openInvoicePromise(invoiceUrl);
+
+      if (status === "paid") {
+        try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+        await refreshAfterPayment(sku, targetId);
+        notifyUser("Pago con Estrellas completado.");
+      } else if (status === "cancelled") {
+        notifyUser("Pago cancelado.");
+      } else if (status === "failed") {
+        try { tg?.HapticFeedback?.notificationOccurred?.("error"); } catch (_) {}
+        notifyUser("No se pudo completar el pago con Estrellas.", true);
+      }
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
+      notifyUser(`Error al generar factura: ${msg}`, true);
+    } finally {
+      btn.dataset.starsBusy = "0";
+      btn.disabled = false;
+      btn.removeAttribute("aria-busy");
+      if (prevText != null) btn.textContent = prevText;
+    }
+  }
+
+  document.addEventListener("click", (ev) => {
+    const target = ev.target instanceof Element ? ev.target.closest("[data-stars-sku]") : null;
+    if (!target || target.hasAttribute("disabled") || target.getAttribute("aria-disabled") === "true") {
+      return;
+    }
+    ev.preventDefault();
+    ev.stopPropagation();
+    handleStarsButtonClick(target);
+  });
+
+  window.lgPayWithStars = (sku, opts = {}) => {
+    const fakeBtn = document.createElement("button");
+    fakeBtn.setAttribute("data-stars-sku", String(sku || ""));
+    if (opts.kind) fakeBtn.setAttribute("data-stars-kind", String(opts.kind));
+    if (opts.targetId) fakeBtn.setAttribute("data-stars-target", String(opts.targetId));
+    return handleStarsButtonClick(fakeBtn);
+  };
+})();
+</script>
+  <script>
+  window.LG_API_URL = "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
+  window.LG_BOT_USERNAME = "ListaGoldenBot";
+</script>
+
+<script>
+(() => {
+  // Ajusta esta URL a tu Edge Function real
+  const API_URL = window.LG_API_URL || "/functions/v1/super-responder";
+  const BOT_USERNAME = String(window.LG_BOT_USERNAME || window.BOT_USERNAME || "ListaGoldenBot").replace(/^@+/, "");
+
+  // Deben coincidir con las claves exactas de VIP_PLANS, COIN_PACKAGES y SPONSOR_PACKAGES
+  const CATALOG = window.LG_STORE_CATALOG || {
+    vip: [
+      { sku: "1m", title: "1 Mes PRO", desc: "Hasta 3 canales, prioridad y +10% GLD extra.", stars: 100 },
+      { sku: "6m", title: "6 Meses PRO", desc: "Ahorra y asegura prioridad medio año.", stars: 500 },
+      { sku: "1y", title: "1 Año PRO", desc: "Máximo ahorro durante 365 días.", stars: 900 },
+    ],
+    coins: [
+      { sku: "pack_100", title: "Pack 100 GLD", desc: "Recarga rápida para impulsos y tienda.", stars: 50 },
+      { sku: "pack_500", title: "Pack 500 GLD", desc: "Mejor relación GLD / Estrella.", stars: 220 },
+      { sku: "pack_1000", title: "Pack 1000 GLD", desc: "Ideal para campañas constantes.", stars: 400 },
+    ],
+    sponsor: [
+      { sku: "sp_24h", title: "Patrocinio 24h", desc: "Destaca tu canal o envío durante 24 horas.", stars: 60 },
+      { sku: "sp_72h", title: "Patrocinio 72h", desc: "Mayor exposición en la botonera y directorio.", stars: 150 },
+    ],
+  };
+
+  function setStatus(msg, isError = false) {
+    const el = document.getElementById("lg-store-status");
+    if (!el) return;
+    el.textContent = msg || "";
+    el.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function renderCards(containerId, kind, items) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+    box.innerHTML = (items || [])
+      .map(
+        (it) => `
+        <article class="lg-card">
+          <h3>${escapeHtml(it.title)}</h3>
+          <p>${escapeHtml(it.desc)}</p>
+          <div class="lg-price">⭐ ${Number(it.stars)} XTR</div>
+          <button
+            type="button"
+            class="lg-buy-btn"
+            data-store-buy="1"
+            data-kind="${escapeHtml(kind)}"
+            data-sku="${escapeHtml(it.sku)}"
+          >
+            Comprar ahora
+          </button>
+        </article>`
+      )
+      .join("");
+  }
+
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function syncBadge() {
+    const badge = document.getElementById("lg-store-badge");
+    if (!badge) return;
+    const isPro = typeof window.detectIsPro === "function" ? Boolean(window.detectIsPro()) : false;
+    badge.textContent = isPro ? "⭐ PRO ACTIVO" : "Gratis";
+    badge.classList.toggle("is-pro", isPro);
+  }
+
+  async function startStarsCheckout({ kind, sku, btn }) {
+    const tg = window.Telegram?.WebApp || null;
+    const initData = tg?.initData || "";
+
+    const body = {
+      action: "create_stars_invoice",
+      initData,
+      kind,
+      sku,
+    };
+
+    if (kind === "sponsor") {
+      const rawTarget = (document.getElementById("lg-sponsor-target")?.value || "").trim();
+      const targetId = rawTarget.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
+      if (!targetId) {
+        setStatus("Introduce el ID o usuario del canal a patrocinar.", true);
+        return;
+      }
+      body.target_id = targetId;
+      body.with_pin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
+    }
+
+    if (!initData) {
+      const fallbackParam = `${kind}_${sku}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64);
+      const url = `https://t.me/${BOT_USERNAME}?start=${fallbackParam}`;
+      setStatus("Abriendo el bot para completar el pago...");
+      if (typeof tg?.openTelegramLink === "function") tg.openTelegramLink(url);
+      else window.open(url, "_blank", "noopener,noreferrer");
+      return;
+    }
+
+    const prevText = btn?.textContent || "Comprar ahora";
+    if (btn) {
+      btn.disabled = true;
+      btn.textContent = "Generando factura...";
+    }
+    setStatus("Preparando pago seguro con Telegram Stars...");
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-telegram-init-data": initData,
+        },
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data?.ok || !data?.invoice_link) {
+        throw new Error(data?.error || "No se pudo crear la factura.");
+      }
+
+      if (typeof tg?.openInvoice === "function") {
+        tg.openInvoice(data.invoice_link, (status) => {
+          if (status === "paid") {
+            try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
+            setStatus(`✅ Pago completado (${data.stars} XTR). Actualizando tu cuenta...`);
+            if (typeof window.refreshBootstrap === "function") window.refreshBootstrap();
+            else if (typeof window.loadBootstrap === "function") window.loadBootstrap();
+            syncBadge();
+          } else if (status === "cancelled") {
+            setStatus("Pago cancelado.");
+          } else if (status === "failed") {
+            setStatus("El pago falló. Inténtalo de nuevo.", true);
+          } else {
+            setStatus("Estado del pago: " + status);
+          }
+        });
+      } else if (typeof tg?.openTelegramLink === "function") {
+        tg.openTelegramLink(data.invoice_link);
+        setStatus("Factura abierta en Telegram.");
+      } else {
+        window.open(data.invoice_link, "_blank", "noopener,noreferrer");
+        setStatus("Factura abierta en una nueva pestaña.");
+      }
+    } catch (err) {
+      setStatus(err?.message || "Error al iniciar el pago.", true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = prevText;
+      }
+    }
+  }
+
+  function initStore() {
+    renderCards("lg-grid-vip", "vip", CATALOG.vip);
+    renderCards("lg-grid-coins", "coins", CATALOG.coins);
+    renderCards("lg-grid-sponsor", "sponsor", CATALOG.sponsor);
+    syncBadge();
+
+    document.addEventListener("click", (ev) => {
+      const target = ev.target instanceof Element ? ev.target : null;
+      if (!target) return;
+
+      const tab = target.closest("[data-store-tab]");
+      if (tab) {
+        const name = tab.getAttribute("data-store-tab");
+        document.querySelectorAll("[data-store-tab]").forEach((t) => {
+          const active = t.getAttribute("data-store-tab") === name;
+          t.classList.toggle("is-active", active);
+          t.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll("[data-store-panel]").forEach((p) => {
+          p.classList.toggle("is-active", p.getAttribute("data-store-panel") === name);
+        });
+        setStatus("");
+        return;
+      }
+
+      const buyBtn = target.closest("[data-store-buy]");
+      if (buyBtn && !buyBtn.hasAttribute("disabled")) {
+        ev.preventDefault();
+        startStarsCheckout({
+          kind: buyBtn.getAttribute("data-kind") || "",
+          sku: buyBtn.getAttribute("data-sku") || "",
+          btn: buyBtn,
+        });
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initStore);
+  } else {
+    initStore();
+  }
 })();
 </script>
 
