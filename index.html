@@ -8319,18 +8319,25 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
     try {
       const res = await fetch(API_URL, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-telegram-init-data": initData,
-        },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json();
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "x-telegram-init-data": initData,
+  },
+  body: JSON.stringify(body),
+});
 
-      if (!res.ok || !data?.ok || !data?.invoice_link) {
-        throw new Error(data?.error || "No se pudo crear la factura.");
-      }
+const rawText = await res.text();
+let data = null;
+try {
+  data = rawText ? JSON.parse(rawText) : null;
+} catch {
+  throw new Error(`Respuesta no JSON (${res.status}): ${rawText.slice(0, 120)}`);
+}
+
+if (!res.ok || !data?.ok || !data?.invoice_link) {
+  throw new Error(data?.error || `Error HTTP ${res.status}`);
+}
 
       if (typeof tg?.openInvoice === "function") {
         tg.openInvoice(data.invoice_link, (status) => {
