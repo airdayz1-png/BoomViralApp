@@ -3582,6 +3582,398 @@ body.is-plan-pro [data-only-free],
     </section>
 
     <!-- 5. POST LOOP -->
+
+    <section class="lg-lists-wrap">
+  <div id="lg-notifications-box" class="lg-list-card"></div>
+  <div id="lg-history-box" class="lg-list-card"></div>
+</section>
+
+<style>
+  .lg-lists-wrap {
+    display: grid;
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .lg-list-card {
+    background: var(--tg-theme-secondary-bg-color, #181c24);
+    color: var(--tg-theme-text-color, #f3f5f8);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .lg-list-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .lg-list-header h3 {
+    margin: 0;
+    font-size: 16px;
+  }
+  .lg-list-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lg-list-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+  }
+  .lg-list-main {
+    min-width: 0;
+    flex: 1;
+  }
+  .lg-list-main strong {
+    display: block;
+    font-size: 14px;
+    word-break: break-word;
+  }
+  .lg-list-main p {
+    margin: 3px 0 0;
+    font-size: 12px;
+    opacity: 0.8;
+    word-break: break-word;
+  }
+  .lg-btn-danger-sm,
+  .lg-btn-clear,
+  .lg-pager button {
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--tg-theme-button-color, #2ea6ff);
+    color: var(--tg-theme-button-text-color, #ffffff);
+  }
+  .lg-btn-danger-sm,
+  .lg-btn-clear {
+    background: rgba(239, 68, 68, 0.18);
+    color: #fca5a5;
+  }
+  .lg-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    font-size: 12px;
+  }
+  .lg-empty,
+  .lg-list-error {
+    margin: 6px 0;
+    font-size: 13px;
+    opacity: 0.85;
+  }
+  .lg-list-error {
+    color: #fca5a5;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+</style>
+
+<script>
+(() => {
+  const API_URL =
+    window.LG_API_URL ||
+    window.LG_MINI_APP_URL ||
+    window.MINI_APP_URL ||
+    "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
+
+  const LIST_PAGE_SIZE = 10;
+
+  const listState = {
+    notifications: { page: 1, totalPages: 1, busy: false, lastError: "" },
+    history: { page: 1, totalPages: 1, busy: false, lastError: "" },
+  };
+
+  function escapeListHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  async function apiListPost(body) {
+    const tg = window.Telegram?.WebApp || null;
+    const initData = tg?.initData || "";
+    const res = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-telegram-init-data": initData,
+      },
+      body: JSON.stringify({ ...body, initData }),
+    });
+    const raw = await res.text();
+    let data = null;
+    try {
+      data = raw ? JSON.parse(raw) : null;
+    } catch {
+      throw new Error(`Respuesta no JSON (${res.status})`);
+    }
+    if (!res.ok || !data?.ok) {
+      throw new Error(data?.error || `HTTP ${res.status}`);
+    }
+    return data;
+  }
+
+  function renderListSection({
+    containerId,
+    scope,
+    title,
+    items,
+    page,
+    totalPages,
+    formatItem,
+    clearAction,
+    deleteAction,
+    busy = false,
+    errorMsg = "",
+  }) {
+    const box = document.getElementById(containerId);
+    if (!box) return;
+
+    const rowsHtml = (items || []).length
+      ? items
+          .map((it) => {
+            const itemId = String(it.id ?? it.history_key ?? "");
+            const meta = formatItem(it);
+            return `
+              <div class="lg-list-row">
+                <div class="lg-list-main">
+                  <strong>${escapeListHtml(meta.title)}</strong>
+                  <p>${escapeListHtml(meta.subtitle)}</p>
+                </div>
+                <button
+                  type="button"
+                  class="lg-btn-danger-sm"
+                  data-list-delete="1"
+                  data-scope="${scope}"
+                  data-action="${deleteAction}"
+                  data-id="${escapeListHtml(itemId)}"
+                  ${busy || !itemId ? "disabled" : ""}
+                >
+                  Eliminar
+                </button>
+              </div>`;
+          })
+          .join("")
+      : `<p class="lg-empty">No hay elementos para mostrar.</p>`;
+
+    const errorHtml = errorMsg
+      ? `<p class="lg-list-error">${escapeListHtml(errorMsg)}</p>`
+      : "";
+
+    box.innerHTML = `
+      <div class="lg-list-header">
+        <h3>${escapeListHtml(title)}</h3>
+        <button
+          type="button"
+          class="lg-btn-clear"
+          data-list-clear="1"
+          data-scope="${scope}"
+          data-action="${clearAction}"
+          ${busy || (items || []).length === 0 ? "disabled" : ""}
+        >
+          Limpiar todo
+        </button>
+      </div>
+      ${errorHtml}
+      <div class="lg-list-body">${rowsHtml}</div>
+      <div class="lg-pager">
+        <button type="button" data-page-prev="${scope}" ${busy || page <= 1 ? "disabled" : ""}>Anterior</button>
+        <span>Página ${page} de ${Math.max(1, totalPages)}</span>
+        <button type="button" data-page-next="${scope}" ${busy || page >= totalPages ? "disabled" : ""}>Siguiente</button>
+      </div>
+    `;
+  }
+
+  async function loadNotifications(page = 1) {
+    const safePage = Math.max(1, Number(page) || 1);
+    listState.notifications.busy = true;
+    try {
+      const data = await apiListPost({
+        action: "list_notifications",
+        page: safePage,
+        limit: LIST_PAGE_SIZE,
+      });
+      const items = data.items || [];
+      if (items.length === 0 && safePage > 1) {
+        return loadNotifications(safePage - 1);
+      }
+      listState.notifications = {
+        page: Number(data.page || safePage),
+        totalPages: Math.max(1, Number(data.total_pages || 1)),
+        busy: false,
+        lastError: "",
+      };
+      renderListSection({
+        containerId: "lg-notifications-box",
+        scope: "notifications",
+        title: "Notificaciones",
+        items,
+        page: listState.notifications.page,
+        totalPages: listState.notifications.totalPages,
+        clearAction: "clear_notifications",
+        deleteAction: "delete_notification",
+        formatItem: (it) => ({
+          title: it.title || "Notificación",
+          subtitle: it.body || "",
+        }),
+      });
+    } catch (err) {
+      listState.notifications.busy = false;
+      listState.notifications.lastError = err?.message || "Error al cargar notificaciones.";
+      renderListSection({
+        containerId: "lg-notifications-box",
+        scope: "notifications",
+        title: "Notificaciones",
+        items: [],
+        page: safePage,
+        totalPages: listState.notifications.totalPages,
+        clearAction: "clear_notifications",
+        deleteAction: "delete_notification",
+        errorMsg: listState.notifications.lastError,
+        formatItem: () => ({ title: "", subtitle: "" }),
+      });
+    }
+  }
+
+  async function loadPurchaseHistory(page = 1) {
+    const safePage = Math.max(1, Number(page) || 1);
+    listState.history.busy = true;
+    try {
+      const data = await apiListPost({
+        action: "purchase_history",
+        page: safePage,
+        limit: LIST_PAGE_SIZE,
+      });
+      const items = data.items || [];
+      if (items.length === 0 && safePage > 1) {
+        return loadPurchaseHistory(safePage - 1);
+      }
+      listState.history = {
+        page: Number(data.page || safePage),
+        totalPages: Math.max(1, Number(data.total_pages || 1)),
+        busy: false,
+        lastError: "",
+      };
+      renderListSection({
+        containerId: "lg-history-box",
+        scope: "history",
+        title: "Historial de compras",
+        items,
+        page: listState.history.page,
+        totalPages: listState.history.totalPages,
+        clearAction: "clear_purchase_history",
+        deleteAction: "delete_purchase_history_item",
+        formatItem: (it) => ({
+          title: it.title || it.sku || "Compra",
+          subtitle: `${it.stars_paid ?? it.stars ?? 0} XTR · ${it.created_at || ""}`,
+        }),
+      });
+    } catch (err) {
+      listState.history.busy = false;
+      listState.history.lastError = err?.message || "Error al cargar historial.";
+      renderListSection({
+        containerId: "lg-history-box",
+        scope: "history",
+        title: "Historial de compras",
+        items: [],
+        page: safePage,
+        totalPages: listState.history.totalPages,
+        clearAction: "clear_purchase_history",
+        deleteAction: "delete_purchase_history_item",
+        errorMsg: listState.history.lastError,
+        formatItem: () => ({ title: "", subtitle: "" }),
+      });
+    }
+  }
+
+  document.addEventListener("click", async (ev) => {
+    const el = ev.target instanceof Element ? ev.target : null;
+    if (!el) return;
+
+    const delBtn = el.closest("[data-list-delete]");
+    if (delBtn && !delBtn.hasAttribute("disabled")) {
+      const scope = delBtn.getAttribute("data-scope");
+      const action = delBtn.getAttribute("data-action");
+      const id = delBtn.getAttribute("data-id");
+      if (!scope || !action || !id) return;
+      try {
+        listState[scope].busy = true;
+        await apiListPost({ action, id });
+        if (scope === "notifications") await loadNotifications(listState.notifications.page);
+        if (scope === "history") await loadPurchaseHistory(listState.history.page);
+      } catch (err) {
+        listState[scope].busy = false;
+        listState[scope].lastError = err?.message || "No se pudo eliminar.";
+        if (scope === "notifications") await loadNotifications(listState.notifications.page);
+        if (scope === "history") await loadPurchaseHistory(listState.history.page);
+      }
+      return;
+    }
+
+    const clearBtn = el.closest("[data-list-clear]");
+    if (clearBtn && !clearBtn.hasAttribute("disabled")) {
+      const scope = clearBtn.getAttribute("data-scope");
+      const action = clearBtn.getAttribute("data-action");
+      if (!scope || !action) return;
+      try {
+        listState[scope].busy = true;
+        await apiListPost({ action });
+        if (scope === "notifications") await loadNotifications(1);
+        if (scope === "history") await loadPurchaseHistory(1);
+      } catch (err) {
+        listState[scope].busy = false;
+        listState[scope].lastError = err?.message || "No se pudo limpiar.";
+        if (scope === "notifications") await loadNotifications(1);
+        if (scope === "history") await loadPurchaseHistory(1);
+      }
+      return;
+    }
+
+    const prevBtn = el.closest("[data-page-prev]");
+    if (prevBtn && !prevBtn.hasAttribute("disabled")) {
+      const scope = prevBtn.getAttribute("data-page-prev");
+      if (scope === "notifications") await loadNotifications(Math.max(1, listState.notifications.page - 1));
+      if (scope === "history") await loadPurchaseHistory(Math.max(1, listState.history.page - 1));
+      return;
+    }
+
+    const nextBtn = el.closest("[data-page-next]");
+    if (nextBtn && !nextBtn.hasAttribute("disabled")) {
+      const scope = nextBtn.getAttribute("data-page-next");
+      if (scope === "notifications") await loadNotifications(listState.notifications.page + 1);
+      if (scope === "history") await loadPurchaseHistory(listState.history.page + 1);
+    }
+  });
+
+  function initLists() {
+    loadNotifications(1);
+    loadPurchaseHistory(1);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initLists);
+  } else {
+    initLists();
+  }
+
+  window.LG_LISTS = { loadNotifications, loadPurchaseHistory };
+})();
+</script>
+
     <section data-pane="loop" id="lg-store" class="lg-store" aria-label="Tienda oficial">
   <header class="lg-store-header">
     <div>
