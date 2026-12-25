@@ -8209,30 +8209,31 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 </script>
 <script>
 (() => {
-  // Ajusta esta URL a tu Edge Function real
   const API_URL =
-  window.LG_API_URL ||
-  window.LG_MINI_APP_URL ||
-  window.MINI_APP_URL ||
-  "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
+    window.LG_API_URL ||
+    window.LG_MINI_APP_URL ||
+    window.MINI_APP_URL ||
+    "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
   const BOT_USERNAME = String(window.LG_BOT_USERNAME || window.BOT_USERNAME || "ListaGoldenBot").replace(/^@+/, "");
 
-  // Deben coincidir con las claves exactas de VIP_PLANS, COIN_PACKAGES y SPONSOR_PACKAGES
+  const SPONSOR_TIERS = [3, 6, 9, 15, 22, 30];
+
+  // Etiquetas orientativas; el importe real siempre lo fija create_stars_invoice en el servidor
   const CATALOG = window.LG_STORE_CATALOG || {
     vip: [
-      { sku: "1m", title: "1 Mes PRO", desc: "Hasta 3 canales, prioridad y +10% GLD extra.", stars: 100 },
-      { sku: "6m", title: "6 Meses PRO", desc: "Ahorra y asegura prioridad medio año.", stars: 500 },
-      { sku: "1y", title: "1 Año PRO", desc: "Máximo ahorro durante 365 días.", stars: 900 },
+      { sku: "1m", title: "1 Mes PRO", desc: "30 días · Hasta 3 canales y ventajas VIP.", stars: 50 },
+      { sku: "6m", title: "6 Meses PRO", desc: "180 días · Ahorro y prioridad extendida.", stars: 250 },
+      { sku: "1y", title: "1 Año PRO", desc: "365 días · Máximo ahorro anual.", stars: 450 },
     ],
     coins: [
-      { sku: "pack_100", title: "Pack 100 GLD", desc: "Recarga rápida para impulsos y tienda.", stars: 100 },
-      { sku: "pack_250", title: "Pack 250 GLD", desc: "Mejor relación GLD / Estrella.", stars: 250 },
-      { sku: "pack_500", title: "Pack 500 GLD", desc: "Ideal para campañas constantes.", stars: 500 },
+      { sku: "pack_100", title: "Paquete Básico", desc: "100 GLD base.", stars: 10 },
+      { sku: "pack_250", title: "Paquete Popular", desc: "250 GLD base + bonus.", stars: 25 },
+      { sku: "pack_500", title: "Paquete Creador", desc: "500 GLD base + bonus.", stars: 50 },
     ],
     sponsor: [
-      { sku: "24h", title: "Patrocinio 24h", desc: "Destaca tu canal o envío durante 24 horas.", stars: 60 },
-      { sku: "72h", title: "Patrocinio 72h", desc: "Mayor exposición en la botonera y directorio.", stars: 150 },
-      { sku: "7d", title: "Patrocinio 7d", desc: "Máxima duración (-25% dto.) y visibilidad extendida.", stars: 325 },
+      { sku: "24h", title: "Patrocinio 24h", desc: "Destaca tu campaña durante 24 horas.", stars: 75 },
+      { sku: "72h", title: "Patrocinio 72h", desc: "Mayor exposición (-15% dto.) en canales.", stars: 153 },
+      { sku: "7d", title: "Patrocinio 7d", desc: "Máxima duración (-25% dto.) y alcance.", stars: 281 },
     ],
   };
 
@@ -8241,6 +8242,20 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     if (!el) return;
     el.textContent = msg || "";
     el.classList.toggle("is-error", Boolean(isError));
+  }
+
+  function escapeHtml(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getSelectedSponsorTier() {
+    const selectEl = document.getElementById("lg-sponsor-channels");
+    const raw = Number(selectEl?.value ?? 3);
+    return SPONSOR_TIERS.includes(raw) ? raw : 3;
   }
 
   function renderCards(containerId, kind, items) {
@@ -8267,14 +8282,6 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       .join("");
   }
 
-  function escapeHtml(v) {
-    return String(v ?? "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
   function syncBadge() {
     const badge = document.getElementById("lg-store-badge");
     if (!badge) return;
@@ -8283,7 +8290,26 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     badge.classList.toggle("is-pro", isPro);
   }
 
+  async function refreshAccountAfterPayment(kind, sku, targetId) {
+    const refreshFn =
+      typeof window.refreshBootstrap === "function"
+        ? window.refreshBootstrap
+        : typeof window.loadBootstrap === "function"
+          ? window.loadBootstrap
+          : null;
+
+    if (refreshFn) {
+      try { await refreshFn(); } catch (_) {}
+      await new Promise((r) => setTimeout(r, 1500));
+      try { await refreshFn(); } catch (_) {}
+    }
+    syncBadge();
+    document.dispatchEvent(new CustomEvent("lg:stars-paid", { detail: { kind, sku, targetId } }));
+  }
+
   async function startStarsCheckout({ kind, sku, btn }) {
+    if (btn?.dataset.starsBusy === "1") return;
+
     const tg = window.Telegram?.WebApp || null;
     const initData = tg?.initData || "";
 
@@ -8294,14 +8320,16 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       sku,
     };
 
+    let targetId = "";
     if (kind === "sponsor") {
       const rawTarget = (document.getElementById("lg-sponsor-target")?.value || "").trim();
-      const targetId = rawTarget.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
+      targetId = rawTarget.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
       if (!targetId) {
         setStatus("Introduce el ID o usuario del canal a patrocinar.", true);
         return;
       }
       body.target_id = targetId;
+      body.channels_count = getSelectedSponsorTier();
       body.with_pin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
     }
 
@@ -8316,6 +8344,7 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
     const prevText = btn?.textContent || "Comprar ahora";
     if (btn) {
+      btn.dataset.starsBusy = "1";
       btn.disabled = true;
       btn.textContent = "Generando factura...";
     }
@@ -8323,34 +8352,33 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
     try {
       const res = await fetch(API_URL, {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-    "x-telegram-init-data": initData,
-  },
-  body: JSON.stringify(body),
-});
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-telegram-init-data": initData,
+        },
+        body: JSON.stringify(body),
+      });
 
-const rawText = await res.text();
-let data = null;
-try {
-  data = rawText ? JSON.parse(rawText) : null;
-} catch {
-  throw new Error(`Respuesta no JSON (${res.status}): ${rawText.slice(0, 120)}`);
-}
+      const rawText = await res.text();
+      let data = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        throw new Error(`Respuesta no JSON (${res.status}): ${rawText.slice(0, 120)}`);
+      }
 
-if (!res.ok || !data?.ok || !data?.invoice_link) {
-  throw new Error(data?.error || `Error HTTP ${res.status}`);
-}
+      if (!res.ok || !data?.ok || !data?.invoice_link) {
+        throw new Error(data?.error || `Error HTTP ${res.status}`);
+      }
 
+      const paidStars = data.stars ?? "";
       if (typeof tg?.openInvoice === "function") {
         tg.openInvoice(data.invoice_link, (status) => {
           if (status === "paid") {
             try { tg?.HapticFeedback?.notificationOccurred?.("success"); } catch (_) {}
-            setStatus(`✅ Pago completado (${data.stars} XTR). Actualizando tu cuenta...`);
-            if (typeof window.refreshBootstrap === "function") window.refreshBootstrap();
-            else if (typeof window.loadBootstrap === "function") window.loadBootstrap();
-            syncBadge();
+            setStatus(`✅ Pago completado (${paidStars} XTR). Actualizando tu cuenta...`);
+            refreshAccountAfterPayment(kind, sku, targetId);
           } else if (status === "cancelled") {
             setStatus("Pago cancelado.");
           } else if (status === "failed") {
@@ -8370,6 +8398,7 @@ if (!res.ok || !data?.ok || !data?.invoice_link) {
       setStatus(err?.message || "Error al iniciar el pago.", true);
     } finally {
       if (btn) {
+        btn.dataset.starsBusy = "0";
         btn.disabled = false;
         btn.textContent = prevText;
       }
