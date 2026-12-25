@@ -8034,8 +8034,8 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   // Configura aquí tu endpoint HTTP que invoca manejarMiniAppApi (ej. Supabase Edge Function)
   const MINI_APP_API_URL =
-    window.LG_MINI_APP_API_URL ||
-    window.MINI_APP_API_URL ||
+    window.LG_MINI_APP_URL ||
+    window.MINI_APP_URL ||
     "";
 
   const DEFAULT_ACTION = "create_stars_invoice";
@@ -8054,15 +8054,15 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       throw new Error("Falta Telegram.WebApp.initData (abre la Mini App desde Telegram).");
     }
 
-    if (typeof window.manejarMiniAppApi === "function" && !MINI_APP_API_URL) {
+    if (typeof window.manejarMiniAppApi === "function" && !MINI_APP_URL) {
       return await window.manejarMiniAppApi(payload);
     }
 
-    if (!MINI_APP_API_URL) {
+    if (!MINI_APP_URL) {
       throw new Error("Configura window.LG_MINI_APP_API_URL con la URL de tu Edge Function.");
     }
 
-    const res = await fetch(MINI_APP_API_URL, {
+    const res = await fetch(MINI_APP_URL, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
