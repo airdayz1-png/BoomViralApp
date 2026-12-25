@@ -8210,7 +8210,11 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 <script>
 (() => {
   // Ajusta esta URL a tu Edge Function real
-  const API_URL = window.LG_API_URL || "/functions/v1/super-responder";
+  const API_URL =
+  window.LG_API_URL ||
+  window.LG_MINI_APP_URL ||
+  window.MINI_APP_URL ||
+  "https://kldvefcarlvktxkmenme.supabase.co/functions/v1/super-responder";
   const BOT_USERNAME = String(window.LG_BOT_USERNAME || window.BOT_USERNAME || "ListaGoldenBot").replace(/^@+/, "");
 
   // Deben coincidir con las claves exactas de VIP_PLANS, COIN_PACKAGES y SPONSOR_PACKAGES
@@ -8221,13 +8225,14 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       { sku: "1y", title: "1 Año PRO", desc: "Máximo ahorro durante 365 días.", stars: 900 },
     ],
     coins: [
-      { sku: "pack_100", title: "Pack 100 GLD", desc: "Recarga rápida para impulsos y tienda.", stars: 50 },
-      { sku: "pack_500", title: "Pack 500 GLD", desc: "Mejor relación GLD / Estrella.", stars: 220 },
-      { sku: "pack_1000", title: "Pack 1000 GLD", desc: "Ideal para campañas constantes.", stars: 400 },
+      { sku: "pack_100", title: "Pack 100 GLD", desc: "Recarga rápida para impulsos y tienda.", stars: 100 },
+      { sku: "pack_250", title: "Pack 250 GLD", desc: "Mejor relación GLD / Estrella.", stars: 250 },
+      { sku: "pack_500", title: "Pack 500 GLD", desc: "Ideal para campañas constantes.", stars: 500 },
     ],
     sponsor: [
-      { sku: "sp_24h", title: "Patrocinio 24h", desc: "Destaca tu canal o envío durante 24 horas.", stars: 60 },
-      { sku: "sp_72h", title: "Patrocinio 72h", desc: "Mayor exposición en la botonera y directorio.", stars: 150 },
+      { sku: "24h", title: "Patrocinio 24h", desc: "Destaca tu canal o envío durante 24 horas.", stars: 60 },
+      { sku: "72h", title: "Patrocinio 72h", desc: "Mayor exposición en la botonera y directorio.", stars: 150 },
+      { sku: "7d", title: "Patrocinio 7d", desc: "Máxima duración (-25% dto.) y visibilidad extendida.", stars: 325 },
     ],
   };
 
