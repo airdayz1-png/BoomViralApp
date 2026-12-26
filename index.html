@@ -4451,8 +4451,15 @@ body.is-plan-pro [data-only-free],
   </div>
 
   <!-- Apartado: Patrocinios -->
-  <div class="lg-panel" data-store-panel="sponsor" role="tabpanel">
+<div class="lg-panel" data-store-panel="sponsor" role="tabpanel">
   <div class="lg-sponsor-controls">
+    <label class="lg-field" style="display:block; margin-bottom:8px;">
+      <span>Mis canales (origen a patrocinar)</span>
+      <select id="lg-sponsor-my-channel">
+        <option value="">Selecciona uno de tus canales…</option>
+      </select>
+    </label>
+
     <label class="lg-field">
       <span>Canal / ID de envío a patrocinar (`target_id`)</span>
       <input
@@ -4462,6 +4469,7 @@ body.is-plan-pro [data-only-free],
         autocomplete="off"
       />
     </label>
+
     <label class="lg-toggle">
       <input id="lg-sponsor-pin" type="checkbox" />
       <span>Incluir mensaje fijado (+ extra XTR)</span>
@@ -9903,6 +9911,117 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   document.getElementById("lg-sponsor-pay-stars")?.addEventListener("click", () => submitOrder("stars"));
   document.getElementById("lg-sponsor-pay-gld")?.addEventListener("click", () => submitOrder("gld"));
   window.addEventListener("DOMContentLoaded", loadSponsorCatalog);
+})();
+</script>
+<script>
+(function () {
+  if (window.__LG_SPONSOR_MY_CHANNELS_BOUND__) return;
+  window.__LG_SPONSOR_MY_CHANNELS_BOUND__ = true;
+
+  function collectMyChannels() {
+    const cache = window.myChannelsCache;
+    if (cache && Array.isArray(cache.linked) && cache.linked.length) {
+      const merged = [...cache.linked];
+      if (Array.isArray(cache.published)) {
+        for (const item of cache.published) {
+          if (!merged.includes(item)) merged.push(item);
+        }
+      }
+      return merged;
+    }
+
+    if (typeof window.buildMyChannelsData === "function") {
+      const built = window.buildMyChannelsData();
+      window.myChannelsCache = built;
+      return [...(built.linked || []), ...(built.published || [])];
+    }
+
+    const bs = window.bootstrapState || {};
+    const raw = [
+      ...(Array.isArray(bs.linked_channels) ? bs.linked_channels : []),
+      ...(Array.isArray(bs.submissions) ? bs.submissions : []),
+    ];
+    return raw;
+  }
+
+  function populateSponsorMyChannelsSelect() {
+    const select = document.getElementById("lg-sponsor-my-channel");
+    if (!select) return;
+
+    const targetInput = document.getElementById("lg-sponsor-target");
+    const items = collectMyChannels();
+    const seen = new Set();
+    const options = [];
+
+    for (const ch of items) {
+      const ref = String(ch?.ref || (ch?.usernameClean ? `@${ch.usernameClean}` : "") || ch?.channel_ref || "").trim();
+      const id = ch?.submissionId ?? ch?.id ?? ch?.channelId ?? ch?.chat_id ?? "";
+      const value = ref || String(id || "");
+      if (!value || seen.has(value)) continue;
+      seen.add(value);
+
+      const title = String(ch?.title || ch?.description || ref || `Canal ${value}`).trim();
+      const status = ch?.status ? ` [${ch.status}]` : "";
+      options.push({
+        value,
+        label: `${title}${ref && !title.includes(ref) ? ` (${ref})` : ""}${status}`,
+        chatId: ch?.channelId ?? ch?.chat_id ?? "",
+        submissionId: ch?.submissionId ?? ch?.id ?? "",
+      });
+    }
+
+    const prevValue = select.value || targetInput?.value?.trim() || "";
+    select.innerHTML =
+      '<option value="">Selecciona uno de tus canales…</option>' +
+      options
+        .map(
+          (opt) =>
+            `<option value="${String(opt.value).replace(/"/g, "&quot;")}" data-chat-id="${opt.chatId}" data-sub-id="${opt.submissionId}">${opt.label.replace(/</g, "&lt;")}</option>`
+        )
+        .join("");
+
+    if (prevValue && Array.from(select.options).some((o) => o.value === prevValue)) {
+      select.value = prevValue;
+    } else if (options.length === 1 && targetInput && !targetInput.value.trim()) {
+      select.value = options[0].value;
+      targetInput.value = options[0].value;
+    }
+  }
+
+  document.addEventListener("change", (e) => {
+    const select = e.target.closest("#lg-sponsor-my-channel");
+    if (!select) return;
+    const targetInput = document.getElementById("lg-sponsor-target");
+    if (targetInput && select.value) {
+      targetInput.value = select.value;
+      targetInput.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  });
+
+  // Re-sincroniza cuando cambie bootstrap, favoritos/canales o se abra la pestaña Sponsor
+  ["DOMContentLoaded", "lg:bootstrap-ready", "lg:deeplink"].forEach((ev) => {
+    window.addEventListener(ev, () => setTimeout(populateSponsorMyChannelsSelect, 0));
+  });
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest('[data-store-tab="sponsor"], [data-stars-kind="sponsor"]')) {
+      setTimeout(populateSponsorMyChannelsSelect, 0);
+    }
+  });
+
+  if (typeof window.renderMyChannelsSection === "function" && !window.renderMyChannelsSection.__lgSponsorWrapped) {
+    const origRender = window.renderMyChannelsSection;
+    const wrapped = function (...args) {
+      const res = origRender.apply(this, args);
+      populateSponsorMyChannelsSelect();
+      return res;
+    };
+    wrapped.__lgSponsorWrapped = true;
+    window.renderMyChannelsSection = wrapped;
+  }
+
+  populateSponsorMyChannelsSelect();
+  window.LG_POPULATE_SPONSOR_MY_CHANNELS = populateSponsorMyChannelsSelect;
 })();
 </script>
 
