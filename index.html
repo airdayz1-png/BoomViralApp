@@ -5513,336 +5513,431 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         return computed;
       }
 
-      function buildMyChannelsData() {
-        const bs = bootstrapState && typeof bootstrapState === "object" ? bootstrapState : {};
-        const linkedRaw = Array.isArray(bs.linked_channels)
-          ? bs.linked_channels
-          : Array.isArray(window.currentChannels)
-            ? window.currentChannels
-            : [];
+      function normalizeChannelRecord(src, fallback = {}) {
+  const s = src && typeof src === "object" ? src : {};
+  const usernameClean = String(
+    s.usernameClean ?? s.channel_username ?? s.username ?? fallback.usernameClean ?? ""
+  )
+    .replace(/^@/, "")
+    .trim();
 
-        const subsRaw = Array.isArray(bs.submissions)
-          ? bs.submissions
-          : Array.isArray(bs.channel_submissions)
-            ? bs.channel_submissions
-            : [];
+  const rawRef = String(
+    s.channel_ref ??
+      s.ref ??
+      fallback.ref ??
+      (usernameClean ? `@${usernameClean}` : s.chat_id ?? s.channel_id ?? "")
+  ).trim();
 
-        const byKey = new Map();
+  const submissionId = s.submissionId ?? s.submission_id ?? fallback.submissionId ?? null;
+  const channelId = s.channelId ?? s.chat_id ?? s.channel_id ?? fallback.channelId ?? null;
 
-        const normalizeRefKey = (val) => {
-          const s = String(val ?? "").trim().toLowerCase();
-          if (!s) return "";
-          const match = s.match(/(?:t\.me\/|telegram\.me\/|@)([a-z0-9_]+)/i);
-          return match ? `ref:${match[1].toLowerCase()}` : `ref:${s.replace(/^@+/, "")}`;
-        };
+  const directUrl = s.url ?? s.channel_url ?? s.invite_link ?? fallback.url ?? "";
+  const url =
+    directUrl ||
+    (typeof normalizeChannelUrl === "function"
+      ? normalizeChannelUrl(rawRef, usernameClean)
+      : "");
 
-        const normalizeChatId = (val) => {
-          if (val === null || val === undefined || val === "") return null;
-          const n = Number(val);
-          return Number.isFinite(n) && n !== 0 ? String(Math.trunc(n)) : null;
-        };
+  const subsRaw =
+    s.subscribersCount ?? s.subscribers_count ?? fallback.subscribersCount ?? null;
+  const subs =
+    subsRaw !== null && subsRaw !== undefined && subsRaw !== ""
+      ? Number(subsRaw)
+      : null;
 
-        const makeKey = (obj, fallback) => {
-          const rawSubId = obj?.submission_id ?? obj?.submissionId ?? (obj?.channel_ref ? obj?.id : null);
-          const subId =
-            rawSubId !== null && rawSubId !== undefined && String(rawSubId).trim() !== ""
-              ? String(rawSubId).trim()
-              : null;
-          const chatId = normalizeChatId(obj?.chat_id ?? obj?.channel_id ?? obj?.channel_chat_id);
-          const refKey = normalizeRefKey(obj?.channel_ref ?? obj?.ref ?? obj?.channel_username);
+  const photoUrl = s.photoUrl ?? s.photo_url ?? s.avatar ?? fallback.photoUrl ?? "";
+  const baseViews = Number(
+    s.directoryViews ?? s.directory_views ?? s.views_count ?? s.views ?? fallback.directoryViews ?? 0
+  );
+  const mergedViews =
+    typeof readChannelViewsSafe === "function"
+      ? Math.max(
+          baseViews,
+          Number(readChannelViewsSafe({ ...s, channelId, submissionId, ref: rawRef, usernameClean }, window.globalViewsMap || new Map()) || 0)
+        )
+      : baseViews;
 
-          if (subId) return `sub:${subId}`;
-          if (chatId) return `ch:${chatId}`;
-          if (refKey) return refKey;
-          return `fb:${String(fallback)}`;
-        };
+  const isSponsored = Boolean(
+    s.is_sponsored ?? s.isSponsored ?? fallback.is_sponsored
+  );
+  const sponsoredStatus =
+    s.sponsoredStatus ??
+    s.sponsored_status ??
+    s.sponsor_status ??
+    fallback.sponsoredStatus ??
+    (isSponsored ? "active" : "no");
 
-        const registerInMap = (item) => {
-          const chatKey = normalizeChatId(item.channelId) ? `ch:${normalizeChatId(item.channelId)}` : null;
-          const refKey = normalizeRefKey(item.ref || item.usernameClean);
-          const subKey = item.submissionId ? `sub:${String(item.submissionId).trim()}` : null;
-          const candidateKeys = [...new Set([item.key, subKey, chatKey, refKey].filter(Boolean))];
+  const isFeatured = Boolean(
+    s.isFeatured ?? s.is_featured ?? s.featured ?? fallback.isFeatured
+  );
 
-          let target = null;
-          for (const k of candidateKeys) {
-            if (byKey.has(k)) {
-              target = byKey.get(k);
-              break;
-            }
-          }
+  const votedServer = Boolean(s.voted_today ?? s.votedToday ?? fallback.votedToday);
+  const votedLocal =
+    typeof isChannelVoted === "function" ? Boolean(isChannelVoted(submissionId)) : false;
 
-          if (!target) {
-            target = item;
-          } else {
-            if (!target.submissionId && item.submissionId) target.submissionId = item.submissionId;
-            if (!target.channelId && item.channelId) target.channelId = item.channelId;
-            if (!target.url && item.url) target.url = item.url;
-            if (!target.ref && item.ref) target.ref = item.ref;
-            if (!target.usernameClean && item.usernameClean) target.usernameClean = item.usernameClean;
-            if ((!target.title || target.title.startsWith("@")) && item.title) target.title = item.title;
-            target.directoryViews = Math.max(Number(target.directoryViews || 0), Number(item.directoryViews || 0));
-            target.linkClicks = Math.max(Number(target.linkClicks || 0), Number(item.linkClicks || 0));
-            target.favoritesCount = Math.max(Number(target.favoritesCount || 0), Number(item.favoritesCount || 0));
-            target.votePoints = Math.max(Number(target.votePoints || 0), Number(item.votePoints || 0));
-            target.voteLevel = Math.max(Number(target.voteLevel || 1), Number(item.voteLevel || 1));
-          }
+  return {
+    key: s.key ?? fallback.key ?? "",
+    submissionId,
+    channelId,
+    title:
+      s.title ??
+      s.channel_title ??
+      s.name ??
+      fallback.title ??
+      (usernameClean ? `@${usernameClean}` : "Canal sin título"),
+    ref: rawRef,
+    category: s.category ?? s.category_name ?? fallback.category ?? "General",
+    description: s.description ?? s.bio ?? fallback.description ?? "",
+    usernameClean,
+    url,
+    subscribersCount: Number.isFinite(subs) ? subs : null,
+    photoUrl,
+    directoryViews: mergedViews,
+    directory_views: mergedViews,
+    views_count: mergedViews,
+    voteLevel: Number(s.voteLevel ?? s.vote_level ?? fallback.voteLevel ?? 1),
+    votePoints: Number(s.votePoints ?? s.vote_points ?? s.votes ?? fallback.votePoints ?? 0),
+    isFeatured,
+    is_featured: isFeatured,
+    is_sponsored: isSponsored || sponsoredStatus === "active" || sponsoredStatus === "paused",
+    sponsoredStatus,
+    sponsored_status: sponsoredStatus,
+    favoritesCount: Number(
+      s.favoritesCount ?? s.favorites_count ?? s.fav_count ?? fallback.favoritesCount ?? 0
+    ),
+    linkClicks: Number(
+      s.linkClicks ?? s.link_clicks ?? s.clicks_count ?? s.clicks ?? fallback.linkClicks ?? 0
+    ),
+    is_favorite: Boolean(s.is_favorite ?? s.isFavorite ?? s.favorite ?? fallback.is_favorite),
+    votedToday: votedServer || votedLocal,
+  };
+}
 
-          for (const k of candidateKeys) {
-            byKey.set(k, target);
-          }
-          return target;
-        };
+function buildMyChannelsData() {
+  const bs = bootstrapState && typeof bootstrapState === "object" ? bootstrapState : {};
+  const linkedRaw = Array.isArray(bs.linked_channels)
+    ? bs.linked_channels
+    : Array.isArray(window.currentChannels)
+      ? window.currentChannels
+      : [];
 
-        const linkedItems = linkedRaw.map((ch, idx) => {
-          const usernameClean = String(ch.channel_username ?? ch.username ?? "").replace(/^@/, "").trim();
-          const rawRef = String(
-            ch.channel_ref ?? ch.ref ?? (usernameClean ? `@${usernameClean}` : ch.chat_id ?? ch.channel_id ?? "")
-          ).trim();
-          const title =
-            ch.channel_title ?? ch.title ?? (usernameClean ? `@${usernameClean}` : `Canal ${ch.chat_id ?? idx + 1}`);
-          const chatId = ch.chat_id ?? ch.channel_id ?? null;
+  const subsRaw = Array.isArray(bs.submissions)
+    ? bs.submissions
+    : Array.isArray(bs.channel_submissions)
+      ? bs.channel_submissions
+      : [];
 
-          return registerInMap({
-            key: makeKey(ch, `linked_${idx}`),
-            submissionId: ch.submission_id ?? ch.submissionId ?? null,
-            channelId: chatId,
-            title,
-            ref: rawRef,
-            usernameClean,
-            url: normalizeChannelUrl(rawRef, usernameClean),
-            category: ch.category ?? ch.category_name ?? "General",
-            subscribersCount: ch.subscribers_count ?? ch.subscribersCount ?? null,
-            isFeatured: Boolean(ch.is_featured ?? ch.isFeatured),
-            sponsoredStatus: ch.sponsored_status ?? (ch.is_sponsored ? "active" : "no"),
-            votePoints: Number(ch.vote_points ?? ch.votePoints ?? ch.votes ?? 0),
-            voteLevel: Number(ch.vote_level ?? ch.voteLevel ?? 1),
-            directoryViews: Number(ch.directory_views ?? ch.views_count ?? ch.views ?? 0),
-            favoritesCount: Number(ch.favorites_count ?? ch.fav_count ?? 0),
-            linkClicks: Number(ch.link_clicks ?? ch.clicks_count ?? ch.clicks ?? 0),
-          });
-        });
+  const byKey = new Map();
 
-        const publishedItems = [];
-        const rejectedItems = [];
+  const normalizeRefKey = (val) => {
+    const s = String(val ?? "").trim().toLowerCase();
+    if (!s) return "";
+    const match = s.match(/(?:t\.me\/|telegram\.me\/|@)([a-z0-9_]+)/i);
+    return match ? `ref:${match[1].toLowerCase()}` : `ref:${s.replace(/^@+/, "")}`;
+  };
 
-        subsRaw.forEach((sub, idx) => {
-          const rawRef = String(sub.channel_ref ?? sub.channel_username ?? sub.title ?? "").trim();
-          const usernameClean = rawRef.replace(/^@/, "").trim();
-          const title =
-            sub.title ?? sub.channel_title ?? (usernameClean ? `@${usernameClean}` : `Envío #${sub.id ?? idx + 1}`);
-          const status = String(sub.status ?? "").toLowerCase();
-          const chatId = sub.chat_id ?? sub.channel_id ?? null;
-          const subId = sub.id ?? sub.submission_id ?? null;
+  const normalizeChatId = (val) => {
+    if (val === null || val === undefined || val === "") return null;
+    const n = Number(val);
+    return Number.isFinite(n) && n !== 0 ? String(Math.trunc(n)) : null;
+  };
 
-          const mergedItem = registerInMap({
-            key: makeKey({ ...sub, submission_id: subId }, `sub_${idx}`),
-            submissionId: subId,
-            channelId: chatId,
-            title,
-            ref: rawRef,
-            usernameClean,
-            url: normalizeChannelUrl(rawRef, usernameClean),
-            category: sub.category ?? sub.category_name ?? "General",
-            subscribersCount: sub.subscribers_count ?? sub.subscribersCount ?? null,
-            isFeatured: Boolean(sub.is_featured ?? sub.isFeatured),
-            sponsoredStatus: sub.sponsored_status ?? (sub.is_sponsored ? "active" : "no"),
-            votePoints: Number(sub.vote_points ?? sub.votePoints ?? sub.votes ?? 0),
-            voteLevel: Number(sub.vote_level ?? sub.voteLevel ?? 1),
-            directoryViews: Number(sub.directory_views ?? sub.views_count ?? sub.views ?? 0),
-            favoritesCount: Number(sub.favorites_count ?? sub.fav_count ?? 0),
-            linkClicks: Number(sub.link_clicks ?? sub.clicks_count ?? sub.clicks ?? 0),
-          });
+  const makeKey = (obj, fallback) => {
+    const rawSubId = obj?.submission_id ?? obj?.submissionId ?? (obj?.channel_ref ? obj?.id : null);
+    const subId =
+      rawSubId !== null && rawSubId !== undefined && String(rawSubId).trim() !== ""
+        ? String(rawSubId).trim()
+        : null;
+    const chatId = normalizeChatId(obj?.chat_id ?? obj?.channel_id ?? obj?.channel_chat_id);
+    const refKey = normalizeRefKey(obj?.channel_ref ?? obj?.ref ?? obj?.channel_username);
 
-          if (status === "published" || status === "approved") {
-            publishedItems.push(mergedItem);
-            if (!linkedItems.includes(mergedItem)) linkedItems.push(mergedItem);
-          } else if (status === "rejected") {
-            rejectedItems.push(mergedItem);
-          }
-        });
+    if (subId) return `sub:${subId}`;
+    if (chatId) return `ch:${chatId}`;
+    if (refKey) return refKey;
+    return `fb:${String(fallback)}`;
+  };
 
-        return {
-          hasAny: linkedItems.length > 0 || publishedItems.length > 0 || rejectedItems.length > 0,
-          linked: linkedItems,
-          published: publishedItems,
-          rejected: rejectedItems,
-          byKey,
-        };
+  const registerInMap = (item) => {
+    const chatKey = normalizeChatId(item.channelId) ? `ch:${normalizeChatId(item.channelId)}` : null;
+    const refKey = normalizeRefKey(item.ref || item.usernameClean);
+    const subKey = item.submissionId ? `sub:${String(item.submissionId).trim()}` : null;
+    const candidateKeys = [...new Set([item.key, subKey, chatKey, refKey].filter(Boolean))];
+
+    let target = null;
+    for (const k of candidateKeys) {
+      if (byKey.has(k)) {
+        target = byKey.get(k);
+        break;
       }
+    }
 
-      function renderMyChannelsSection() {
-        const data = buildMyChannelsData();
-        window.myChannelsCache = data;
-
-        const $section = $("#my-channels-section");
-        if (!data.hasAny) {
-          $section.hide();
-          return;
-        }
-
-        $section.show();
-        $("#mc-count-linked").text(data.linked.length);
-        $("#mc-count-published").text(data.published.length);
-        $("#mc-count-rejected").text(data.rejected.length);
-
-        const list =
-          window.activeMyChannelsTab === "published"
-            ? data.published
-            : window.activeMyChannelsTab === "rejected"
-              ? data.rejected
-              : data.linked;
-
-        const $list = $("#my-channels-list");
-        if (!list.length) {
-          $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
-          return;
-        }
-
-        const html = list
-          .map((ch) => {
-            const viewsCount = readChannelViewsSafe(ch, window.globalViewsMap || new Map());
-            const viewsLabel = Number(viewsCount || 0).toLocaleString("es-ES");
-            const subsText =
-              ch.subscribersCount !== null && ch.subscribersCount !== undefined
-                ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
-                : "Subs N/D";
-
-            const sponsoredLabel =
-              ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused"
-                ? `📢 ${ch.sponsoredStatus}`
-                : "Patrocinado: No";
-            const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
-
-            const linkBtn = ch.url
-              ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(ch.url)}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(ch.key)}" data-subid="${escapeText(ch.submissionId ?? "")}" data-chid="${escapeText(ch.channelId ?? "")}">🔗</a>`
-              : "";
-
-            return `
-              <article class="mc-card">
-                <div class="mc-card-top">
-                  <div class="mc-card-title">${escapeText(ch.title)}</div>
-                  <span class="tag-pill">${escapeText(ch.category)}</span>
-                </div>
-
-                <div class="mc-badges">
-                  <span class="mc-pill">👥 ${escapeText(subsText)}</span>
-                  <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
-                  <span class="mc-pill ${ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused" ? "pink" : ""}">${escapeText(sponsoredLabel)}</span>
-                  <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(ch.voteLevel)}</span>
-                  <span class="mc-pill mc-views">👁️ ${escapeText(viewsLabel)} vistas</span>
-                </div>
-
-                <div class="mc-card-actions">
-                  ${linkBtn}
-                  <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(ch.key)}">📊 Ver estadísticas</button>
-                </div>
-              </article>
-            `;
-          })
-          .join("");
-
-        $list.html(html);
+    if (!target) {
+      target = item;
+    } else {
+      if (!target.submissionId && item.submissionId) target.submissionId = item.submissionId;
+      if (!target.channelId && item.channelId) target.channelId = item.channelId;
+      if (!target.url && item.url) target.url = item.url;
+      if (!target.ref && item.ref) target.ref = item.ref;
+      if (!target.usernameClean && item.usernameClean) target.usernameClean = item.usernameClean;
+      if (!target.photoUrl && item.photoUrl) target.photoUrl = item.photoUrl;
+      if (!target.description && item.description) target.description = item.description;
+      if ((!target.title || target.title.startsWith("@")) && item.title) target.title = item.title;
+      if (target.subscribersCount == null && item.subscribersCount != null) {
+        target.subscribersCount = item.subscribersCount;
       }
-
-      window.renderMyChannelsSection = renderMyChannelsSection;
-
-      function openChannelStatsModal(key) {
-        if (!window.myChannelsCache || !(window.myChannelsCache.byKey instanceof Map)) return;
-        const item = window.myChannelsCache.byKey.get(String(key));
-        if (!item) return;
-
-        const views = readChannelViewsSafe(item, window.globalViewsMap || new Map());
-
-        $("#mc-modal-title").text(`📊 ${item.title}`);
-        $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
-        $("#mc-stat-views").text(Number(views || 0).toLocaleString("es-ES"));
-        $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
-        $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
-        $("#mc-stat-points-level").text(
-          `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
-        );
-
-        $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
+      if (
+        (!target.sponsoredStatus || target.sponsoredStatus === "no") &&
+        (item.sponsoredStatus === "active" || item.sponsoredStatus === "paused")
+      ) {
+        target.sponsoredStatus = item.sponsoredStatus;
+        target.sponsored_status = item.sponsoredStatus;
+        target.is_sponsored = true;
       }
+      target.isFeatured = Boolean(target.isFeatured || item.isFeatured);
+      target.is_featured = target.isFeatured;
+      target.is_favorite = Boolean(target.is_favorite || item.is_favorite);
+      target.votedToday = Boolean(target.votedToday || item.votedToday);
+      target.directoryViews = Math.max(Number(target.directoryViews || 0), Number(item.directoryViews || 0));
+      target.directory_views = target.directoryViews;
+      target.views_count = target.directoryViews;
+      target.linkClicks = Math.max(Number(target.linkClicks || 0), Number(item.linkClicks || 0));
+      target.favoritesCount = Math.max(Number(target.favoritesCount || 0), Number(item.favoritesCount || 0));
+      target.votePoints = Math.max(Number(target.votePoints || 0), Number(item.votePoints || 0));
+      target.voteLevel = Math.max(Number(target.voteLevel || 1), Number(item.voteLevel || 1));
+    }
 
-      function closeChannelStatsModal() {
-        $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
-      }
+    for (const k of candidateKeys) {
+      byKey.set(k, target);
+    }
+    return target;
+  };
 
-      $("#my-channels-tabs").on("click", ".cyber-chip", function () {
-        window.activeMyChannelsTab = String($(this).data("mctab") || "linked");
-        $("#my-channels-tabs .cyber-chip").removeClass("active");
-        $(this).addClass("active");
-        renderMyChannelsSection();
-      });
+  const linkedItems = linkedRaw.map((ch, idx) => {
+    const baseKey = makeKey(ch, `linked_${idx}`);
+    const normalized = normalizeChannelRecord(ch, {
+      key: baseKey,
+      title: `Canal ${ch?.chat_id ?? idx + 1}`,
+    });
+    return registerInMap(normalized);
+  });
 
-      $("#my-channels-list").on("click", ".mc-stats-btn", function () {
-        openChannelStatsModal($(this).data("key"));
-      });
+  const publishedItems = [];
+  const rejectedItems = [];
 
-      $("#my-channels-list").on("click", ".mc-link-btn", function () {
-        const key = String($(this).data("key") || "");
-        const subId = Number($(this).data("subid") || 0);
-        const chId = Number($(this).data("chid") || 0);
-        const item =
-          window.myChannelsCache && window.myChannelsCache.byKey instanceof Map
-            ? window.myChannelsCache.byKey.get(key)
-            : null;
+  subsRaw.forEach((sub, idx) => {
+    const subId = sub?.id ?? sub?.submission_id ?? null;
+    const status = String(sub?.status ?? "").toLowerCase();
+    const baseKey = makeKey({ ...sub, submission_id: subId }, `sub_${idx}`);
+    const normalized = normalizeChannelRecord(sub, {
+      key: baseKey,
+      submissionId: subId,
+      title: `Envío #${subId ?? idx + 1}`,
+    });
 
-        if (item) {
-          item.linkClicks = Number(item.linkClicks || 0) + 1;
-        }
+    const mergedItem = registerInMap(normalized);
 
-        if (Number.isFinite(subId) && subId > 0) {
-          apiCall("track_channel_link_click", { submission_id: subId }).catch(() => {});
-        } else if (Number.isFinite(chId) && chId !== 0) {
-          apiCall("track_channel_link_click", { channel_id: chId }).catch(() => {});
-        }
-      });
+    if (status === "published" || status === "approved") {
+      publishedItems.push(mergedItem);
+      if (!linkedItems.includes(mergedItem)) linkedItems.push(mergedItem);
+    } else if (status === "rejected") {
+      rejectedItems.push(mergedItem);
+    }
+  });
 
-      $("#mc-modal-close").on("click", closeChannelStatsModal);
-      $("#mc-stats-modal").on("click", function (e) {
-        if (e.target === this) closeChannelStatsModal();
-      });
+  return {
+    hasAny: linkedItems.length > 0 || publishedItems.length > 0 || rejectedItems.length > 0,
+    linked: linkedItems,
+    published: publishedItems,
+    rejected: rejectedItems,
+    byKey,
+  };
+}
 
-      function renderUserProfileCard() {
-        const $target = $("#user-profile-details");
-        if (!$target.length) return;
+function renderMyChannelsSection() {
+  const data = buildMyChannelsData();
+  window.myChannelsCache = data;
 
-        const bs = bootstrapState && typeof bootstrapState === "object" ? bootstrapState : {};
-        const user = bs.user && typeof bs.user === "object" ? bs.user : {};
-        const tgSdkUser = tg?.initDataUnsafe?.user || null;
+  const $section = $("#my-channels-section");
+  if (!data.hasAny) {
+    $section.hide();
+    return;
+  }
 
-        const uid = user.telegram_id ?? user.id ?? tgSdkUser?.id ?? "—";
-        const fullName =
-          [user.first_name ?? tgSdkUser?.first_name, user.last_name ?? tgSdkUser?.last_name]
-            .filter(Boolean)
-            .join(" ") || "Sin nombre";
+  $section.show();
+  $("#mc-count-linked").text(data.linked.length);
+  $("#mc-count-published").text(data.published.length);
+  $("#mc-count-rejected").text(data.rejected.length);
 
-        const rawUsername = user.username ?? tgSdkUser?.username ?? "";
-        const usernameDisplay = rawUsername
-          ? `@${String(rawUsername).replace(/^@/, "")}`
-          : "Sin @username";
+  const list =
+    window.activeMyChannelsTab === "published"
+      ? data.published
+      : window.activeMyChannelsTab === "rejected"
+        ? data.rejected
+        : data.linked;
 
-        const planLabel = user.plan_name || user.tier_name || (user.is_vip ? "Plan PRO" : "Plan Gratis");
-        const startRaw = user.plan_started_at ?? user.subscription_start ?? user.vip_started_at ?? null;
-        const endRaw = user.plan_expires_at ?? user.subscription_end ?? user.vip_expires_at ?? null;
+  const $list = $("#my-channels-list");
+  if (!list.length) {
+    $list.html('<p class="dim-note">No hay canales en esta pestaña.</p>');
+    return;
+  }
 
-        const fmtDate = (val) => {
-          if (!val) return "—";
-          const d = new Date(val);
-          return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("es-ES");
-        };
+  const html = list
+    .map((ch) => {
+      const viewsCount =
+        typeof readChannelViewsSafe === "function"
+          ? readChannelViewsSafe(ch, window.globalViewsMap || new Map())
+          : ch.directoryViews || 0;
+      const viewsLabel = Number(viewsCount || 0).toLocaleString("es-ES");
+      const subsText =
+        ch.subscribersCount !== null && ch.subscribersCount !== undefined
+          ? `${Number(ch.subscribersCount).toLocaleString("es-ES")} subs`
+          : "Subs N/D";
 
-        $target.html(`
-          <div class="user-meta-item"><strong>Nombre:</strong> ${escapeText(fullName)}</div>
-          <div class="user-meta-item"><strong>Usuario:</strong> ${escapeText(usernameDisplay)}</div>
-          <div class="user-meta-item"><strong>ID Telegram:</strong> ${escapeText(uid)}</div>
-          <div class="user-meta-item"><strong>Plan activo:</strong> ${escapeText(planLabel)}</div>
-          <div class="user-meta-item"><strong>Fecha inicio:</strong> ${escapeText(fmtDate(startRaw))}</div>
-          <div class="user-meta-item"><strong>Fecha fin:</strong> ${escapeText(fmtDate(endRaw))}</div>
-        `);
-      }
+      const isSponsoredActive = ch.sponsoredStatus === "active" || ch.sponsoredStatus === "paused";
+      const sponsoredLabel = isSponsoredActive
+        ? `📢 ${ch.sponsoredStatus}`
+        : "Patrocinado: No";
+      const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
+      const favBadge = ch.is_favorite ? '<span class="mc-pill">⭐ En favoritos</span>' : "";
+
+      const linkBtn = ch.url
+        ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(ch.url)}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(ch.key)}" data-subid="${escapeText(ch.submissionId ?? "")}" data-chid="${escapeText(ch.channelId ?? "")}">🔗</a>`
+        : "";
+
+      return `
+        <article class="mc-card">
+          <div class="mc-card-top">
+            <div class="mc-card-title">${escapeText(ch.title)}</div>
+            <span class="tag-pill">${escapeText(ch.category)}</span>
+          </div>
+
+          <div class="mc-badges">
+            <span class="mc-pill">👥 ${escapeText(subsText)}</span>
+            <span class="mc-pill ${ch.isFeatured ? "gold" : ""}">${escapeText(featuredLabel)}</span>
+            <span class="mc-pill ${isSponsoredActive ? "pink" : ""}">${escapeText(sponsoredLabel)}</span>
+            ${favBadge}
+            <span class="mc-pill">⚡ ${escapeText(ch.votePoints)} pts · Nv.${escapeText(ch.voteLevel)}</span>
+            <span class="mc-pill mc-views">👁️ ${escapeText(viewsLabel)} vistas</span>
+          </div>
+
+          <div class="mc-card-actions">
+            ${linkBtn}
+            <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(ch.key)}">📊 Ver estadísticas</button>
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+
+  $list.html(html);
+}
+
+window.renderMyChannelsSection = renderMyChannelsSection;
+window.normalizeChannelRecord = normalizeChannelRecord;
+
+function openChannelStatsModal(key) {
+  if (!window.myChannelsCache || !(window.myChannelsCache.byKey instanceof Map)) return;
+  const item = window.myChannelsCache.byKey.get(String(key));
+  if (!item) return;
+
+  const views =
+    typeof readChannelViewsSafe === "function"
+      ? readChannelViewsSafe(item, window.globalViewsMap || new Map())
+      : item.directoryViews || 0;
+
+  $("#mc-modal-title").text(`📊 ${item.title}`);
+  $("#mc-modal-sub").text(`${item.category}${item.ref ? ` · ${item.ref}` : ""}`);
+  $("#mc-stat-views").text(Number(views || 0).toLocaleString("es-ES"));
+  $("#mc-stat-favs").text(Number(item.favoritesCount || 0).toLocaleString("es-ES"));
+  $("#mc-stat-clicks").text(Number(item.linkClicks || 0).toLocaleString("es-ES"));
+  $("#mc-stat-points-level").text(
+    `${Number(item.votePoints || 0)} pts · Nv.${Number(item.voteLevel || 1)}`
+  );
+
+  $("#mc-stats-modal").addClass("open").attr("aria-hidden", "false");
+}
+
+function closeChannelStatsModal() {
+  $("#mc-stats-modal").removeClass("open").attr("aria-hidden", "true");
+}
+
+$("#my-channels-tabs").on("click", ".cyber-chip", function () {
+  window.activeMyChannelsTab = String(this.dataset.mctab || $(this).data("mctab") || "linked");
+  $("#my-channels-tabs .cyber-chip").removeClass("active");
+  $(this).addClass("active");
+  renderMyChannelsSection();
+});
+
+$("#my-channels-list").on("click", ".mc-stats-btn", function () {
+  openChannelStatsModal(String(this.dataset.key || $(this).data("key") || ""));
+});
+
+$("#my-channels-list").on("click", ".mc-link-btn", function () {
+  const key = String(this.dataset.key || $(this).data("key") || "");
+  const subId = Number(this.dataset.subid || $(this).data("subid") || 0);
+  const chId = Number(this.dataset.chid || $(this).data("chid") || 0);
+  const item =
+    window.myChannelsCache && window.myChannelsCache.byKey instanceof Map
+      ? window.myChannelsCache.byKey.get(key)
+      : null;
+
+  if (item) {
+    item.linkClicks = Number(item.linkClicks || 0) + 1;
+  }
+
+  if (Number.isFinite(subId) && subId > 0) {
+    apiCall("track_channel_link_click", { submission_id: subId }).catch(() => {});
+  } else if (Number.isFinite(chId) && chId !== 0) {
+    apiCall("track_channel_link_click", { channel_id: chId }).catch(() => {});
+  }
+});
+
+$("#mc-modal-close").on("click", closeChannelStatsModal);
+$("#mc-stats-modal").on("click", function (e) {
+  if (e.target === this) closeChannelStatsModal();
+});
+
+function renderUserProfileCard() {
+  const $target = $("#user-profile-details");
+  if (!$target.length) return;
+
+  const bs = bootstrapState && typeof bootstrapState === "object" ? bootstrapState : {};
+  const user = bs.user && typeof bs.user === "object" ? bs.user : {};
+  const tgSdkUser = tg?.initDataUnsafe?.user || null;
+
+  const uid = user.telegram_id ?? user.id ?? tgSdkUser?.id ?? "—";
+  const fullName =
+    [user.first_name ?? tgSdkUser?.first_name, user.last_name ?? tgSdkUser?.last_name]
+      .filter(Boolean)
+      .join(" ") || "Sin nombre";
+
+  const rawUsername = user.username ?? tgSdkUser?.username ?? "";
+  const usernameDisplay = rawUsername
+    ? `@${String(rawUsername).replace(/^@/, "")}`
+    : "Sin @username";
+
+  const isPro = Boolean(
+    user.is_vip ?? user.is_pro ?? bs.is_vip ?? bs.is_pro ?? window.__LG_IS_VIP__
+  );
+  const planLabel = user.plan_name || user.tier_name || (isPro ? "Plan PRO" : "Plan Gratis");
+  const startRaw = user.plan_started_at ?? user.subscription_start ?? user.vip_started_at ?? null;
+  const endRaw = user.plan_expires_at ?? user.subscription_end ?? user.vip_expires_at ?? null;
+
+  const fmtDate = (val) => {
+    if (!val) return "—";
+    const d = new Date(val);
+    return Number.isNaN(d.getTime()) ? String(val) : d.toLocaleDateString("es-ES");
+  };
+
+  $target.html(`
+    <div class="user-meta-item"><strong>Nombre:</strong> ${escapeText(fullName)}</div>
+    <div class="user-meta-item"><strong>Usuario:</strong> ${escapeText(usernameDisplay)}</div>
+    <div class="user-meta-item"><strong>ID Telegram:</strong> ${escapeText(uid)}</div>
+    <div class="user-meta-item"><strong>Plan activo:</strong> ${escapeText(planLabel)}</div>
+    <div class="user-meta-item"><strong>Fecha inicio:</strong> ${escapeText(fmtDate(startRaw))}</div>
+    <div class="user-meta-item"><strong>Fecha fin:</strong> ${escapeText(fmtDate(endRaw))}</div>
+  `);
+}
 
       function renderBootstrap() {
         if (!bootstrapState) return;
@@ -9452,58 +9547,60 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   <script>
 (function () {
-  if (window.__LG_FAV_QUOTA_BOUND__) return;
-  window.__LG_FAV_QUOTA_BOUND__ = true;
+  if (window.__LG_FAV_QUOTA_V2__) return;
+  window.__LG_FAV_QUOTA_V2__ = true;
 
   const CACHE_KEY = "lg_favorites_limit_v1";
+  const FREE_LIMIT = 1;
+
+  function detectProPlan() {
+    const bs = window.bootstrapState || {};
+    if (typeof window.detectIsPro === "function") {
+      return Boolean(window.detectIsPro());
+    }
+    return Boolean(
+      window.__LG_IS_VIP__ ||
+      document.body?.dataset?.plan === "pro" ||
+      bs.is_pro ||
+      bs.is_vip ||
+      bs.plan === "pro" ||
+      bs.user?.is_pro
+    );
+  }
 
   function readFavoritesCount() {
-  const candidates = [
-    window.cachedFavorites,
-    window.favoritesCache,
-    window.favItems,
-    window.myFavorites,
-    window.state?.favorites,
-    window.appState?.favorites,
-    window.bootstrapState?.favorites,
-    window.bootstrapState?.user?.favorites,
-    window.bootstrapState?.data?.favorites,
-  ];
+    const sources = [
+      window.cachedFavorites,
+      window.favoritesCache,
+      window.favItems,
+      window.myFavorites,
+      window.state?.favorites,
+      window.appState?.favorites,
+      window.bootstrapState?.favorites,
+      window.bootstrapState?.user?.favorites,
+    ];
 
-  for (const src of candidates) {
-    if (Array.isArray(src)) return src.length;
-    if (src && Array.isArray(src.items)) return src.items.length;
-    if (src && Array.isArray(src.favorites)) return src.favorites.length;
-    if (typeof src?.count === "number") return src.count;
-    if (typeof src?.total === "number") return src.total;
+    for (const src of sources) {
+      if (Array.isArray(src)) return src.length;
+      if (src && Array.isArray(src.items)) return src.items.length;
+      if (src && Array.isArray(src.favorites)) return src.favorites.length;
+      if (typeof src?.count === "number") return src.count;
+    }
+
+    const pane = document.getElementById("pane-favorites");
+    if (!pane) return 0;
+
+    const cards = pane.querySelectorAll(
+      "[data-fav-id], [data-favorite-id], [data-channel-id], [data-channel], .fav-item, .favorite-card"
+    );
+    if (cards.length) return cards.length;
+
+    return Array.from(pane.querySelectorAll("article, li, [role='listitem']")).filter(
+      (el) => !el.closest("#lg-fav-quota-bar") && !el.classList.contains("lg-empty")
+    ).length;
   }
 
-  // Fallback en localStorage por si el caché de favoritos está ahí
-  for (const k of Object.keys(localStorage)) {
-    if (!/fav/i.test(k) || /limit|quota/i.test(k)) continue;
-    try {
-      const parsed = JSON.parse(localStorage.getItem(k) || "null");
-      if (Array.isArray(parsed)) return parsed.length;
-      if (Array.isArray(parsed?.items)) return parsed.items.length;
-      if (Array.isArray(parsed?.favorites)) return parsed.favorites.length;
-    } catch (_) {}
-  }
-
-  // Fallback DOM: excluye vacíos y barras de cuota
-  const pane = document.getElementById("pane-favorites");
-  if (!pane) return 0;
-
-  const explicit = pane.querySelectorAll(
-    "[data-fav-id], [data-favorite-id], [data-channel-id], .fav-item, .favorite-card"
-  );
-  if (explicit.length) return explicit.length;
-
-  return Array.from(pane.querySelectorAll("article, [role='listitem'], li")).filter(
-    (el) => !el.closest("#lg-fav-quota-bar") && !el.classList.contains("lg-empty")
-  ).length;
-}
-
-  function readFavoritesLimit() {
+  function readFavoritesLimit(isPro) {
     const bs = window.bootstrapState || {};
     const candidates = [
       bs.favorites_limit,
@@ -9523,12 +9620,15 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       }
     }
 
+    // En PRO sin límite explícito, no reutilizar el tope 5 del plan gratis
+    if (isPro) return null;
+
     try {
       const cached = Number(localStorage.getItem(CACHE_KEY));
-      if (Number.isFinite(cached) && cached > 0) return cached;
+      if (Number.isFinite(cached) && cached > 0 && cached !== FREE_LIMIT) return cached;
     } catch (_) {}
 
-    return null;
+    return FREE_LIMIT;
   }
 
   function renderFavQuota() {
@@ -9537,13 +9637,17 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     const fillEl = document.getElementById("lg-fav-quota-fill");
     if (!bar || !textEl) return;
 
+    const isPro = detectProPlan();
     const count = Math.max(0, readFavoritesCount());
-    const limit = readFavoritesLimit();
+    const limit = readFavoritesLimit(isPro);
 
     if (!limit) {
       textEl.textContent = `Favoritos: ${count} / ∞`;
       bar.dataset.state = "unlimited";
       if (fillEl) fillEl.style.width = "100%";
+      document.querySelectorAll("[data-toggle-fav], .btn-toggle-fav").forEach((btn) => {
+        btn.classList.remove("is-fav-locked");
+      });
       return;
     }
 
@@ -9551,15 +9655,8 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     textEl.textContent = `Favoritos: ${count} / ${limit}`;
     if (fillEl) fillEl.style.width = `${pct}%`;
 
-    if (count >= limit) {
-      bar.dataset.state = "full";
-    } else if (pct >= 80) {
-      bar.dataset.state = "near";
-    } else {
-      bar.dataset.state = "ok";
-    }
+    bar.dataset.state = count >= limit ? "full" : pct >= 80 ? "near" : "ok";
 
-    // Marca visual en botones de añadir cuando se alcanza el tope
     const atLimit = count >= limit;
     document.querySelectorAll("[data-toggle-fav], .btn-toggle-fav").forEach((btn) => {
       const isSaved = btn.dataset.isFav === "1" || btn.classList.contains("is-fav");
@@ -9567,29 +9664,43 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     });
   }
 
-  // Engancha eventos existentes y envuelve toggle_favorite / list_favorites si existen en window
-  ["DOMContentLoaded", "lg:bootstrap-ready", "lg:favorites-updated", "lg:stars-paid"].forEach((ev) => {
+  [
+    "DOMContentLoaded",
+    "lg:bootstrap-ready",
+    "lg:favorites-updated",
+    "lg:plan-synced",
+    "lg:stars-paid",
+  ].forEach((ev) => {
     window.addEventListener(ev, renderFavQuota);
   });
 
   ["toggle_favorite", "list_favorites"].forEach((fnName) => {
     const orig = window[fnName];
-    if (typeof orig === "function" && !orig.__lgQuotaWrapped) {
+    if (typeof orig === "function" && !orig.__lgQuotaWrappedV2) {
       const wrapped = async function (...args) {
         const res = await orig.apply(this, args);
-        setTimeout(renderFavQuota, 0);
+        const list = Array.isArray(res) ? res : res?.favorites || res?.items;
+        if (Array.isArray(list)) {
+          window.cachedFavorites = list;
+        }
+        queueMicrotask(renderFavQuota);
         return res;
       };
-      wrapped.__lgQuotaWrapped = true;
+      wrapped.__lgQuotaWrappedV2 = true;
       window[fnName] = wrapped;
     }
   });
 
-  // Observa cambios en la lista por si se re-renderiza desde otro módulo
   const pane = document.getElementById("pane-favorites");
   if (pane && typeof MutationObserver !== "undefined") {
-    const obs = new MutationObserver(() => renderFavQuota());
-    obs.observe(pane, { childList: true, subtree: true });
+    let rafId = 0;
+    new MutationObserver(() => {
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        renderFavQuota();
+      });
+    }).observe(pane, { childList: true, subtree: true });
   }
 
   renderFavQuota();
