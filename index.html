@@ -3150,6 +3150,15 @@ body.is-plan-pro [data-only-free],
     color: #9ed8ff;
   }
   .lg-store-status.is-error { color: #ff8e8e; }
+ /* Asegura que TODAS las secciones de pestaña empiecen ocultas */
+[id^="pane-"] {
+  display: none;
+}
+
+[id^="pane-"].active {
+  display: block;
+}
+
   </style>
 </head>
 <body>
@@ -3586,11 +3595,15 @@ body.is-plan-pro [data-only-free],
     </section>
 
     <!-- 5. POST LOOP -->
-    
     <section id="pane-loop" class="view-pane lg-lists-wrap">
-  <div id="lg-notifications-box" class="lg-list-card"></div>
-  <div id="lg-history-box" class="lg-list-card"></div>
+
+      <div id="lg-notifications-box" class="lg-list-card"></div>
+ <section id="pane-loop" class="view-pane lg-lists-wrap">
+
+      <div id="lg-history-box" class="lg-list-card"></div>
 </section>
+
+ </section>
 
 <style>
     .lg-notif-bell {
@@ -5346,19 +5359,19 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
       };
 
       function switchPane(pane) {
-        $(".view-pane").removeClass("active");
-        $(".nav-item").removeClass("active");
-        $("#pane-" + pane).addClass("active");
-        $('.nav-item[data-pane="' + pane + '"]').addClass("active");
+  $(".view-pane").removeClass("active");
+  $(".nav-item").removeClass("active");
+  $("#pane-" + pane).addClass("active");
+  $('.nav-item[data-pane="' + pane + '"]').addClass("active");
 
-        if (pane === "directory") {
-          loadDirectory();
-        } else if (pane === "favorites") {
-          loadFavorites();
-        } else if (pane === "loop") {
-          renderLoopItems();
-        }
-      }
+  if (pane === "directory") {
+    loadDirectory();
+  } else if (pane === "favorites") {
+    loadFavorites();
+  } else if (pane === "loop") {
+    renderLoopItems();
+  }
+}
 
       $(".nav-item").on("click", function () {
         switchPane($(this).data("pane"));
