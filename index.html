@@ -4452,23 +4452,47 @@ body.is-plan-pro [data-only-free],
 
   <!-- Apartado: Patrocinios -->
   <div class="lg-panel" data-store-panel="sponsor" role="tabpanel">
-    <div class="lg-sponsor-controls">
-      <label class="lg-field">
-        <span>Canal / ID de envío a patrocinar (`target_id`)</span>
-        <input
-          id="lg-sponsor-target"
-          type="text"
-          placeholder="Ej: 12345 o mi_canal"
-          autocomplete="off"
-        />
-      </label>
-      <label class="lg-toggle">
-        <input id="lg-sponsor-pin" type="checkbox" />
-        <span>Incluir mensaje fijado (+ extra XTR)</span>
-      </label>
-    </div>
-    <div id="lg-grid-sponsor" class="lg-grid"></div>
+  <div class="lg-sponsor-controls">
+    <label class="lg-field">
+      <span>Canal / ID de envío a patrocinar (`target_id`)</span>
+      <input
+        id="lg-sponsor-target"
+        type="text"
+        placeholder="Ej: 12345 o mi_canal"
+        autocomplete="off"
+      />
+    </label>
+    <label class="lg-toggle">
+      <input id="lg-sponsor-pin" type="checkbox" />
+      <span>Incluir mensaje fijado (+ extra XTR)</span>
+    </label>
   </div>
+
+  <section id="lg-sponsor-builder" class="card" style="margin-top:12px;">
+    <h3>Patrocinar en catálogo</h3>
+    <div id="lg-sponsor-catalog-list"></div>
+
+    <label class="lg-field" style="display:block; margin-top:10px;">
+      <span>Paquete</span>
+      <select id="lg-sponsor-pkg">
+        <option value="24h">24 horas</option>
+        <option value="72h">72 horas (-10%)</option>
+        <option value="7d">7 días (-20%)</option>
+      </select>
+    </label>
+
+    <div id="lg-sponsor-quote" style="margin:10px 0;">
+      Selecciona al menos un canal del catálogo.
+    </div>
+
+    <div class="row" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="lg-sponsor-pay-stars" class="cyber-btn">Pagar con Stars</button>
+      <button type="button" id="lg-sponsor-pay-gld" class="cyber-btn cyber-btn-ghost">Canjear con GLD</button>
+    </div>
+  </section>
+
+  <div id="lg-grid-sponsor" class="lg-grid"></div>
+</div>
 
   <p id="lg-store-status" class="lg-store-status" aria-live="polite"></p>
 </section>
@@ -9705,6 +9729,180 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   renderFavQuota();
   window.LG_RENDER_FAV_QUOTA = renderFavQuota;
+})();
+</script>
+<script>
+(function () {
+  const DEFAULT_PACKAGES = {
+    "24h": { code: "24h", label: "24h", hours: 24, durationFactor: 1, bundleDiscount: 0, pinExtraStars: 25, pinExtraGld: 75 },
+    "72h": { code: "72h", label: "72h", hours: 72, durationFactor: 2.6, bundleDiscount: 0.1, pinExtraStars: 50, pinExtraGld: 150 },
+    "7d":  { code: "7d",  label: "7 días", hours: 168, durationFactor: 5.2, bundleDiscount: 0.2, pinExtraStars: 90, pinExtraGld: 260 },
+  };
+
+  function calcularPrecioMultiCanalMiniApp({
+    selectedChatIds = [],
+    catalogChannels = [],
+    userLinkedChannels = [],
+    pkgCode = "24h",
+    durationHours,
+    withPin = false,
+    packages = DEFAULT_PACKAGES,
+  }) {
+    const pkg = packages[pkgCode] || packages["24h"] || DEFAULT_PACKAGES["24h"];
+    const hrs = Math.max(1, Number(durationHours ?? pkg.hours));
+    const factor = hrs === pkg.hours ? Number(pkg.durationFactor ?? 1) : Math.max(1, hrs / 24);
+    const discount = hrs === pkg.hours ? Number(pkg.bundleDiscount ?? 0) : 0;
+
+    const uniqueIds = [...new Set((selectedChatIds || []).map(Number).filter(Number.isFinite))];
+    const count = Math.max(1, uniqueIds.length);
+    const multiChannelDiscount = count >= 3 ? 0.1 : count === 2 ? 0.05 : 0;
+    const totalDiscount = Math.min(0.35, discount + multiChannelDiscount);
+
+    const catalogMap = new Map((catalogChannels || []).map((c) => [Number(c.chat_id), c]));
+    const linkedMap = new Map((userLinkedChannels || []).map((c) => [Number(c.chat_id), c]));
+
+    let rawStars = 0;
+    let rawGld = 0;
+    const breakdown = [];
+
+    for (const chatId of uniqueIds) {
+      const cat = catalogMap.get(chatId);
+      const lnk = linkedMap.get(chatId);
+      const baseStars = cat ? Number(cat.price_stars ?? 50) : 50;
+      const baseGld = cat ? Number(cat.price_gld ?? 150) : 150;
+
+      const chStars = Math.max(1, Math.round(baseStars * factor * (1 - totalDiscount)));
+      const chGld = Math.max(1, Math.round(baseGld * factor * (1 - totalDiscount)));
+      const label =
+        cat?.channel_title ||
+        cat?.channel_username ||
+        lnk?.channel_title ||
+        lnk?.channel_username ||
+        `Canal ${chatId}`;
+
+      rawStars += chStars;
+      rawGld += chGld;
+      breakdown.push({ chatId, label, stars: chStars, gld: chGld });
+    }
+
+    const pinStars = withPin ? Number(pkg.pinExtraStars ?? 0) : 0;
+    const pinGld = withPin ? Number(pkg.pinExtraGld ?? 0) : 0;
+
+    return {
+      pkg,
+      hours: hrs,
+      totalStars: rawStars + pinStars,
+      totalGld: rawGld + pinGld,
+      discountPct: Math.round(totalDiscount * 100),
+      breakdown,
+    };
+  }
+
+  window.calcularPrecioMultiCanalMiniApp = calcularPrecioMultiCanalMiniApp;
+})();
+</script>
+<script>
+(function () {
+  let catalogCache = [];
+
+  function getSelectedChatIds() {
+    return Array.from(document.querySelectorAll('#lg-sponsor-catalog-list input[type="checkbox"]:checked'))
+      .map((el) => Number(el.value))
+      .filter(Number.isFinite);
+  }
+
+  function renderQuote() {
+    const quoteEl = document.getElementById("lg-sponsor-quote");
+    if (!quoteEl) return;
+
+    const selectedChatIds = getSelectedChatIds();
+    const pkgCode = document.getElementById("lg-sponsor-pkg")?.value || "24h";
+    const withPin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
+
+    if (!selectedChatIds.length) {
+      quoteEl.textContent = "Selecciona al menos un canal del catálogo.";
+      return;
+    }
+
+    const linked = Array.isArray(window.bootstrapState?.linked_channels)
+      ? window.bootstrapState.linked_channels
+      : [];
+
+    const quote = window.calcularPrecioMultiCanalMiniApp({
+      selectedChatIds,
+      catalogChannels: catalogCache,
+      userLinkedChannels: linked,
+      pkgCode,
+      withPin,
+    });
+
+    const lines = quote.breakdown.map((b) => `${b.label}: ⭐ ${b.stars} / 🪙 ${b.gld}`).join(" · ");
+    quoteEl.innerHTML = `
+      <strong>Total: ⭐ ${quote.totalStars} · 🪙 ${quote.totalGld}</strong>
+      ${quote.discountPct ? `<span>(-${quote.discountPct}% dto.)</span>` : ""}
+      <div class="dim-note">${lines}</div>
+    `;
+  }
+
+  async function loadSponsorCatalog() {
+    const listEl = document.getElementById("lg-sponsor-catalog-list");
+    if (!listEl || typeof window.apiCall !== "function") return;
+
+    const res = await window.apiCall("sponsor_catalog", {}).catch(() => null);
+    catalogCache = Array.isArray(res?.channels) ? res.channels : [];
+
+    if (!catalogCache.length) {
+      listEl.innerHTML = '<p class="dim-note">No hay canales activos en el catálogo.</p>';
+      return;
+    }
+
+    listEl.innerHTML = catalogCache
+      .map((ch) => {
+        const title = ch.channel_title || ch.channel_username || `Canal ${ch.chat_id}`;
+        return `
+          <label class="lg-catalog-item">
+            <input type="checkbox" value="${Number(ch.chat_id)}" />
+            <span>${title}</span>
+            <small>⭐ ${Number(ch.price_stars ?? 50)} · 🪙 ${Number(ch.price_gld ?? 150)}</small>
+          </label>
+        `;
+      })
+      .join("");
+
+    renderQuote();
+  }
+
+  async function submitOrder(paymentMethod) {
+    const targetChatIds = getSelectedChatIds();
+    if (!targetChatIds.length) return;
+
+    const payload = {
+      target_type: "channel",
+      target_chat_ids: targetChatIds,
+      pkg_code: document.getElementById("lg-sponsor-pkg")?.value || "24h",
+      with_pin: Boolean(document.getElementById("lg-sponsor-pin")?.checked),
+      payment_method: paymentMethod,
+      channel_ref: document.getElementById("lg-sponsor-target")?.value?.trim() || null,
+    };
+
+    const res = await window.apiCall("create_sponsor_order", payload);
+    if (paymentMethod === "stars" && res?.invoice_url && window.Telegram?.WebApp?.openInvoice) {
+      window.Telegram.WebApp.openInvoice(res.invoice_url, (status) => {
+        if (status === "paid") {
+          window.dispatchEvent(new CustomEvent("lg:stars-paid", { detail: res }));
+        }
+      });
+    } else {
+      window.dispatchEvent(new CustomEvent("lg:bootstrap-ready", { detail: res }));
+    }
+  }
+
+  document.addEventListener("change", (e) => {
+    if (e.target.closest("#lg-sponsor-builder")) renderQuote();
+  });
+  document.getElementById("lg-sponsor-pay-stars")?.addEventListener("click", () => submitOrder("stars"));
+  document.getElementById("lg-sponsor-pay-gld")?.addEventListener("click", () => submitOrder("gld"));
+  window.addEventListener("DOMContentLoaded", loadSponsorCatalog);
 })();
 </script>
 
