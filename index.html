@@ -6107,118 +6107,214 @@ function renderUserProfileCard() {
       });
 
       function renderFavoritesList() {
-        const $list = $("#fav-results");
-        const q = String($("#fav-search").val() || "").trim().toLowerCase();
+  const $list = $("#fav-results");
+  const q = String($("#fav-search").val() || "").trim().toLowerCase();
 
-        const filtered = cachedFavorites.filter((ch) => {
-          if (!q) return true;
-          const hay = `${ch.title} ${ch.usernameClean} ${ch.category} ${ch.description}`.toLowerCase();
-          return hay.includes(q);
-        });
+  const sourceList = Array.isArray(window.cachedFavorites)
+    ? window.cachedFavorites
+    : Array.isArray(cachedFavorites)
+      ? cachedFavorites
+      : [];
 
-        if (!filtered.length) {
-          $list.html(
-            '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
-          );
-          return;
-        }
+  cachedFavorites = sourceList;
+  window.cachedFavorites = sourceList;
 
-        $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
-      }
+  const filtered = sourceList.filter((ch) => {
+    if (!q) return true;
+    const hay = [
+      ch?.title,
+      ch?.usernameClean,
+      ch?.username,
+      ch?.ref,
+      ch?.category,
+      ch?.description,
+    ]
+      .filter(Boolean)
+      .join(" ")
+      .toLowerCase();
+    return hay.includes(q);
+  });
+
+  if (!filtered.length) {
+    $list.html(
+      '<p class="dim-note">No tienes canales favoritos guardados todavía (o no coinciden con el filtro).</p>'
+    );
+  } else {
+    $list.html(
+      filtered
+        .map((item, i) => renderChannelCard2Col({ ...item, is_favorite: true }, i))
+        .join("")
+    );
+  }
+
+  if (typeof window.LG_RENDER_FAV_QUOTA === "function") {
+    window.LG_RENDER_FAV_QUOTA({
+      detail: { favorites: sourceList, count: sourceList.length },
+    });
+  }
+}
 
       async function loadFavorites() {
-        const $list = $("#fav-results");
-        $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
+  const $list = $("#fav-results");
+  $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
 
-        try {
-          const res = await apiCall("list_favorites", {});
-          const rawList = Array.isArray(res.items)
-            ? res.items
-            : Array.isArray(res.favorites)
-              ? res.favorites
-              : Array.isArray(res.channels)
-                ? res.channels
-                : [];
+  try {
+    const res = await apiCall("list_favorites", {});
+    const rawList = Array.isArray(res?.items)
+      ? res.items
+      : Array.isArray(res?.favorites)
+        ? res.favorites
+        : Array.isArray(res?.channels)
+          ? res.channels
+          : [];
 
-          cachedFavorites = rawList.map((item) => {
-            const norm = normalizeChannel(item);
-            norm.is_favorite = true;
-            return norm;
-          });
+    const normalizedList = rawList.map((item) => {
+      const norm =
+        typeof normalizeChannel === "function"
+          ? normalizeChannel(item)
+          : typeof normalizeChannelRecord === "function"
+            ? normalizeChannelRecord(item)
+            : { ...item };
+      norm.is_favorite = true;
+      return norm;
+    });
 
-          favoriteIds = new Set(
-            cachedFavorites.map((c) => String(c.submissionId)).filter(Boolean)
-          );
+    cachedFavorites = normalizedList;
+    window.cachedFavorites = normalizedList;
 
-          renderFavoritesList();
-        } catch (err) {
-          $list.html(
-            `<p class="dim-note">Error cargando favoritos: ${escapeText(err.message)}</p>`
-          );
-        }
-      }
+    if (window.bootstrapState && typeof window.bootstrapState === "object") {
+      window.bootstrapState.favorites = normalizedList;
+    }
+
+    favoriteIds = new Set(
+      normalizedList
+        .map((c) => String(c?.submissionId ?? c?.submission_id ?? c?.id ?? "").trim())
+        .filter(Boolean)
+    );
+
+    renderFavoritesList();
+
+    window.dispatchEvent(
+      new CustomEvent("lg:favorites-updated", {
+        detail: {
+          favorites: normalizedList,
+          count: normalizedList.length,
+          source: "loadFavorites",
+        },
+      })
+    );
+
+    if (typeof window.LG_RENDER_FAV_QUOTA === "function") {
+      window.LG_RENDER_FAV_QUOTA({
+        detail: { favorites: normalizedList, count: normalizedList.length },
+      });
+    }
+  } catch (err) {
+    $list.html(
+      `<p class="dim-note">Error cargando favoritos: ${escapeText(err?.message || String(err))}</p>`
+    );
+  }
+}
 
       async function toggleFavorite(submissionId) {
-        const cleanId = Number(submissionId);
-        if (!Number.isFinite(cleanId) || cleanId <= 0) {
-          toast("Canal no válido para favoritos", "err");
-          return;
-        }
+  const cleanId = Number(submissionId);
+  if (!Number.isFinite(cleanId) || cleanId <= 0) {
+    toast("Canal no válido para favoritos", "err");
+    return;
+  }
 
-        try {
-          const res = await apiCall("toggle_favorite", { submission_id: cleanId });
-          const isFav = Boolean(res.is_favorite ?? res.favorited);
+  try {
+    const res = await apiCall("toggle_favorite", { submission_id: cleanId });
+    const isFav = Boolean(res?.is_favorite ?? res?.favorited);
 
-          if (isFav) {
-            favoriteIds.add(String(cleanId));
-            toast("Añadido a favoritos", "ok");
-          } else {
-            favoriteIds.delete(String(cleanId));
-            cachedFavorites = cachedFavorites.filter(
-              (c) => String(c.submissionId) !== String(cleanId)
-            );
-            toast("Eliminado de favoritos", "info");
-          }
+    const currentList = Array.isArray(window.cachedFavorites)
+      ? [...window.cachedFavorites]
+      : Array.isArray(cachedFavorites)
+        ? [...cachedFavorites]
+        : [];
 
-          if ($("#pane-favorites").hasClass("active")) {
-            await loadFavorites();
-          } else {
-            renderFavoritesList();
-          }
+    let nextList = currentList;
 
-          if ($("#pane-directory").hasClass("active")) {
-            await loadDirectory({ keepPage: true });
-          }
-        } catch (err) {
-          toast(err.message, "err");
-        }
+    if (isFav) {
+      favoriteIds.add(String(cleanId));
+      const exists = currentList.some(
+        (c) => String(c?.submissionId ?? c?.submission_id ?? c?.id ?? "") === String(cleanId)
+      );
+      if (!exists) {
+        const fromDir = Array.isArray(window.directoryChannels)
+          ? window.directoryChannels.find(
+              (c) => String(c?.submissionId ?? c?.submission_id ?? c?.id ?? "") === String(cleanId)
+            )
+          : null;
+        nextList = [
+          ...currentList,
+          fromDir || { id: cleanId, submission_id: cleanId, submissionId: cleanId, is_favorite: true },
+        ];
       }
+      toast("Añadido a favoritos", "ok");
+    } else {
+      favoriteIds.delete(String(cleanId));
+      nextList = currentList.filter(
+        (c) => String(c?.submissionId ?? c?.submission_id ?? c?.id ?? "") !== String(cleanId)
+      );
+      toast("Eliminado de favoritos", "info");
+    }
 
-      $("#btn-refresh-favs").on("click", loadFavorites);
-      $("#fav-search").on("input", renderFavoritesList);
-      $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", function () {
-        toggleFavorite($(this).data("id"));
-      });
+    cachedFavorites = nextList;
+    window.cachedFavorites = nextList;
+    if (window.bootstrapState && typeof window.bootstrapState === "object") {
+      window.bootstrapState.favorites = nextList;
+    }
 
-      $("#form-submit-channel").on("submit", async function (e) {
-        e.preventDefault();
-        const $btn = $("#btn-submit-channel").prop("disabled", true);
-        try {
-          await apiCall("miniapp_submit_channel", {
-            channel_ref: ($("#sub-ref").val() || "").trim(),
-            category: $("#sub-cat").val(),
-            description: ($("#sub-desc").val() || "").trim(),
-          });
-          toast("Canal enviado a validación", "ok");
-          this.reset();
-          await syncAll();
-        } catch (err) {
-          toast(err.message, "err");
-        } finally {
-          $btn.prop("disabled", false);
-        }
-      });
+    if ($("#pane-favorites").hasClass("active")) {
+      await loadFavorites();
+    } else {
+      renderFavoritesList();
+    }
 
+    const finalList = Array.isArray(window.cachedFavorites) ? window.cachedFavorites : nextList;
+    window.dispatchEvent(
+      new CustomEvent("lg:favorites-updated", {
+        detail: { favorites: finalList, count: finalList.length, source: "toggleFavorite" },
+      })
+    );
+    if (typeof window.LG_RENDER_FAV_QUOTA === "function") {
+      window.LG_RENDER_FAV_QUOTA({ detail: { favorites: finalList, count: finalList.length } });
+    }
+
+    if ($("#pane-directory").hasClass("active")) {
+      await loadDirectory({ keepPage: true });
+    }
+  } catch (err) {
+    toast(err.message, "err");
+  }
+}
+
+$("#btn-refresh-favs").on("click", loadFavorites);
+$("#fav-search").on("input", renderFavoritesList);
+$("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", function () {
+  toggleFavorite($(this).data("id"));
+});
+
+$("#form-submit-channel").on("submit", async function (e) {
+  e.preventDefault();
+  const $btn = $("#btn-submit-channel").prop("disabled", true);
+  try {
+    await apiCall("miniapp_submit_channel", {
+      channel_ref: ($("#sub-ref").val() || "").trim(),
+      category: $("#sub-cat").val(),
+      description: ($("#sub-desc").val() || "").trim(),
+    });
+    toast("Canal enviado a validación", "ok");
+    this.reset();
+    await syncAll();
+  } catch (err) {
+    toast(err.message, "err");
+  } finally {
+    $btn.prop("disabled", false);
+  }
+});
+            
       (() => {
   const LOOP_API = {
     save: "save_post",
@@ -9590,11 +9686,12 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   <script>
 (function () {
-  if (window.__LG_FAV_QUOTA_V2__) return;
-  window.__LG_FAV_QUOTA_V2__ = true;
+  if (window.__LG_FAV_QUOTA_V3__) return;
+  window.__LG_FAV_QUOTA_V3__ = true;
 
   const CACHE_KEY = "lg_favorites_limit_v1";
-  const FREE_LIMIT = 1;
+  const FREE_LIMIT = 5;
+  let lastKnownCount = 0;
 
   function detectProPlan() {
     const bs = window.bootstrapState || {};
@@ -9611,7 +9708,25 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     );
   }
 
-  function readFavoritesCount() {
+  function extractList(src) {
+    if (Array.isArray(src)) return src;
+    if (Array.isArray(src?.items)) return src.items;
+    if (Array.isArray(src?.favorites)) return src.favorites;
+    if (Array.isArray(src?.data?.favorites)) return src.data.favorites;
+    return null;
+  }
+
+  function readFavoritesCount(eventDetail) {
+    const detailList = extractList(eventDetail);
+    if (detailList) {
+      lastKnownCount = detailList.length;
+      return lastKnownCount;
+    }
+    if (typeof eventDetail?.count === "number" && Number.isFinite(eventDetail.count)) {
+      lastKnownCount = Math.max(0, eventDetail.count);
+      return lastKnownCount;
+    }
+
     const sources = [
       window.cachedFavorites,
       window.favoritesCache,
@@ -9624,23 +9739,48 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     ];
 
     for (const src of sources) {
-      if (Array.isArray(src)) return src.length;
-      if (src && Array.isArray(src.items)) return src.items.length;
-      if (src && Array.isArray(src.favorites)) return src.favorites.length;
-      if (typeof src?.count === "number") return src.count;
+      const list = extractList(src);
+      if (list) {
+        lastKnownCount = list.length;
+        return lastKnownCount;
+      }
+      if (typeof src?.count === "number" && Number.isFinite(src.count)) {
+        lastKnownCount = Math.max(0, src.count);
+        return lastKnownCount;
+      }
     }
 
     const pane = document.getElementById("pane-favorites");
-    if (!pane) return 0;
+    if (!pane) return lastKnownCount;
 
-    const cards = pane.querySelectorAll(
+    const nodes = pane.querySelectorAll(
       "[data-fav-id], [data-favorite-id], [data-channel-id], [data-channel], .fav-item, .favorite-card"
     );
-    if (cards.length) return cards.length;
+    if (nodes.length > 0) {
+      const uniqueIds = new Set();
+      nodes.forEach((el, idx) => {
+        if (el.closest("#lg-fav-quota-bar") || el.classList.contains("lg-empty")) return;
+        const id =
+          el.dataset.favId ||
+          el.dataset.favoriteId ||
+          el.dataset.channelId ||
+          el.dataset.channel ||
+          el.dataset.key ||
+          `node_${idx}`;
+        uniqueIds.add(String(id));
+      });
+      if (uniqueIds.size > 0) {
+        lastKnownCount = uniqueIds.size;
+        return lastKnownCount;
+      }
+    }
 
-    return Array.from(pane.querySelectorAll("article, li, [role='listitem']")).filter(
-      (el) => !el.closest("#lg-fav-quota-bar") && !el.classList.contains("lg-empty")
-    ).length;
+    if (pane.querySelector(".lg-empty, .empty-state")) {
+      lastKnownCount = 0;
+      return 0;
+    }
+
+    return lastKnownCount;
   }
 
   function readFavoritesLimit(isPro) {
@@ -9663,7 +9803,6 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       }
     }
 
-    // En PRO sin límite explícito, no reutilizar el tope 5 del plan gratis
     if (isPro) return null;
 
     try {
@@ -9674,14 +9813,14 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     return FREE_LIMIT;
   }
 
-  function renderFavQuota() {
+  function renderFavQuota(ev) {
     const bar = document.getElementById("lg-fav-quota-bar");
     const textEl = document.getElementById("lg-fav-quota-text");
     const fillEl = document.getElementById("lg-fav-quota-fill");
     if (!bar || !textEl) return;
 
     const isPro = detectProPlan();
-    const count = Math.max(0, readFavoritesCount());
+    const count = Math.max(0, readFavoritesCount(ev?.detail));
     const limit = readFavoritesLimit(isPro);
 
     if (!limit) {
@@ -9719,17 +9858,18 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   ["toggle_favorite", "list_favorites"].forEach((fnName) => {
     const orig = window[fnName];
-    if (typeof orig === "function" && !orig.__lgQuotaWrappedV2) {
+    if (typeof orig === "function" && !orig.__lgQuotaWrappedV3) {
       const wrapped = async function (...args) {
         const res = await orig.apply(this, args);
-        const list = Array.isArray(res) ? res : res?.favorites || res?.items;
+        const list = extractList(res);
         if (Array.isArray(list)) {
           window.cachedFavorites = list;
+          lastKnownCount = list.length;
         }
-        queueMicrotask(renderFavQuota);
+        queueMicrotask(() => renderFavQuota({ detail: res }));
         return res;
       };
-      wrapped.__lgQuotaWrappedV2 = true;
+      wrapped.__lgQuotaWrappedV3 = true;
       window[fnName] = wrapped;
     }
   });
@@ -9749,7 +9889,192 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   renderFavQuota();
   window.LG_RENDER_FAV_QUOTA = renderFavQuota;
 })();
+
 </script>
+  <script>
+(function () {
+  if (window.__LG_FAV_TOGGLE_WIRED__) return;
+  window.__LG_FAV_TOGGLE_WIRED__ = true;
+
+  function extractFavoritesArray(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (Array.isArray(raw?.favorites)) return raw.favorites;
+    if (Array.isArray(raw?.items)) return raw.items;
+    if (Array.isArray(raw?.data?.favorites)) return raw.data.favorites;
+    return null;
+  }
+
+  function getChannelId(btn, extra = {}) {
+    return String(
+      extra.channelId ??
+        extra.submissionId ??
+        extra.id ??
+        btn?.dataset?.favId ??
+        btn?.dataset?.favoriteId ??
+        btn?.dataset?.channelId ??
+        btn?.dataset?.channel ??
+        ""
+    ).trim();
+  }
+
+  function applyOptimisticCache(id, isFav, meta = {}) {
+    const current = Array.isArray(window.cachedFavorites) ? [...window.cachedFavorites] : [];
+    if (!id) return current;
+
+    const matchIdx = current.findIndex((item) => {
+      const itemIds = [
+        item?.id,
+        item?.submission_id,
+        item?.submissionId,
+        item?.channel_id,
+        item?.channelId,
+        item?.chat_id,
+        item?.channel_ref,
+        item?.ref,
+      ]
+        .filter((v) => v !== undefined && v !== null && v !== "")
+        .map(String);
+      return itemIds.includes(String(id));
+    });
+
+    if (isFav) {
+      const entry = matchIdx >= 0 ? { ...current[matchIdx] } : { id, channel_id: id };
+      entry.is_favorite = true;
+      if (meta.title) entry.title = meta.title;
+      if (meta.ref) entry.channel_ref = meta.ref;
+      if (matchIdx >= 0) current[matchIdx] = entry;
+      else current.push(entry);
+    } else if (matchIdx >= 0) {
+      current.splice(matchIdx, 1);
+    }
+
+    return current;
+  }
+
+  function syncFavoritesCache(nextSource, fallbackMeta = {}) {
+    const extracted = extractFavoritesArray(nextSource);
+    let list;
+
+    if (extracted) {
+      list = extracted;
+    } else if (typeof nextSource?.is_favorite === "boolean" && fallbackMeta.id) {
+      list = applyOptimisticCache(fallbackMeta.id, nextSource.is_favorite, fallbackMeta);
+    } else if (Array.isArray(window.cachedFavorites)) {
+      list = window.cachedFavorites;
+    } else {
+      list = [];
+    }
+
+    window.cachedFavorites = list;
+    if (window.bootstrapState && typeof window.bootstrapState === "object") {
+      window.bootstrapState.favorites = list;
+    }
+
+    window.dispatchEvent(
+      new CustomEvent("lg:favorites-updated", {
+        detail: {
+          favorites: list,
+          count: list.length,
+          source: fallbackMeta.source || "toggle",
+        },
+      })
+    );
+
+    if (typeof window.LG_RENDER_FAV_QUOTA === "function") {
+      window.LG_RENDER_FAV_QUOTA({ detail: { favorites: list, count: list.length } });
+    }
+
+    return list;
+  }
+
+  window.LG_SYNC_FAVORITES_CACHE = syncFavoritesCache;
+
+  // 1. Envolver window.toggle_favorite si existe
+  if (typeof window.toggle_favorite === "function" && !window.toggle_favorite.__lgFavWired) {
+    const origToggle = window.toggle_favorite;
+    const wrappedToggle = async function (payloadOrId, ...rest) {
+      const id =
+        typeof payloadOrId === "object"
+          ? getChannelId(null, payloadOrId)
+          : String(payloadOrId ?? "").trim();
+
+      const res = await origToggle.apply(this, [payloadOrId, ...rest]);
+      syncFavoritesCache(res, { id, source: "fn:toggle_favorite" });
+      return res;
+    };
+    wrappedToggle.__lgFavWired = true;
+    window.toggle_favorite = wrappedToggle;
+  }
+
+  // 2. Delegado para botones [data-toggle-fav], .btn-toggle-fav
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-toggle-fav], .btn-toggle-fav");
+    if (!btn || btn.dataset.favBusy === "1") return;
+
+    const id = getChannelId(btn);
+    if (!id) return;
+
+    const wasFav = btn.dataset.isFav === "1" || btn.classList.contains("is-fav");
+    const nextFav = !wasFav;
+
+    // Estado visual inmediato (optimista) en el botón
+    btn.dataset.isFav = nextFav ? "1" : "0";
+    btn.classList.toggle("is-fav", nextFav);
+
+    const meta = {
+      id,
+      title: btn.dataset.title || btn.dataset.channelTitle || "",
+      ref: btn.dataset.ref || btn.dataset.channelRef || "",
+      source: "dom:toggle",
+    };
+
+    // Si tu app ya tiene un handler propio inline que llama a apiCall, solo sincronizamos tras un tick
+    if (btn.dataset.handledByApp === "1") {
+      setTimeout(() => syncFavoritesCache(null, meta), 120);
+      return;
+    }
+
+    if (typeof window.apiCall !== "function") {
+      syncFavoritesCache({ is_favorite: nextFav }, meta);
+      return;
+    }
+
+    btn.dataset.favBusy = "1";
+    try {
+      const numericId = Number(id);
+      const body = Number.isFinite(numericId) && numericId > 0
+        ? { submission_id: numericId, channel_id: numericId, favorite: nextFav }
+        : { channel_ref: id, favorite: nextFav };
+
+      const res = await window.apiCall("toggle_favorite", body);
+
+      // Si el backend no devuelve el array completo, refrescamos lista si existe list_favorites
+      let nextData = res;
+      if (!extractFavoritesArray(res) && typeof window.apiCall === "function" && res?.ok !== false) {
+        const refreshed = await window.apiCall("list_favorites", {}).catch(() => null);
+        if (extractFavoritesArray(refreshed)) {
+          nextData = refreshed;
+        }
+      }
+
+      const finalFav =
+        typeof nextData?.is_favorite === "boolean" ? nextData.is_favorite : nextFav;
+      btn.dataset.isFav = finalFav ? "1" : "0";
+      btn.classList.toggle("is-fav", finalFav);
+
+      syncFavoritesCache(nextData, { ...meta, is_favorite: finalFav });
+    } catch (err) {
+      // Revertir estado visual si falla la petición
+      btn.dataset.isFav = wasFav ? "1" : "0";
+      btn.classList.toggle("is-fav", wasFav);
+      console.error("[favorites] error en toggle:", err);
+    } finally {
+      btn.dataset.favBusy = "0";
+    }
+  });
+})();
+</script>
+
 <script>
 (function () {
   const DEFAULT_PACKAGES = {
