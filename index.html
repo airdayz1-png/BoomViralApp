@@ -3177,11 +3177,10 @@ body.is-plan-pro [data-only-free],
         <div class="card-head">
           <div class="card-heading">⚡ Núcleo</div>
           <div class="core-head-actions">
-            
-            <label class="theme-switch" title="Cambiar fondo (#333333 / oscuro)">
-              <input id="theme-toggle-input" type="checkbox" />
-              <span class="theme-slider"></span>
-            </label>
+            <button type="button" id="lg-notif-bell" class="lg-notif-bell" aria-label="Notificaciones" aria-live="polite">
+  <span class="lg-bell-icon" aria-hidden="true">🔔</span>
+  <span id="lg-notif-badge" class="lg-notif-badge" hidden>0</span>
+</button>
 
             <!-- Botón del carrito en el HUD / cabecera -->
 <button
@@ -3193,6 +3192,11 @@ body.is-plan-pro [data-only-free],
 >
   🛒 <span id="cart-badge-count" class="lg-cart-badge" style="display:none;">0</span>
 </button>
+
+            <label class="theme-switch" title="Cambiar fondo (#333333 / oscuro)">
+              <input id="theme-toggle-input" type="checkbox" />
+              <span class="theme-slider"></span>
+            </label>
 
             <button id="btn-sync" type="button" class="cyber-btn cyber-btn-ghost">↻ SYNC</button>
           </div>
@@ -3582,13 +3586,8 @@ body.is-plan-pro [data-only-free],
     </section>
 
     <!-- 5. POST LOOP -->
-
-    <button type="button" id="lg-notif-bell" class="lg-notif-bell" aria-label="Notificaciones" aria-live="polite">
-  <span class="lg-bell-icon" aria-hidden="true">🔔</span>
-  <span id="lg-notif-badge" class="lg-notif-badge" hidden>0</span>
-</button>
     
-    <section class="lg-lists-wrap">
+    <section id="pane-postloop" class="view-pane lg-lists-wrap">
   <div id="lg-notifications-box" class="lg-list-card"></div>
   <div id="lg-history-box" class="lg-list-card"></div>
 </section>
