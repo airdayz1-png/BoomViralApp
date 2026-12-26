@@ -5869,7 +5869,7 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         }
 
         const maxPosts = limits.max_posts ?? bootstrapState.max_posts ?? user.max_posts ?? 1;
-        const maxChannels = limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 2;
+        const maxChannels = limits.max_channels ?? bootstrapState.max_channels ?? user.max_channels ?? 1;
 
         const postsList = Array.isArray(bootstrapState.posts)
           ? bootstrapState.posts
@@ -9458,20 +9458,50 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   const CACHE_KEY = "lg_favorites_limit_v1";
 
   function readFavoritesCount() {
-    const sources = [
-      window.cachedFavorites,
-      window.favoritesCache,
-      window.bootstrapState?.favorites,
-      window.bootstrapState?.user?.favorites,
-    ];
-    for (const src of sources) {
-      if (Array.isArray(src)) return src.length;
-      if (src && Array.isArray(src.items)) return src.items.length;
-      if (typeof src?.count === "number") return src.count;
-    }
-    const rendered = document.querySelectorAll("#pane-favorites [data-fav-id], #pane-favorites .fav-item").length;
-    return rendered;
+  const candidates = [
+    window.cachedFavorites,
+    window.favoritesCache,
+    window.favItems,
+    window.myFavorites,
+    window.state?.favorites,
+    window.appState?.favorites,
+    window.bootstrapState?.favorites,
+    window.bootstrapState?.user?.favorites,
+    window.bootstrapState?.data?.favorites,
+  ];
+
+  for (const src of candidates) {
+    if (Array.isArray(src)) return src.length;
+    if (src && Array.isArray(src.items)) return src.items.length;
+    if (src && Array.isArray(src.favorites)) return src.favorites.length;
+    if (typeof src?.count === "number") return src.count;
+    if (typeof src?.total === "number") return src.total;
   }
+
+  // Fallback en localStorage por si el caché de favoritos está ahí
+  for (const k of Object.keys(localStorage)) {
+    if (!/fav/i.test(k) || /limit|quota/i.test(k)) continue;
+    try {
+      const parsed = JSON.parse(localStorage.getItem(k) || "null");
+      if (Array.isArray(parsed)) return parsed.length;
+      if (Array.isArray(parsed?.items)) return parsed.items.length;
+      if (Array.isArray(parsed?.favorites)) return parsed.favorites.length;
+    } catch (_) {}
+  }
+
+  // Fallback DOM: excluye vacíos y barras de cuota
+  const pane = document.getElementById("pane-favorites");
+  if (!pane) return 0;
+
+  const explicit = pane.querySelectorAll(
+    "[data-fav-id], [data-favorite-id], [data-channel-id], .fav-item, .favorite-card"
+  );
+  if (explicit.length) return explicit.length;
+
+  return Array.from(pane.querySelectorAll("article, [role='listitem'], li")).filter(
+    (el) => !el.closest("#lg-fav-quota-bar") && !el.classList.contains("lg-empty")
+  ).length;
+}
 
   function readFavoritesLimit() {
     const bs = window.bootstrapState || {};
