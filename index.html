@@ -3232,9 +3232,7 @@ body.is-plan-pro [data-only-free],
           </div>
           <div class="hud-cell">
             <div class="hud-label">Posts LOOP</div>
-            <!-- Ejemplo de contenedor donde pintar el contador -->
-<div id="fav-counter-wrap"></div>
-
+            <div id="hud-posts" class="hud-value cyan">0 / 1</div>
           </div>
           <div class="hud-cell">
             <div class="hud-label">Canales vinculados</div>
@@ -5957,12 +5955,6 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         searchDebounce = setTimeout(loadDirectory, 250);
       });
 
-      window.lgFavQuota.set({
-  plan: userPlan, // "free" | "pro" | "vip"
-  proLimit: 50,   // En vez de null/Infinity -> mostrará N/50 en Pro
-  ids: Array.from(favoriteIds),
-});
-
       function renderFavoritesList() {
         const $list = $("#fav-results");
         const q = String($("#fav-search").val() || "").trim().toLowerCase();
@@ -5983,284 +5975,98 @@ for (const ch of Array.isArray(dirAllItems) ? dirAllItems : []) {
         $list.html(filtered.map((item, i) => renderChannelCard2Col(item, i)).join(""));
       }
 
-      let favLoadSeq = 0;
-const favoriteToggleInFlight = new Set();
+      async function loadFavorites() {
+        const $list = $("#fav-results");
+        $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
 
-function extractFavoritesPlan(res) {
-  const rawPlan =
-    res?.plan ||
-    res?.user_plan ||
-    res?.tier ||
-    res?.subscription?.plan ||
-    window.lgUserPlan ||
-    window.currentPlan ||
-    "free";
+        try {
+          const res = await apiCall("list_favorites", {});
+          const rawList = Array.isArray(res.items)
+            ? res.items
+            : Array.isArray(res.favorites)
+              ? res.favorites
+              : Array.isArray(res.channels)
+                ? res.channels
+                : [];
 
-  const normalized = String(rawPlan).toLowerCase();
-  return normalized === "pro" || normalized === "vip" ? "pro" : "free";
-}
+          cachedFavorites = rawList.map((item) => {
+            const norm = normalizeChannel(item);
+            norm.is_favorite = true;
+            return norm;
+          });
 
-function extractFavoriteId(norm, rawItem) {
-  return String(
-    norm?.submissionId ??
-      norm?.id ??
-      rawItem?.submission_id ??
-      rawItem?.channel_id ??
-      rawItem?.id ??
-      ""
-  ).trim();
-}
+          favoriteIds = new Set(
+            cachedFavorites.map((c) => String(c.submissionId)).filter(Boolean)
+          );
 
-function findChannelInMemory(idStr) {
-  const pools = [
-    Array.isArray(cachedFavorites) ? cachedFavorites : [],
-    Array.isArray(window.cachedDirectory) ? window.cachedDirectory : [],
-    Array.isArray(window.cachedFeatured) ? window.cachedFeatured : [],
-  ];
-
-  for (const pool of pools) {
-    const found = pool.find(
-      (c) => String(c?.submissionId ?? c?.id ?? "") === idStr
-    );
-    if (found) return found;
-  }
-  return null;
-}
-
-function isQuotaError(err, res) {
-  const code = String(err?.code || err?.error || res?.code || res?.error || "").toLowerCase();
-  const msg = String(err?.message || res?.message || "").toLowerCase();
-  const status = Number(err?.status || res?.status || 0);
-  return (
-    status === 402 ||
-    code.includes("limit") ||
-    code.includes("quota") ||
-    msg.includes("límite") ||
-    msg.includes("limite") ||
-    msg.includes("quota")
-  );
-}
-
-async function loadFavorites(options = {}) {
-  const { silent = false } = options && typeof options === "object" ? options : {};
-  const seq = ++favLoadSeq;
-  const $list = $("#fav-results");
-
-  if (!Array.isArray(cachedFavorites)) cachedFavorites = [];
-
-  if (!silent || !cachedFavorites.length) {
-    $list.html('<p class="dim-note">Cargando canales favoritos...</p>');
-  }
-
-  try {
-    const res = await apiCall("list_favorites", {});
-    if (seq !== favLoadSeq) return;
-
-    const rawList = Array.isArray(res?.items)
-      ? res.items
-      : Array.isArray(res?.favorites)
-        ? res.favorites
-        : Array.isArray(res?.channels)
-          ? res.channels
-          : [];
-
-    const seenIds = new Set();
-    const nextFavorites = [];
-
-    for (const item of rawList) {
-      const norm = normalizeChannel(item) || {};
-      const id = extractFavoriteId(norm, item);
-
-      if (id && seenIds.has(id)) continue;
-      if (id) seenIds.add(id);
-
-      norm.submissionId = id || norm.submissionId;
-      norm.is_favorite = true;
-      nextFavorites.push(norm);
-    }
-
-    cachedFavorites = nextFavorites;
-    favoriteIds = seenIds;
-
-    if (window.lgFavQuota?.set) {
-      window.lgFavQuota.set({
-        plan: extractFavoritesPlan(res),
-        ids: Array.from(favoriteIds),
-        proLimit:
-          typeof res?.pro_limit === "number"
-            ? res.pro_limit
-            : typeof res?.limit === "number" && extractFavoritesPlan(res) === "pro"
-              ? res.limit
-              : undefined,
-      });
-    }
-
-    renderFavoritesList();
-  } catch (err) {
-    if (seq !== favLoadSeq) return;
-
-    const msg = escapeText(err?.message || "No se pudo conectar con el servidor.");
-
-    if (cachedFavorites.length > 0) {
-      renderFavoritesList();
-      $list.prepend(
-        `<div class="lg-inline-error" role="status">
-          <span>No se pudo actualizar favoritos: ${msg}</span>
-          <button type="button" class="lg-retry-favs-btn">Reintentar</button>
-        </div>`
-      );
-    } else {
-      $list.html(
-        `<div class="lg-inline-error">
-          <p class="dim-note">Error cargando favoritos: ${msg}</p>
-          <button type="button" class="lg-retry-favs-btn">Reintentar</button>
-        </div>`
-      );
-    }
-  }
-}
-
-async function toggleFavorite(submissionId) {
-  const cleanId = Number(submissionId);
-  if (!Number.isFinite(cleanId) || cleanId <= 0) {
-    toast("Canal no válido para favoritos", "err");
-    return;
-  }
-
-  const idStr = String(cleanId);
-  if (favoriteToggleInFlight.has(idStr)) return;
-
-  const alreadyFav = favoriteIds instanceof Set && favoriteIds.has(idStr);
-  if (!alreadyFav && window.lgFavQuota?.guardAdd) {
-    if (!window.lgFavQuota.guardAdd(idStr)) {
-      return;
-    }
-  }
-
-  favoriteToggleInFlight.add(idStr);
-  const $btns = $(`.btn-fav[data-id="${cleanId}"]`).prop("disabled", true);
-
-  try {
-    const res = await apiCall("toggle_favorite", { submission_id: cleanId });
-
-    if (isQuotaError(null, res)) {
-      if (window.lgFavQuota?.set && res?.plan) {
-        window.lgFavQuota.set({ plan: extractFavoritesPlan(res) });
-      }
-      document.dispatchEvent(
-        new CustomEvent("lg:favorites-limit-reached", {
-          detail: { itemId: idStr, response: res },
-        })
-      );
-      toast(res?.message || "Has alcanzado el límite de favoritos", "err");
-      return;
-    }
-
-    const isFav = Boolean(res?.is_favorite ?? res?.favorited);
-
-    if (isFav) {
-      favoriteIds.add(idStr);
-
-      const rawChannel = res?.channel || res?.item || findChannelInMemory(idStr);
-      if (rawChannel) {
-        const norm = normalizeChannel(rawChannel) || {};
-        norm.submissionId = idStr;
-        norm.is_favorite = true;
-        const idx = cachedFavorites.findIndex(
-          (c) => String(c?.submissionId ?? c?.id ?? "") === idStr
-        );
-        if (idx >= 0) {
-          cachedFavorites[idx] = norm;
-        } else {
-          cachedFavorites.unshift(norm);
+          renderFavoritesList();
+        } catch (err) {
+          $list.html(
+            `<p class="dim-note">Error cargando favoritos: ${escapeText(err.message)}</p>`
+          );
         }
       }
 
-      toast("Añadido a favoritos", "ok");
-    } else {
-      favoriteIds.delete(idStr);
-      cachedFavorites = cachedFavorites.filter(
-        (c) => String(c?.submissionId ?? c?.id ?? "") !== idStr
-      );
-      toast("Eliminado de favoritos", "info");
-    }
+      async function toggleFavorite(submissionId) {
+        const cleanId = Number(submissionId);
+        if (!Number.isFinite(cleanId) || cleanId <= 0) {
+          toast("Canal no válido para favoritos", "err");
+          return;
+        }
 
-    if (window.lgFavQuota?.sync) {
-      window.lgFavQuota.sync(Array.from(favoriteIds));
-    }
+        try {
+          const res = await apiCall("toggle_favorite", { submission_id: cleanId });
+          const isFav = Boolean(res.is_favorite ?? res.favorited);
 
-    if ($("#pane-favorites").hasClass("active")) {
-      renderFavoritesList();
-      await loadFavorites({ silent: true });
-    } else {
-      renderFavoritesList();
-    }
+          if (isFav) {
+            favoriteIds.add(String(cleanId));
+            toast("Añadido a favoritos", "ok");
+          } else {
+            favoriteIds.delete(String(cleanId));
+            cachedFavorites = cachedFavorites.filter(
+              (c) => String(c.submissionId) !== String(cleanId)
+            );
+            toast("Eliminado de favoritos", "info");
+          }
 
-    if ($("#pane-directory").hasClass("active") && typeof loadDirectory === "function") {
-      await loadDirectory({ keepPage: true });
-    }
-  } catch (err) {
-    if (isQuotaError(err, null)) {
-      document.dispatchEvent(
-        new CustomEvent("lg:favorites-limit-reached", {
-          detail: { itemId: idStr, error: err },
-        })
-      );
-    }
-    toast(err?.message || "No se pudo actualizar favoritos", "err");
-  } finally {
-    favoriteToggleInFlight.delete(idStr);
-    $btns.prop("disabled", false);
-  }
-}
+          if ($("#pane-favorites").hasClass("active")) {
+            await loadFavorites();
+          } else {
+            renderFavoritesList();
+          }
 
-$("#btn-refresh-favs").on("click", function () {
-  loadFavorites();
-});
+          if ($("#pane-directory").hasClass("active")) {
+            await loadDirectory({ keepPage: true });
+          }
+        } catch (err) {
+          toast(err.message, "err");
+        }
+      }
 
-$(document).on("click", ".lg-retry-favs-btn", function () {
-  loadFavorites();
-});
+      $("#btn-refresh-favs").on("click", loadFavorites);
+      $("#fav-search").on("input", renderFavoritesList);
+      $("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", function () {
+        toggleFavorite($(this).data("id"));
+      });
 
-$("#fav-search").on("input", renderFavoritesList);
-
-$("#dir-results, #featured-carousel, #fav-results").on("click", ".btn-fav", function (e) {
-  e.preventDefault();
-  toggleFavorite($(this).data("id"));
-});
-
-$("#form-submit-channel").on("submit", async function (e) {
-  e.preventDefault();
-  const $form = $(this);
-  const $btn = $("#btn-submit-channel").prop("disabled", true);
-
-  try {
-    const channelRef = String($("#sub-ref").val() || "").trim();
-    const category = $("#sub-cat").val();
-    const description = String($("#sub-desc").val() || "").trim();
-
-    if (!channelRef) {
-      toast("Indica el enlace o @usuario del canal", "err");
-      return;
-    }
-
-    await apiCall("miniapp_submit_channel", {
-      channel_ref: channelRef,
-      category,
-      description,
-    });
-
-    toast("Canal enviado a validación", "ok");
-    $form[0].reset();
-    if (typeof syncAll === "function") {
-      await syncAll();
-    }
-  } catch (err) {
-    toast(err?.message || "No se pudo enviar el canal", "err");
-  } finally {
-    $btn.prop("disabled", false);
-  }
-});
+      $("#form-submit-channel").on("submit", async function (e) {
+        e.preventDefault();
+        const $btn = $("#btn-submit-channel").prop("disabled", true);
+        try {
+          await apiCall("miniapp_submit_channel", {
+            channel_ref: ($("#sub-ref").val() || "").trim(),
+            category: $("#sub-cat").val(),
+            description: ($("#sub-desc").val() || "").trim(),
+          });
+          toast("Canal enviado a validación", "ok");
+          this.reset();
+          await syncAll();
+        } catch (err) {
+          toast(err.message, "err");
+        } finally {
+          $btn.prop("disabled", false);
+        }
+      });
 
       (() => {
   const LOOP_API = {
@@ -9467,153 +9273,6 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   }
 })();
 </script>
-  <script>
-    (function () {
-  const FREE_FAV_LIMIT = 5;
-
-  // Estado por defecto (puedes actualizarlo desde tu backend / Telegram WebApp / estado global)
-  const favQuotaState = {
-    plan: "free", // "free" | "pro" (o "vip")
-    proLimit: null, // null = ilimitado (∞), o un número si quieres tope en Pro
-    count: 0,
-    ids: new Set()
-  };
-
-  function getFavLimit(plan = favQuotaState.plan) {
-    const isPro = plan === "pro" || plan === "vip";
-    if (!isPro) return FREE_FAV_LIMIT;
-    return typeof favQuotaState.proLimit === "number" ? favQuotaState.proLimit : Infinity;
-  }
-
-  function isProPlan(plan = favQuotaState.plan) {
-    return plan === "pro" || plan === "vip";
-  }
-
-  function canAddFavorite(itemId) {
-    const idStr = String(itemId ?? "");
-    if (idStr && favQuotaState.ids.has(idStr)) {
-      return { allowed: true, reason: "already_saved" };
-    }
-    const limit = getFavLimit();
-    if (Number.isFinite(limit) && favQuotaState.count >= limit) {
-      return { allowed: false, reason: "limit_reached", limit };
-    }
-    return { allowed: true, reason: "ok" };
-  }
-
-  function renderFavCounter() {
-    const $wrap = $("#fav-counter-wrap");
-    if (!$wrap.length) return;
-
-    const pro = isProPlan();
-    const limit = getFavLimit();
-    const count = Math.max(0, Number(favQuotaState.count) || 0);
-    const limitLabel = Number.isFinite(limit) ? String(limit) : "∞";
-    const reached = Number.isFinite(limit) && count >= limit;
-
-    const badgeText = pro ? "PRO" : "GRATIS";
-    const statusText = reached
-      ? "Límite alcanzado"
-      : pro
-        ? "Favoritos ilimitados"
-        : `${Math.max(0, limit - count)} disponibles`;
-
-    $wrap.html(`
-      <div class="lg-fav-counter ${pro ? "is-pro" : "is-free"} ${reached ? "is-full" : ""}">
-        <span class="lg-fav-badge">${badgeText}</span>
-        <strong class="lg-fav-numbers">${count}/${limitLabel}</strong>
-        <span class="lg-fav-sub">${statusText}</span>
-        ${
-          !pro && reached
-            ? '<button type="button" class="lg-fav-upgrade-btn" id="lg-fav-upgrade">Pasar a Pro</button>'
-            : ""
-        }
-      </div>
-    `);
-  }
-
-  function setFavoritesQuota({ plan, count, ids, proLimit } = {}) {
-    if (plan) favQuotaState.plan = String(plan).toLowerCase();
-    if (typeof proLimit === "number" || proLimit === null) {
-      favQuotaState.proLimit = proLimit;
-    }
-    if (Array.isArray(ids)) {
-      favQuotaState.ids = new Set(ids.map(String));
-      favQuotaState.count = favQuotaState.ids.size;
-    }
-    if (typeof count === "number") {
-      favQuotaState.count = Math.max(0, count);
-    }
-    renderFavCounter();
-  }
-
-  // Llama a esto antes de guardar un favorito; devuelve true si puede añadirse
-  function guardAddFavorite(itemId) {
-    const check = canAddFavorite(itemId);
-    if (check.allowed) return true;
-
-    document.dispatchEvent(
-      new CustomEvent("lg:favorites-limit-reached", {
-        detail: {
-          plan: favQuotaState.plan,
-          count: favQuotaState.count,
-          limit: check.limit,
-          itemId: String(itemId ?? "")
-        }
-      })
-    );
-
-    if (window.Telegram?.WebApp?.showPopup) {
-      window.Telegram.WebApp.showPopup({
-        title: "Límite de favoritos",
-        message: `Has alcanzado el límite de ${check.limit} favoritos del plan Gratis. Pásate a Pro para guardar más.`,
-        buttons: [{ id: "close", type: "close" }]
-      });
-    }
-    return false;
-  }
-
-  function syncAfterFavoriteChange(idsOrCount) {
-    if (Array.isArray(idsOrCount)) {
-      favQuotaState.ids = new Set(idsOrCount.map(String));
-      favQuotaState.count = favQuotaState.ids.size;
-    } else if (typeof idsOrCount === "number") {
-      favQuotaState.count = Math.max(0, idsOrCount);
-    }
-    renderFavCounter();
-  }
-
-  // Botón de upgrade opcional
-  $(document).on("click", "#lg-fav-upgrade", function () {
-    document.dispatchEvent(
-      new CustomEvent("lg:open-pro-upgrade", {
-        detail: { source: "favorites_counter" }
-      })
-    );
-  });
-
-  // Sincronización si tu app ya emite pago de Stars para Pro/VIP
-  document.addEventListener("lg:stars-paid", function (ev) {
-    const kind = ev?.detail?.kind;
-    if (kind === "pro" || kind === "vip") {
-      setFavoritesQuota({ plan: "pro" });
-    }
-  });
-
-  // API global sencilla para conectar con loadFavorites()
-  window.lgFavQuota = {
-    set: setFavoritesQuota,
-    canAdd: canAddFavorite,
-    guardAdd: guardAddFavorite,
-    sync: syncAfterFavoriteChange,
-    render: renderFavCounter,
-    getState: () => ({ ...favQuotaState, ids: Array.from(favQuotaState.ids) })
-  };
-
-  $(renderFavCounter);
-})();
-
-  </script>
 
 </body>
 </html>
