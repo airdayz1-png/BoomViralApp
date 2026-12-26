@@ -3282,7 +3282,17 @@ body.is-plan-pro [data-only-free],
         </div>
         <div id="my-channels-list" class="mc-grid"></div>
       </section>
-      
+
+      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
+<div class="lg-ad-slot" data-ad-placement="home_mid">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Sube tu canal más rápido con PRO</strong>
+    <span>Sin banners y con prioridad en el directorio.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
+</div>
+
 <section id="all-user-channels-aside" class="cyber-card" style="display: none;">
   <div class="card-head">
     <div class="card-heading">🗂️ Mis canales</div>
@@ -3298,17 +3308,17 @@ body.is-plan-pro [data-only-free],
   <div id="view-free" class="plan-view" style="display: none;">
     <div class="plan-badge free-badge">Acceso Estándar</div>
     <h3 class="plan-title">Desbloquea Lista Golden PRO</h3>
-    <p class="plan-desc">Elimina límites, accede a bots automáticos y obtén soporte prioritario.</p>
+    <p class="plan-desc">Amplia tus límites, guarda hstsa 50 favoritos y publica 7 canales en el directorio.</p>
     <button class="btn-primary" onclick="launchBuyBot()">
       🚀 Activar PRO ahora
     </button>
   </div>
  <button type="button" data-stars-sku="pack_250" data-stars-kind="coins">
-  ⭐ Comprar 280 GLD
+  ⭐ Comprar 250 GLD
 </button>
 
 <button type="button" data-stars-sku="1m" data-stars-kind="vip">
-  👑 Activar VIP 1 mes
+  👑 Activar PRO 1 mes
 </button>
 
 <button type="button" data-stars-sku="72h" data-stars-kind="sponsor" data-stars-target="42">
@@ -3320,12 +3330,17 @@ body.is-plan-pro [data-only-free],
     <h3 class="plan-title">¡Bienvenido al Nivel Superior!</h3>
     <ul class="plan-benefits">
       <li>✓ Sin anuncios ni interrupciones</li>
-      <li>✓ Inyección automática de canales</li>
-      <li>✓ Acceso a estadísticas avanzadas</li>
+      <li>✓ Guarda hasta 50 favoritos</li>
+      <li>✓ Publica 7 canales</li>
       <li>✓ Soporte VIP prioritario</li>
     </ul>
   </div></div>
-
+      
+<label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
+  <input id="toggle-hide-ads-pro" type="checkbox" checked />
+  <span>Desactivar anuncios en mi cuenta PRO</span>
+</label>
+      
       <section id="lg-tour-launcher-card" class="cyber-card lg-tour-launcher" aria-label="Tour guiado">
   <div class="card-head">
     <div class="lg-tour-launcher-title">
@@ -3350,30 +3365,7 @@ body.is-plan-pro [data-only-free],
     </button>
   </div>
 </section>
-
-      <div id="dir-channel-audit-card" class="cyber-card" style="margin-top: 12px;">
-        <div class="card-head">
-          <div class="card-heading">🔎 Auditoría rápida de canales en cliente</div>
-          <button type="button" id="btn-audit-channels" class="cyber-btn cyber-btn-ghost">↻ Revisar arrays</button>
-        </div>
-        <pre id="dir-channel-audit-output" class="item-sub" style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;">Pulsa "Revisar arrays" tras sincronizar para ver qué canales llegan en cada clave.</pre>
-      </div>
-
-      <div id="bs-key-finder-card" class="cyber-card" style="margin-top: 12px;">
-        <div class="card-head">
-          <div class="card-heading">🧭 Localizar claves reales en cliente</div>
-          <button type="button" id="btn-find-real-keys" class="cyber-btn cyber-btn-ghost">↻ Detectar claves</button>
-        </div>
-        <pre id="bs-key-finder-output" class="item-sub" style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;">Pulsa "Detectar claves" después de que cargue la Mini App.</pre>
-      </div>
-
-      <div id="dom-storage-probe-card" class="cyber-card" style="margin-top: 12px;">
-        <div class="card-head">
-          <div class="card-heading">🔬 Sonda de DOM y almacenamiento</div>
-          <button type="button" id="btn-run-dom-probe" class="cyber-btn cyber-btn-ghost">↻ Sondear ahora</button>
-        </div>
-        <pre id="dom-probe-output" class="item-sub" style="white-space: pre-wrap; word-break: break-word; margin: 0; font-family: monospace; font-size: 12px;">Pulsa "Sondear ahora" para inspeccionar elementos en pantalla y claves guardadas.</pre>
-      </div>
+ 
     </section>
 
     <!-- 2. DIRECTORIO -->
@@ -3395,7 +3387,17 @@ body.is-plan-pro [data-only-free],
         <span id="dir-page-info" class="dir-page-label">Página 1 de 1</span>
         <button id="dir-next-page" type="button" class="cyber-btn cyber-btn-ghost">Siguiente ▶</button>
       </div>
-
+      
+<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
+<div class="lg-ad-slot" data-ad-placement="directory_mid">
+  <span class="lg-ad-tag">PATROCINADO</span>
+  <div class="lg-ad-copy">
+    <strong>¿Quieres destacar en el carrusel?</strong>
+    <span>Activa el pase PRO desde el bot.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
+</div>
+      
       <section id="featured-carousel-section" class="cyber-card">
         <div class="card-head">
           <div class="card-heading">★ Destacados</div>
@@ -3460,41 +3462,7 @@ body.is-plan-pro [data-only-free],
   </div>
   <div class="lg-track lg-track-rail" role="region" aria-label="Categoría Tech"></div>
 </section>
-
-      <label id="pro-ads-toggle-wrap" class="lg-pro-ads-toggle" style="display: none;">
-  <input id="toggle-hide-ads-pro" type="checkbox" checked />
-  <span>Desactivar anuncios en mi cuenta PRO</span>
-</label>
-      
-      <!-- En #pane-home (por ejemplo, debajo de #dynamic-plan-card) -->
-<div class="lg-ad-slot" data-ad-placement="home_mid">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Sube tu canal más rápido con PRO</strong>
-    <span>Sin banners y con prioridad en el directorio.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Hacerme PRO</button>
-</div>
-
-<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
-<div class="lg-ad-slot" data-ad-placement="directory_mid">
-  <span class="lg-ad-tag">PATROCINADO</span>
-  <div class="lg-ad-copy">
-    <strong>¿Quieres destacar en el carrusel?</strong>
-    <span>Activa el pase PRO desde el bot.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
-</div>
-
-<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
-<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
-  <span class="lg-ad-tag">PUBLICIDAD</span>
-  <div class="lg-ad-copy">
-    <strong>Favoritos ilimitados y alertas VIP</strong>
-    <span>Elimina este bloque pasando a PRO.</span>
-  </div>
-  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
-</div>
+    
 
 <!-- En #pane-loop (antes de la tarjeta de Bucles Activos) -->
 <div class="lg-ad-slot" data-ad-placement="loop_top">
@@ -3520,6 +3488,17 @@ body.is-plan-pro [data-only-free],
           <p class="dim-note">Cargando canales favoritos...</p>
         </div>
       </div>
+
+<!-- En #pane-favorites (dentro de .cyber-card, al final) -->
+<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Favoritos ilimitados y alertas VIP</strong>
+    <span>Elimina este bloque pasando a PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+</div>
+      
     </section>
 
     <!-- 4. ENVIAR CANAL -->
@@ -3605,6 +3584,17 @@ body.is-plan-pro [data-only-free],
           </div>
         </form>
       </div>
+
+      <!-- En #pane-favorites (dentro de .cyber-card, al final) -->
+<div class="lg-ad-slot" data-ad-placement="favorites_bottom">
+  <span class="lg-ad-tag">PUBLICIDAD</span>
+  <div class="lg-ad-copy">
+    <strong>Favoritos ilimitados y alertas VIP</strong>
+    <span>Elimina este bloque pasando a PRO.</span>
+  </div>
+  <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Activar</button>
+</div>
+      
     </section>
 
     <!-- 5. POST LOOP -->
