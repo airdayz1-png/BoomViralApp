@@ -4451,27 +4451,56 @@ body.is-plan-pro [data-only-free],
   </div>
 
   <!-- Apartado: Patrocinios -->
--
-
-  <
       <div class="lg-panel" data-store-panel="sponsor" role="tabpanel">
-    <div class="lg-sponsor-controls">
-      <label class="lg-field">
-        <span>Canal / ID de envío a patrocinar (`target_id`)</span>
-        <input
-          id="lg-sponsor-target"
-          type="text"
-          placeholder="Ej: 12345 o mi_canal"
-          autocomplete="off"
-        />
-      </label>
-      <label class="lg-toggle">
-        <input id="lg-sponsor-pin" type="checkbox" />
-        <span>Incluir mensaje fijado (+ extra XTR)</span>
-      </label>
-    </div>
-    <div id="lg-grid-sponsor" class="lg-grid"></div>
+  <div class="lg-sponsor-controls">
+    <label class="lg-field" style="display:block; margin-bottom:8px;">
+      <span>Mis canales (origen a patrocinar)</span>
+      <select id="lg-sponsor-my-channel">
+        <option value="">Selecciona uno de tus canales…</option>
+      </select>
+    </label>
+
+    <label class="lg-field">
+      <span>Canal / ID de envío a patrocinar (`target_id`)</span>
+      <input
+        id="lg-sponsor-target"
+        type="text"
+        placeholder="Ej: 12345 o mi_canal"
+        autocomplete="off"
+      />
+    </label>
+
+    <label class="lg-toggle">
+      <input id="lg-sponsor-pin" type="checkbox" />
+      <span>Incluir mensaje fijado (+ extra XTR)</span>
+    </label>
   </div>
+
+  <section id="lg-sponsor-builder" class="card" style="margin-top:12px;">
+    <h3>Patrocinar en catálogo</h3>
+    <div id="lg-sponsor-catalog-list"></div>
+
+    <label class="lg-field" style="display:block; margin-top:10px;">
+      <span>Paquete</span>
+      <select id="lg-sponsor-pkg">
+        <option value="24h">24 horas</option>
+        <option value="72h">72 horas (-10%)</option>
+        <option value="7d">7 días (-20%)</option>
+      </select>
+    </label>
+
+    <div id="lg-sponsor-quote" style="margin:10px 0;">
+      Selecciona al menos un canal del catálogo.
+    </div>
+
+    <div class="row" style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button type="button" id="lg-sponsor-pay-stars" class="cyber-btn">Pagar con Stars</button>
+      <button type="button" id="lg-sponsor-pay-gld" class="cyber-btn cyber-btn-ghost">Canjear con GLD</button>
+    </div>
+  </section>
+
+  <div id="lg-grid-sponsor" class="lg-grid"></div>
+</div>
 
   <p id="lg-store-status" class="lg-store-status" aria-live="polite"></p>
 </section>
@@ -5803,6 +5832,16 @@ function renderMyChannelsSection() {
       const featuredLabel = ch.isFeatured ? "★ Destacado" : "Destacado: No";
       const favBadge = ch.is_favorite ? '<span class="mc-pill">⭐ En favoritos</span>' : "";
 
+      const sponsorBtn = `
+  <button
+    type="button"
+    class="cyber-btn cyber-btn-ghost mc-sponsor-btn"
+    data-key="${escapeText(ch.key)}"
+    data-ref="${escapeText(ch.ref || (ch.usernameClean ? `@${ch.usernameClean}` : ""))}"
+    data-subid="${escapeText(ch.submissionId ?? "")}"
+    data-chid="${escapeText(ch.channelId ?? "")}"
+  >📢 Patrocinar</button>
+`;
       const linkBtn = ch.url
         ? `<a class="cyber-btn cyber-btn-ghost mc-link-btn" style="text-decoration:none;" href="${escapeText(ch.url)}" target="_blank" rel="noopener noreferrer" data-key="${escapeText(ch.key)}" data-subid="${escapeText(ch.submissionId ?? "")}" data-chid="${escapeText(ch.channelId ?? "")}">🔗</a>`
         : "";
@@ -5824,10 +5863,11 @@ function renderMyChannelsSection() {
           </div>
 
           <div class="mc-card-actions">
-            ${linkBtn}
-            <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(ch.key)}">📊 Ver estadísticas</button>
-          </div>
-        </article>
+  ${linkBtn}
+  ${sponsorBtn}
+  <button type="button" class="cyber-btn cyber-btn-ghost mc-stats-btn" data-key="${escapeText(ch.key)}">📊 Ver estadísticas</button>
+</div>
+</article>
       `;
     })
     .join("");
