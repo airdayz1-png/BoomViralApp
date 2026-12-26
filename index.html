@@ -9686,12 +9686,46 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   <script>
 (function () {
-  if (window.__LG_FAV_QUOTA_V3__) return;
-  window.__LG_FAV_QUOTA_V3__ = true;
+  if (window.__LG_FAV_QUOTA_V4__) return;
+  window.__LG_FAV_QUOTA_V4__ = true;
 
-  const CACHE_KEY = "lg_favorites_limit_v1";
+  const LIMIT_CACHE_KEY = "lg_favorites_limit_v1";
+  const COUNT_PREFIX = "lg_fav_count_v1_";
   const FREE_LIMIT = 5;
+
   let lastKnownCount = 0;
+  let hasRealSourceCount = false;
+
+  function getUserIdKey() {
+    const bs = window.bootstrapState || {};
+    const uid =
+      window.Telegram?.WebApp?.initDataUnsafe?.user?.id ||
+      bs.user?.id ||
+      bs.user?.telegram_id ||
+      bs.owner_telegram_id ||
+      bs.telegram_id ||
+      "anon";
+    return String(uid);
+  }
+
+  function readSavedCount() {
+    try {
+      const raw = localStorage.getItem(`${COUNT_PREFIX}${getUserIdKey()}`);
+      if (raw === null) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) && n >= 0 ? Math.trunc(n) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveCount(count) {
+    const n = Math.max(0, Math.trunc(Number(count) || 0));
+    lastKnownCount = n;
+    try {
+      localStorage.setItem(`${COUNT_PREFIX}${getUserIdKey()}`, String(n));
+    } catch (_) {}
+  }
 
   function detectProPlan() {
     const bs = window.bootstrapState || {};
@@ -9712,21 +9746,24 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     if (Array.isArray(src)) return src;
     if (Array.isArray(src?.items)) return src.items;
     if (Array.isArray(src?.favorites)) return src.favorites;
+    if (Array.isArray(src?.channels)) return src.channels;
     if (Array.isArray(src?.data?.favorites)) return src.data.favorites;
     return null;
   }
 
   function readFavoritesCount(eventDetail) {
+    // 1. Payload explícito del evento o wrapper
     const detailList = extractList(eventDetail);
     if (detailList) {
-      lastKnownCount = detailList.length;
-      return lastKnownCount;
+      hasRealSourceCount = true;
+      return detailList.length;
     }
     if (typeof eventDetail?.count === "number" && Number.isFinite(eventDetail.count)) {
-      lastKnownCount = Math.max(0, eventDetail.count);
-      return lastKnownCount;
+      hasRealSourceCount = true;
+      return Math.max(0, Math.trunc(eventDetail.count));
     }
 
+    // 2. Fuentes en memoria
     const sources = [
       window.cachedFavorites,
       window.favoritesCache,
@@ -9741,44 +9778,50 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     for (const src of sources) {
       const list = extractList(src);
       if (list) {
-        lastKnownCount = list.length;
-        return lastKnownCount;
+        hasRealSourceCount = true;
+        return list.length;
       }
       if (typeof src?.count === "number" && Number.isFinite(src.count)) {
-        lastKnownCount = Math.max(0, src.count);
-        return lastKnownCount;
+        hasRealSourceCount = true;
+        return Math.max(0, Math.trunc(src.count));
       }
     }
 
+    // 3. Conteo en DOM deduplicando por ID
     const pane = document.getElementById("pane-favorites");
-    if (!pane) return lastKnownCount;
+    if (pane) {
+      const nodes = pane.querySelectorAll(
+        "[data-fav-id], [data-favorite-id], [data-channel-id], [data-channel], .fav-item, .favorite-card"
+      );
+      if (nodes.length > 0) {
+        const uniqueIds = new Set();
+        nodes.forEach((el, idx) => {
+          if (el.closest("#lg-fav-quota-bar") || el.classList.contains("lg-empty")) return;
+          const id =
+            el.dataset.favId ||
+            el.dataset.favoriteId ||
+            el.dataset.channelId ||
+            el.dataset.channel ||
+            el.dataset.key ||
+            `node_${idx}`;
+          uniqueIds.add(String(id));
+        });
+        if (uniqueIds.size > 0) {
+          hasRealSourceCount = true;
+          return uniqueIds.size;
+        }
+      }
 
-    const nodes = pane.querySelectorAll(
-      "[data-fav-id], [data-favorite-id], [data-channel-id], [data-channel], .fav-item, .favorite-card"
-    );
-    if (nodes.length > 0) {
-      const uniqueIds = new Set();
-      nodes.forEach((el, idx) => {
-        if (el.closest("#lg-fav-quota-bar") || el.classList.contains("lg-empty")) return;
-        const id =
-          el.dataset.favId ||
-          el.dataset.favoriteId ||
-          el.dataset.channelId ||
-          el.dataset.channel ||
-          el.dataset.key ||
-          `node_${idx}`;
-        uniqueIds.add(String(id));
-      });
-      if (uniqueIds.size > 0) {
-        lastKnownCount = uniqueIds.size;
-        return lastKnownCount;
+      if (pane.querySelector(".lg-empty, .empty-state")) {
+        hasRealSourceCount = true;
+        return 0;
       }
     }
 
-    if (pane.querySelector(".lg-empty, .empty-state")) {
-      lastKnownCount = 0;
-      return 0;
-    }
+    // 4. Persistencia local tras recargar
+    hasRealSourceCount = false;
+    const saved = readSavedCount();
+    if (saved !== null) return saved;
 
     return lastKnownCount;
   }
@@ -9798,19 +9841,28 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     for (const c of candidates) {
       const n = Number(c);
       if (Number.isFinite(n) && n > 0) {
-        try { localStorage.setItem(CACHE_KEY, String(n)); } catch (_) {}
-        return n;
+        try { localStorage.setItem(LIMIT_CACHE_KEY, String(n)); } catch (_) {}
+        return Math.trunc(n);
       }
     }
 
     if (isPro) return null;
 
     try {
-      const cached = Number(localStorage.getItem(CACHE_KEY));
-      if (Number.isFinite(cached) && cached > 0 && cached !== FREE_LIMIT) return cached;
+      const cached = Number(localStorage.getItem(LIMIT_CACHE_KEY));
+      if (Number.isFinite(cached) && cached > 0 && cached !== FREE_LIMIT) {
+        return Math.trunc(cached);
+      }
     } catch (_) {}
 
     return FREE_LIMIT;
+  }
+
+  function syncToggleButtonsLock(atLimit) {
+    document.querySelectorAll("[data-toggle-fav], .btn-toggle-fav, .btn-fav").forEach((btn) => {
+      const isSaved = btn.dataset.isFav === "1" || btn.classList.contains("is-fav");
+      btn.classList.toggle("is-fav-locked", Boolean(atLimit && !isSaved));
+    });
   }
 
   function renderFavQuota(ev) {
@@ -9823,13 +9875,17 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     const count = Math.max(0, readFavoritesCount(ev?.detail));
     const limit = readFavoritesLimit(isPro);
 
+    if (hasRealSourceCount || ev?.type === "lg:favorites-updated") {
+      saveCount(count);
+    } else {
+      lastKnownCount = count;
+    }
+
     if (!limit) {
       textEl.textContent = `Favoritos: ${count} / ∞`;
       bar.dataset.state = "unlimited";
       if (fillEl) fillEl.style.width = "100%";
-      document.querySelectorAll("[data-toggle-fav], .btn-toggle-fav").forEach((btn) => {
-        btn.classList.remove("is-fav-locked");
-      });
+      syncToggleButtonsLock(false);
       return;
     }
 
@@ -9838,17 +9894,25 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     if (fillEl) fillEl.style.width = `${pct}%`;
 
     bar.dataset.state = count >= limit ? "full" : pct >= 80 ? "near" : "ok";
-
-    const atLimit = count >= limit;
-    document.querySelectorAll("[data-toggle-fav], .btn-toggle-fav").forEach((btn) => {
-      const isSaved = btn.dataset.isFav === "1" || btn.classList.contains("is-fav");
-      btn.classList.toggle("is-fav-locked", atLimit && !isSaved);
-    });
+    syncToggleButtonsLock(count >= limit);
   }
+
+  function handleBootstrapEvent(ev) {
+    const bs = ev?.detail || window.bootstrapState || {};
+    const list = extractList(bs);
+    if (list) {
+      window.cachedFavorites = list;
+      saveCount(list.length);
+    } else if (typeof bs.favorites_count === "number" && Number.isFinite(bs.favorites_count)) {
+      saveCount(bs.favorites_count);
+    }
+    renderFavQuota(ev);
+  }
+
+  window.addEventListener("lg:bootstrap-ready", handleBootstrapEvent);
 
   [
     "DOMContentLoaded",
-    "lg:bootstrap-ready",
     "lg:favorites-updated",
     "lg:plan-synced",
     "lg:stars-paid",
@@ -9858,39 +9922,40 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
   ["toggle_favorite", "list_favorites"].forEach((fnName) => {
     const orig = window[fnName];
-    if (typeof orig === "function" && !orig.__lgQuotaWrappedV3) {
+    if (typeof orig === "function" && !orig.__lgQuotaWrappedV4) {
       const wrapped = async function (...args) {
         const res = await orig.apply(this, args);
         const list = extractList(res);
         if (Array.isArray(list)) {
           window.cachedFavorites = list;
-          lastKnownCount = list.length;
+          if (window.bootstrapState && typeof window.bootstrapState === "object") {
+            window.bootstrapState.favorites = list;
+          }
+          saveCount(list.length);
         }
         queueMicrotask(() => renderFavQuota({ detail: res }));
         return res;
       };
-      wrapped.__lgQuotaWrappedV3 = true;
+      wrapped.__lgQuotaWrappedV4 = true;
       window[fnName] = wrapped;
     }
   });
 
   const pane = document.getElementById("pane-favorites");
   if (pane && typeof MutationObserver !== "undefined") {
-    let rafId = 0;
+    let timer = 0;
     new MutationObserver(() => {
-      if (rafId) return;
-      rafId = requestAnimationFrame(() => {
-        rafId = 0;
-        renderFavQuota();
-      });
+      clearTimeout(timer);
+      timer = setTimeout(() => renderFavQuota(), 80);
     }).observe(pane, { childList: true, subtree: true });
   }
 
   renderFavQuota();
   window.LG_RENDER_FAV_QUOTA = renderFavQuota;
+  window.LG_SAVE_FAV_COUNT = saveCount;
 })();
-
 </script>
+
   <script>
 (function () {
   if (window.__LG_FAV_TOGGLE_WIRED__) return;
