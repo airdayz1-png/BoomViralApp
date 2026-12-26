@@ -4755,18 +4755,34 @@ body.is-plan-pro [data-only-free],
       }
 
       function updateChannelVoteInCaches(submissionId, votePoints, voteLevel) {
-        const idStr = String(submissionId);
-        [cachedDirectory, cachedFavorites].forEach((list) => {
-          if (!Array.isArray(list)) return;
-          list.forEach((ch) => {
-            if (String(ch.submissionId) === idStr) {
-              ch.votedToday = true;
-              if (votePoints !== undefined && votePoints !== null) ch.votePoints = votePoints;
-              if (voteLevel !== undefined && voteLevel !== null) ch.voteLevel = voteLevel;
-            }
-          });
-        });
+  const idStr = String(submissionId ?? "");
+  if (!idStr) return;
+
+  const hasPoints = votePoints !== undefined && votePoints !== null && votePoints !== "";
+  const hasLevel = voteLevel !== undefined && voteLevel !== null && voteLevel !== "";
+  const parsedPoints = hasPoints ? Number(votePoints) : NaN;
+  const parsedLevel = hasLevel ? Number(voteLevel) : NaN;
+
+  for (const list of [cachedDirectory, cachedFavorites]) {
+    if (!Array.isArray(list)) continue;
+
+    for (const ch of list) {
+      if (!ch || typeof ch !== "object") continue;
+      const chId = String(ch.submissionId ?? ch.submission_id ?? ch.id ?? "");
+      if (chId !== idStr) continue;
+
+      ch.votedToday = true;
+      if (Number.isFinite(parsedPoints)) {
+        ch.votePoints = parsedPoints;
+        ch.vote_points = parsedPoints;
       }
+      if (Number.isFinite(parsedLevel)) {
+        ch.voteLevel = parsedLevel;
+        ch.vote_level = parsedLevel;
+      }
+    }
+  }
+}
 
       function syncVoteButtonsDom(submissionId, voted = true) {
         const idNum = Number(submissionId);
