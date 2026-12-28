@@ -3167,6 +3167,94 @@ body.is-plan-pro [data-only-free],
 .lg-fav-quota[data-state="full"] { color: #dc2626; }
 .is-fav-locked { opacity: 0.6; }
 
+    .lg-recent-wrap {
+  margin: 10px 0 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.lg-recent-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.lg-recent-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
+
+.lg-recent-clear {
+  background: transparent;
+  border: none;
+  color: inherit;
+  opacity: 0.65;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.lg-recent-clear:hover {
+  opacity: 1;
+}
+
+.lg-recent-list {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+
+.lg-recent-list::-webkit-scrollbar {
+  display: none;
+}
+
+.lg-recent-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 170px;
+  padding: 5px 10px 5px 5px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+  color: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.12s ease;
+}
+
+.lg-recent-chip:active {
+  transform: scale(0.97);
+}
+
+.lg-recent-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.12);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.lg-recent-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
   </style>
 </head>
 <body>
@@ -3388,7 +3476,14 @@ body.is-plan-pro [data-only-free],
         <button id="dir-next-page" type="button" class="cyber-btn cyber-btn-ghost">Siguiente ▶</button>
       </div>
       
-<!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
+      <section id="featured-carousel-section" class="cyber-card">
+        <div class="card-head">
+          <div class="card-heading">★ Destacados</div>
+        </div>
+        <div id="featured-carousel" class="h-scroll-track"></div>
+      </section>
+
+      <!-- En #pane-directory (por ejemplo, entre #dir-pagination y #featured-carousel-section) -->
 <div class="lg-ad-slot" data-ad-placement="directory_mid">
   <span class="lg-ad-tag">PATROCINADO</span>
   <div class="lg-ad-copy">
@@ -3398,13 +3493,15 @@ body.is-plan-pro [data-only-free],
   <button type="button" class="lg-ad-cta" onclick="launchBuyBot()">Ver planes</button>
 </div>
       
-      <section id="featured-carousel-section" class="cyber-card">
-        <div class="card-head">
-          <div class="card-heading">★ Destacados</div>
-        </div>
-        <div id="featured-carousel" class="h-scroll-track"></div>
-      </section>
+<section id="lg-recent-wrap" class="lg-recent-wrap" hidden>
+  <div class="lg-recent-head">
+    <span class="lg-recent-title">Vistos recientemente</span>
+    <button type="button" id="lg-recent-clear" class="lg-recent-clear">Limpiar</button>
+  </div>
+  <div id="lg-recent-list" class="lg-recent-list" aria-label="Canales vistos recientemente"></div>
+</section>
 
+      
       <!-- NOTICIAS: edita aquí manualmente hasta 10 elementos (.news-slide) -->
       <section id="news-slider-section" class="cyber-card">
         <div class="card-head">
@@ -9900,6 +9997,178 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   populateSponsorMyChannelsSelect();
   window.LG_POPULATE_SPONSOR_MY_CHANNELS = populateSponsorMyChannelsSelect;
 })();
+
+  (function initRecentlyViewed() {
+  const STORAGE_KEY = "lista_golden_recent_channels_v1";
+  const MAX_ITEMS = 10;
+
+  function loadRecent() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecent(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_ITEMS)));
+    } catch {}
+  }
+
+  function findChannelInCaches(submissionId, channelId) {
+    const pools = [
+      typeof cachedDirectory !== "undefined" ? cachedDirectory : [],
+      typeof cachedFavorites !== "undefined" ? cachedFavorites : [],
+      typeof myChannelsCache !== "undefined" ? myChannelsCache : [],
+    ];
+    for (const pool of pools) {
+      if (!Array.isArray(pool)) continue;
+      const found = pool.find((ch) => {
+        if (!ch) return false;
+        const sId = String(ch.submission_id ?? ch.submissionId ?? "");
+        const cId = String(ch.channel_id ?? ch.channelId ?? ch.id ?? "");
+        return (submissionId && sId === String(submissionId)) ||
+               (channelId && cId === String(channelId));
+      });
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function recordChannel(entry) {
+    const submissionId = String(entry.submissionId || "").trim();
+    const channelId = String(entry.channelId || "").trim();
+    if (!submissionId && !channelId) return;
+
+    const key = submissionId || channelId;
+    const list = loadRecent().filter((item) => {
+      const itemKey = String(item.submissionId || item.channelId || "");
+      return itemKey !== key;
+    });
+
+    list.unshift({
+      submissionId,
+      channelId,
+      title: String(entry.title || "Canal").trim(),
+      photoUrl: String(entry.photoUrl || "").trim(),
+      url: String(entry.url || "").trim(),
+      viewedAt: Date.now(),
+    });
+
+    saveRecent(list);
+    renderRecent();
+  }
+
+  function escHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderRecent() {
+    const wrap = document.getElementById("lg-recent-wrap");
+    const listEl = document.getElementById("lg-recent-list");
+    if (!wrap || !listEl) return;
+
+    const items = loadRecent();
+    if (!items.length) {
+      wrap.hidden = true;
+      listEl.innerHTML = "";
+      return;
+    }
+
+    wrap.hidden = false;
+    listEl.innerHTML = items
+      .map((item) => {
+        const initial = escHtml((item.title || "?").charAt(0).toUpperCase());
+        const avatar = item.photoUrl
+          ? `<img class="lg-recent-avatar" src="${escHtml(item.photoUrl)}" alt="" loading="lazy" />`
+          : `<span class="lg-recent-avatar">${initial}</span>`;
+
+        return `
+          <button
+            type="button"
+            class="lg-recent-chip btn-open-channel"
+            data-submission-id="${escHtml(item.submissionId)}"
+            data-channel-id="${escHtml(item.channelId)}"
+            data-title="${escHtml(item.title)}"
+            data-photo-url="${escHtml(item.photoUrl)}"
+            data-url="${escHtml(item.url)}"
+            title="${escHtml(item.title)}"
+          >
+            ${avatar}
+            <span class="lg-recent-name">${escHtml(item.title)}</span>
+          </button>
+        `;
+      })
+      .join("");
+  }
+
+  document.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".btn-open-channel");
+    if (!btn) return;
+
+    const submissionId =
+      btn.dataset.submissionId ||
+      btn.getAttribute("data-submission-id") ||
+      "";
+    const channelId =
+      btn.dataset.channelId ||
+      btn.getAttribute("data-channel-id") ||
+      "";
+
+    const cached = findChannelInCaches(submissionId, channelId);
+
+    const card = btn.closest("[data-title], .channel-card, .mc-card");
+    const domTitle =
+      card?.querySelector(".ch-title, .channel-title, .mc-title, h3, h4")?.textContent || "";
+    const domPhoto =
+      card?.querySelector("img")?.getAttribute("src") || "";
+
+    recordChannel({
+      submissionId: submissionId || cached?.submission_id || cached?.submissionId || "",
+      channelId: channelId || cached?.channel_id || cached?.channelId || cached?.id || "",
+      title:
+        btn.dataset.title ||
+        cached?.title ||
+        cached?.channel_title ||
+        domTitle ||
+        "Canal",
+      photoUrl:
+        btn.dataset.photoUrl ||
+        cached?.photo_url ||
+        cached?.photoUrl ||
+        domPhoto ||
+        "",
+      url:
+        btn.dataset.url ||
+        cached?.url ||
+        cached?.invite_link ||
+        "",
+    });
+  }, true);
+
+  document.addEventListener("click", (ev) => {
+    if (ev.target.closest("#lg-recent-clear")) {
+      localStorage.removeItem(STORAGE_KEY);
+      renderRecent();
+    }
+  });
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", renderRecent);
+  } else {
+    renderRecent();
+  }
+
+  window.LG_RECENT = { load: loadRecent, render: renderRecent, record: recordChannel };
+})();
+
 </script>
 
 </body>
