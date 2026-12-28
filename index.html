@@ -8926,12 +8926,12 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   }
 
   function syncBadge() {
-    const badge = document.getElementById("lg-store-badge");
-    if (!badge) return;
-    const isPro = typeof window.detectIsPro === "function" ? Boolean(window.detectIsPro()) : false;
-    badge.textContent = isPro ? "⭐ PRO ACTIVO" : "Gratis";
-    badge.classList.toggle("is-pro", isPro);
-  }
+  const badge = document.getElementById("lg-store-badge");
+  if (!badge) return;
+  const isPro = typeof window.detectIsPro === "function" ? Boolean(window.detectIsPro()) : false;
+  badge.textContent = isPro ? "⭐ PRO ACTIVO" : "Gratis";
+  badge.classList.toggle("is-pro", isPro);
+}
 
   async function refreshAccountAfterPayment(kind, sku, targetId) {
     const refreshFn =
@@ -8964,17 +8964,19 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     };
 
     let targetId = "";
-    if (kind === "sponsor") {
-      const rawTarget = (document.getElementById("lg-sponsor-target")?.value || "").trim();
-      targetId = rawTarget.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
-      if (!targetId) {
-        setStatus("Introduce el ID o usuario del canal a patrocinar.", true);
-        return;
-      }
-      body.target_id = targetId;
-      body.channels_count = getSelectedSponsorTier();
-      body.with_pin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
-    }
+if (kind === "sponsor") {
+  const rawTarget = (document.getElementById("lg-sponsor-target")?.value || "").trim();
+  // Conserva '-' inicial para IDs de Telegram (ej. -1001234567890) o @usuario limpio
+  const normalized = rawTarget.replace(/^@+/, "");
+  targetId = normalized.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
+  if (!targetId || targetId === "-") {
+    setStatus("Introduce el ID o usuario del canal a patrocinar.", true);
+    return;
+  }
+  body.target_id = targetId;
+  body.channels_count = getSelectedSponsorTier();
+  body.with_pin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
+}
 
     if (!initData) {
       const fallbackParam = `${kind}_${sku}`.replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64);
@@ -9049,48 +9051,55 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   }
 
   function initStore() {
-    renderCards("lg-grid-vip", "vip", CATALOG.vip);
-    renderCards("lg-grid-coins", "coins", CATALOG.coins);
-    renderCards("lg-grid-sponsor", "sponsor", CATALOG.sponsor);
-    syncBadge();
+  if (initStore._bound) return;
+  initStore._bound = true;
 
-    document.addEventListener("click", (ev) => {
-      const target = ev.target instanceof Element ? ev.target : null;
-      if (!target) return;
+  renderCards("lg-grid-vip", "vip", CATALOG.vip);
+  renderCards("lg-grid-coins", "coins", CATALOG.coins);
+  renderCards("lg-grid-sponsor", "sponsor", CATALOG.sponsor);
+  syncBadge();
 
-      const tab = target.closest("[data-store-tab]");
-      if (tab) {
-        const name = tab.getAttribute("data-store-tab");
-        document.querySelectorAll("[data-store-tab]").forEach((t) => {
-          const active = t.getAttribute("data-store-tab") === name;
-          t.classList.toggle("is-active", active);
-          t.setAttribute("aria-selected", String(active));
-        });
-        document.querySelectorAll("[data-store-panel]").forEach((p) => {
-          p.classList.toggle("is-active", p.getAttribute("data-store-panel") === name);
-        });
-        setStatus("");
-        return;
-      }
+  document.addEventListener("click", (ev) => {
+    const target = ev.target instanceof Element ? ev.target : null;
+    if (!target) return;
 
-      const buyBtn = target.closest("[data-store-buy]");
-      if (buyBtn && !buyBtn.hasAttribute("disabled")) {
-        ev.preventDefault();
-        startStarsCheckout({
-          kind: buyBtn.getAttribute("data-kind") || "",
-          sku: buyBtn.getAttribute("data-sku") || "",
-          btn: buyBtn,
-        });
-      }
-    });
-  }
+    const tab = target.closest("[data-store-tab]");
+    if (tab) {
+      const name = tab.getAttribute("data-store-tab");
+      const scope = tab.closest("[data-store-root], .lg-store") || document;
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initStore);
-  } else {
-    initStore();
-  }
-})();
+      scope.querySelectorAll("[data-store-tab]").forEach((t) => {
+        const active = t.getAttribute("data-store-tab") === name;
+        t.classList.toggle("is-active", active);
+        t.setAttribute("aria-selected", String(active));
+      });
+
+      scope.querySelectorAll("[data-store-panel]").forEach((p) => {
+        p.classList.toggle("is-active", p.getAttribute("data-store-panel") === name);
+      });
+
+      setStatus("");
+      return;
+    }
+
+    const buyBtn = target.closest("[data-store-buy]");
+    if (buyBtn && !buyBtn.hasAttribute("disabled")) {
+      ev.preventDefault();
+      startStarsCheckout({
+        kind: buyBtn.getAttribute("data-kind") || "",
+        sku: buyBtn.getAttribute("data-sku") || "",
+        btn: buyBtn,
+      });
+    }
+  });
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initStore);
+} else {
+  initStore();
+}
+
 </script>
 
   <script>
