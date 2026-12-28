@@ -7587,37 +7587,74 @@ $("#form-submit-channel").on("submit", async function (e) {
   <!-- 1. Definir launchBuyBot -->
 <script>
 (() => {
-  if (typeof window.launchBuyBot === "function") return;
   window.launchBuyBot = function launchBuyBot(startParam = "comprar") {
     const tg = window.Telegram?.WebApp;
     const rawBot =
       window.LG_BOT_USERNAME ||
       window.LISTAGOLDEN_BOT_USERNAME ||
       "ListaGoldenBot";
+
     const bot = String(rawBot).replace(/^@/, "").trim() || "ListaGoldenBot";
-    const param = encodeURIComponent(String(startParam || "comprar").trim() || "comprar");
+    const param =
+      String(startParam || "comprar")
+        .trim()
+        .replace(/[^a-zA-Z0-9_-]/g, "_")
+        .slice(0, 64) || "comprar";
+
     const botUrl = `https://t.me/${bot}?start=${param}`;
 
-    try { tg?.HapticFeedback?.impactOccurred?.("medium"); } catch (_) {}
-    if (tg?.openTelegramLink) tg.openTelegramLink(botUrl);
-    else if (tg?.openLink) tg.openLink(botUrl);
-    else window.open(botUrl, "_blank", "noopener,noreferrer");
+    try {
+      tg?.HapticFeedback?.impactOccurred?.("medium");
+    } catch (_) {}
+
+    if (tg?.openTelegramLink) {
+      tg.openTelegramLink(botUrl);
+      // Opcional: descomenta si quieres cerrar la Mini App al saltar al bot
+      // setTimeout(() => { try { tg.close(); } catch (_) {} }, 150);
+      return;
+    }
+
+    if (tg?.openLink) {
+      tg.openLink(botUrl);
+      return;
+    }
+
+    window.open(botUrl, "_blank", "noopener,noreferrer");
   };
 })();
+
 </script>
 
 <!-- 3. Listener con respaldo -->
 <script>
 document.addEventListener("click", (ev) => {
-  const btn = ev.target instanceof Element ? ev.target.closest("#btn-activate-pro") : null;
+  const target = ev.target instanceof Element ? ev.target : ev.target?.parentElement;
+  const btn = target ? target.closest("#btn-activate-pro") : null;
   if (!btn) return;
+
   ev.preventDefault();
+
+  const startParam = (
+    btn.getAttribute("data-start") ||
+    btn.dataset.start ||
+    "vip"
+  ).trim();
+
   if (typeof window.launchBuyBot === "function") {
-    window.launchBuyBot();
-  } else {
-    window.open("https://t.me/ListaGoldenBot?start=vip", "_blank", "noopener,noreferrer");
+    window.launchBuyBot(startParam);
+    return;
   }
-});
+
+  const tg = window.Telegram?.WebApp;
+  const safeParam = startParam.replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 64) || "vip";
+  const url = `https://t.me/ListaGoldenBot?start=${safeParam}`;
+
+  if (tg?.openTelegramLink) {
+    tg.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank", "noopener,noreferrer");
+  }
+}, { capture: true });
 </script>
 
 <script>
