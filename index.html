@@ -5900,8 +5900,7 @@ function renderMyChannelsSection() {
 
   $section.show();
   $("#mc-count-linked").text(data.linked.length);
-  $("#mc-count-published").text(data.published.length);
-  $("#mc-count-rejected").text(data.rejected.length);
+    $("#mc-count-rejected").text(data.rejected.length);
 
   const list =
     window.activeMyChannelsTab === "published"
