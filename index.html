@@ -9887,7 +9887,8 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 })();
 </script>
 <script>
-(function () {
+
+ (function () {
   if (window.__LG_SPONSOR_MY_CHANNELS_BOUND__) return;
   window.__LG_SPONSOR_MY_CHANNELS_BOUND__ = true;
 
@@ -9905,16 +9906,25 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
 
     if (typeof window.buildMyChannelsData === "function") {
       const built = window.buildMyChannelsData();
-      window.myChannelsCache = built;
-      return [...(built.linked || []), ...(built.published || [])];
+      if (built) {
+        window.myChannelsCache = built;
+        return [...(built.linked || []), ...(built.published || [])];
+      }
     }
 
     const bs = window.bootstrapState || {};
-    const raw = [
+    return [
       ...(Array.isArray(bs.linked_channels) ? bs.linked_channels : []),
       ...(Array.isArray(bs.submissions) ? bs.submissions : []),
     ];
-    return raw;
+  }
+
+  function escapeAttr(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/"/g, "&quot;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
   }
 
   function populateSponsorMyChannelsSelect() {
@@ -9927,20 +9937,25 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     const options = [];
 
     for (const ch of items) {
-      const ref = String(ch?.ref || (ch?.usernameClean ? `@${ch.usernameClean}` : "") || ch?.channel_ref || "").trim();
-      const id = ch?.submissionId ?? ch?.id ?? ch?.channelId ?? ch?.chat_id ?? "";
-      const value = ref || String(id || "");
-      if (!value || seen.has(value)) continue;
-      seen.add(value);
+      if (!ch || typeof ch !== "object") continue;
 
-      const title = String(ch?.title || ch?.description || ref || `Canal ${value}`).trim();
-      const status = ch?.status ? ` [${ch.status}]` : "";
-      options.push({
-        value,
-        label: `${title}${ref && !title.includes(ref) ? ` (${ref})` : ""}${status}`,
-        chatId: ch?.channelId ?? ch?.chat_id ?? "",
-        submissionId: ch?.submissionId ?? ch?.id ?? "",
-      });
+      const ref = String(
+        ch.ref || (ch.usernameClean ? `@${ch.usernameClean}` : "") || ch.channel_ref || ""
+      ).trim();
+      const chatId = ch.channelId ?? ch.chat_id ?? "";
+      const submissionId = ch.submissionId ?? ch.id ?? "";
+      const value = ref || String(chatId || submissionId || "").trim();
+      if (!value) continue;
+
+      const dedupeKey = `${value.toLowerCase()}|${String(chatId)}|${String(submissionId)}`;
+      if (seen.has(dedupeKey)) continue;
+      seen.add(dedupeKey);
+
+      const title = String(ch.title || ch.description || ref || `Canal ${value}`).trim();
+      const status = ch.status ? ` [${ch.status}]` : "";
+      const label = `${title}${ref && !title.includes(ref) ? ` (${ref})` : ""}${status}`;
+
+      options.push({ value, label, chatId, submissionId });
     }
 
     const prevValue = select.value || targetInput?.value?.trim() || "";
@@ -9949,7 +9964,7 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
       options
         .map(
           (opt) =>
-            `<option value="${String(opt.value).replace(/"/g, "&quot;")}" data-chat-id="${opt.chatId}" data-sub-id="${opt.submissionId}">${opt.label.replace(/</g, "&lt;")}</option>`
+            `<option value="${escapeAttr(opt.value)}" data-chat-id="${escapeAttr(opt.chatId)}" data-sub-id="${escapeAttr(opt.submissionId)}">${escapeAttr(opt.label)}</option>`
         )
         .join("");
 
@@ -9958,6 +9973,7 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     } else if (options.length === 1 && targetInput && !targetInput.value.trim()) {
       select.value = options[0].value;
       targetInput.value = options[0].value;
+      targetInput.dispatchEvent(new Event("input", { bubbles: true }));
     }
   }
 
@@ -9971,8 +9987,8 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     }
   });
 
-  // Re-sincroniza cuando cambie bootstrap, favoritos/canales o se abra la pestaña Sponsor
-  ["DOMContentLoaded", "lg:bootstrap-ready", "lg:deeplink"].forEach((ev) => {
+  // Re-sincroniza cuando cambie bootstrap, deeplink o se abra la pestaña Sponsor
+  ["DOMContentLoaded", "lg:bootstrap-ready", "lg:deeplink", "lg:my-channels-ready"].forEach((ev) => {
     window.addEventListener(ev, () => setTimeout(populateSponsorMyChannelsSelect, 0));
   });
 
@@ -9982,48 +9998,150 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     }
   });
 
-  if (typeof window.renderMyChannelsSection === "function" && !window.renderMyChannelsSection.__lgSponsorWrapped) {
-    const origRender = window.renderMyChannelsSection;
-    const wrapped = function (...args) {
-      const res = origRender.apply(this, args);
-      populateSponsorMyChannelsSelect();
-      return res;
-    };
-    wrapped.__lgSponsorWrapped = true;
-    window.renderMyChannelsSection = wrapped;
-  }
-
   populateSponsorMyChannelsSelect();
   window.LG_POPULATE_SPONSOR_MY_CHANNELS = populateSponsorMyChannelsSelect;
-})();
+})(); 
 
-const domTitle =
-      card?.querySelector(".ch-title, .channel-title, .mc-title, h3, h4")?.textContent || "";
-    const domPhoto =
-      card?.querySelector("img")?.getAttribute("src") || "";
+(function () {
+  if (window.__LG_RECENT_BOUND__) return;
+  window.__LG_RECENT_BOUND__ = true;
 
-    recordChannel({
-      submissionId: submissionId || cached?.submission_id || cached?.submissionId || "",
-      channelId: channelId || cached?.channel_id || cached?.channelId || cached?.id || "",
-      title:
-        btn.dataset.title ||
-        cached?.title ||
-        cached?.channel_title ||
-        domTitle ||
-        "Canal",
-      photoUrl:
-        btn.dataset.photoUrl ||
-        cached?.photo_url ||
-        cached?.photoUrl ||
-        domPhoto ||
-        "",
-      url:
-        btn.dataset.url ||
-        cached?.url ||
-        cached?.invite_link ||
-        "",
-    });
-  }, true);
+  const STORAGE_KEY = "lg_recent_channels_v1";
+  const MAX_ITEMS = 10;
+
+  function loadRecent() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      return Array.isArray(raw) ? raw : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveRecent(list) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list.slice(0, MAX_ITEMS)));
+    } catch {}
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function renderRecent() {
+    const wrap = document.getElementById("lg-recent-wrap");
+    const listEl = document.getElementById("lg-recent-list");
+    if (!wrap || !listEl) return;
+
+    const items = loadRecent();
+    if (!items.length) {
+      wrap.hidden = true;
+      listEl.innerHTML = "";
+      return;
+    }
+
+    wrap.hidden = false;
+    listEl.innerHTML = items
+      .map((item) => {
+        const title = escapeHtml(item.title || "Canal");
+        const initial = escapeHtml((item.title || "C").trim().charAt(0).toUpperCase());
+        const url = escapeHtml(item.url || "");
+        const avatar = item.photoUrl
+          ? `<img class="lg-recent-avatar" src="${escapeHtml(item.photoUrl)}" alt="" loading="lazy" />`
+          : `<span class="lg-recent-avatar">${initial}</span>`;
+
+        return `
+          <button
+            type="button"
+            class="lg-recent-chip"
+            data-url="${url}"
+            data-submission-id="${escapeHtml(item.submissionId || "")}"
+            data-channel-id="${escapeHtml(item.channelId || "")}"
+          >
+            ${avatar}
+            <span class="lg-recent-name">${title}</span>
+          </button>`;
+      })
+      .join("");
+  }
+
+  function recordChannel(entry) {
+    if (!entry) return;
+    const key = String(entry.channelId || entry.submissionId || entry.url || entry.title || "");
+    if (!key) return;
+
+    const next = [
+      { ...entry, key, ts: Date.now() },
+      ...loadRecent().filter((it) => String(it.key || it.channelId || it.submissionId || it.url || it.title || "") !== key),
+    ].slice(0, MAX_ITEMS);
+
+    saveRecent(next);
+    renderRecent();
+  }
+
+  document.addEventListener(
+    "click",
+    (ev) => {
+      const chip = ev.target.closest(".lg-recent-chip");
+      if (chip) {
+        const url = chip.dataset.url;
+        if (url) {
+          if (window.Telegram?.WebApp?.openTelegramLink && /^https:\/\/t\.me\//i.test(url)) {
+            window.Telegram.WebApp.openTelegramLink(url);
+          } else {
+            window.open(url, "_blank", "noopener,noreferrer");
+          }
+        }
+        return;
+      }
+
+      const btn = ev.target.closest(".btn-open-channel, [data-open-channel], .mc-link-btn");
+      if (!btn) return;
+
+      const card = btn.closest(".channel-card-2col, .featured-slide-card, .mc-card, .lg-card-hero, .lg-card-glass, .lg-card-rail");
+      const submissionId = btn.dataset.id || btn.dataset.subid || card?.dataset?.subId || "";
+      const channelId = btn.dataset.channelId || btn.dataset.chid || "";
+      const pool = Array.isArray(window.dirAllItems) ? window.dirAllItems : [];
+      const cached = pool.find(
+        (c) =>
+          (submissionId && String(c?.submissionId ?? c?.submission_id ?? c?.id ?? "") === String(submissionId)) ||
+          (channelId && String(c?.channelId ?? c?.channel_id ?? "") === String(channelId))
+      );
+
+      const domTitle =
+        card?.querySelector(".ch-title, .channel-title, .channel-title-btn, .mc-title, h3, h4")?.textContent || "";
+      const domPhoto =
+        card?.querySelector("img")?.getAttribute("src") || "";
+
+      recordChannel({
+        submissionId: submissionId || cached?.submission_id || cached?.submissionId || "",
+        channelId: channelId || cached?.channel_id || cached?.channelId || cached?.id || "",
+        title:
+          btn.dataset.title ||
+          cached?.title ||
+          cached?.channel_title ||
+          domTitle.trim() ||
+          "Canal",
+        photoUrl:
+          btn.dataset.photoUrl ||
+          cached?.photo_url ||
+          cached?.photoUrl ||
+          domPhoto ||
+          "",
+        url:
+          btn.dataset.url ||
+          btn.getAttribute("href") ||
+          cached?.url ||
+          cached?.invite_link ||
+          "",
+      });
+    },
+    true
+  );
 
   document.addEventListener("click", (ev) => {
     if (ev.target.closest("#lg-recent-clear")) {
