@@ -4950,80 +4950,149 @@ body.is-plan-pro [data-only-free],
         return tg && tg.initData ? tg.initData : "";
       }
 
-      function apiCall(action, payload = {}) {
-        const initData = getInitData();
-        const traceViews =
-          action === "track_channel_link_click" || action === "miniapp_directory";
+      function apiCall(action, payload = {}, options = {}) {
+  const safePayload =
+    payload && typeof payload === "object" && !Array.isArray(payload) ? payload : {};
+  const timeoutMs =
+    typeof options.timeoutMs === "number" && options.timeoutMs > 0
+      ? options.timeoutMs
+      : 15000;
 
+  const initData =
+    typeof getInitData === "function"
+      ? getInitData()
+      : window.Telegram?.WebApp?.initData || "";
+
+  const traceViews =
+    action === "track_channel_link_click" || action === "miniapp_directory";
+
+  const readPendingViews = () => {
+    try {
+      return localStorage.getItem("lista_golden_pending_views_v1");
+    } catch (_) {
+      return null;
+    }
+  };
+
+  if (traceViews) {
+    console.log(`[API_REQ:${action}]`, {
+      submission_id: safePayload.submission_id ?? safePayload.id ?? null,
+      channel_id: safePayload.channel_id ?? null,
+      payload: safePayload,
+    });
+  }
+
+  return new Promise((resolve, reject) => {
+    if (!action || typeof action !== "string") {
+      reject(new Error("Acción de API inválida."));
+      return;
+    }
+
+    if (!initData) {
+      reject(
+        new Error("Abre esta Mini App desde Telegram para autenticar initData.")
+      );
+      return;
+    }
+
+    const endpoint =
+      typeof API_ENDPOINT === "string" ? API_ENDPOINT.trim() : window.API_ENDPOINT;
+
+    if (!endpoint) {
+      reject(new Error("No está configurado API_ENDPOINT."));
+      return;
+    }
+
+    if (typeof window.$ !== "function" || typeof window.$.ajax !== "function") {
+      reject(new Error("jQuery AJAX no está disponible."));
+      return;
+    }
+
+    const requestBody = JSON.stringify({
+      ...safePayload,
+      action,
+      initData,
+    });
+
+    window.$.ajax({
+      url: endpoint,
+      method: "POST",
+      contentType: "application/json",
+      dataType: "json",
+      timeout: timeoutMs,
+      data: requestBody,
+      success: function (res) {
         if (traceViews) {
-          console.log(`[API_REQ:${action}]`, {
-            submission_id: payload.submission_id ?? payload.id ?? null,
-            channel_id: payload.channel_id ?? null,
-            payload,
+          const items = Array.isArray(res?.items)
+            ? res.items
+            : Array.isArray(res?.channels)
+              ? res.channels
+              : null;
+
+          console.log(`[API_RES:${action}]`, {
+            ok: res?.ok,
+            views: res?.views ?? res?.directory_views ?? null,
+            pending: readPendingViews(),
+            channelsSummary: items
+              ? items.map((ch) => ({
+                  id: ch.submission_id ?? ch.id,
+                  chId: ch.channel_id,
+                  views: ch.directory_views ?? ch.views_count ?? ch.views ?? 0,
+                }))
+              : undefined,
           });
         }
 
-        return new Promise((resolve, reject) => {
-          if (!initData) {
-            reject(new Error("Abre esta Mini App desde Telegram para autenticar initData."));
-            return;
-          }
-          $.ajax({
-            url: API_ENDPOINT,
-            method: "POST",
-            contentType: "application/json",
-            dataType: "json",
-            data: JSON.stringify(Object.assign({ action, initData }, payload)),
-            success: function (res) {
-              if (traceViews) {
-                const items = Array.isArray(res?.items)
-                  ? res.items
-                  : Array.isArray(res?.channels)
-                    ? res.channels
-                    : null;
-                console.log(`[API_RES:${action}]`, {
-                  ok: res?.ok,
-                  views: res?.views ?? res?.directory_views ?? null,
-                  pending: localStorage.getItem("lista_golden_pending_views_v1"),
-                  channelsSummary: items
-                    ? items.map((ch) => ({
-                        id: ch.submission_id ?? ch.id,
-                        chId: ch.channel_id,
-                        views: ch.directory_views ?? ch.views_count ?? ch.views ?? 0,
-                      }))
-                    : undefined,
-                });
-              }
+        if (!res || typeof res !== "object" || res.ok === false) {
+          const msg =
+            res?.error || res?.message || "Error en la respuesta del servidor";
+          const err = new Error(msg);
+          err.code = res?.code || "API_ERROR";
+          err.data = res || null;
+          reject(err);
+          return;
+        }
 
-              if (!res || res.ok === false) {
-                const msg =
-                  (res && (res.error || res.message)) ||
-                  "Error en la respuesta del servidor";
-                reject(new Error(msg));
-                return;
-              }
-              resolve(res);
-            },
-            error: function (xhr) {
-              let parsed = xhr.responseJSON;
-              if (!parsed && xhr.responseText) {
-                try {
-                  parsed = JSON.parse(xhr.responseText);
-                } catch (_) {
-                  parsed = null;
-                }
-              }
-              const msg =
-                (parsed && (parsed.error || parsed.message)) ||
-                `Fallo de red (${xhr.status || "sin conexión"})`;
-              if (traceViews) {
-                console.error(`[API_ERR:${action}]`, { status: xhr.status, msg, parsed });
-              }
-              reject(new Error(msg));
-            },
+        resolve(res);
+      },
+      error: function (xhr, textStatus) {
+        let parsed = xhr?.responseJSON;
+        if (!parsed && xhr?.responseText) {
+          try {
+            parsed = JSON.parse(xhr.responseText);
+          } catch (_) {
+            parsed = null;
+          }
+        }
+
+        const status = xhr?.status || 0;
+        const fallbackMsg =
+          textStatus === "timeout"
+            ? `Tiempo de espera agotado (${timeoutMs} ms)`
+            : `Fallo de red (${status || "sin conexión"})`;
+
+        const msg = parsed?.error || parsed?.message || fallbackMsg;
+        const err = new Error(msg);
+        err.status = status;
+        err.code = parsed?.code || textStatus || "NETWORK_ERROR";
+        err.data = parsed || null;
+
+        if (traceViews) {
+          console.error(`[API_ERR:${action}]`, {
+            status,
+            textStatus,
+            msg,
+            parsed,
           });
-        });
-      }
+        }
+
+        reject(err);
+      },
+    });
+  });
+}
+
+window.apiCall = apiCall;
 
       function isChannelFeatured(ch) {
         return Boolean(
@@ -9872,37 +9941,110 @@ if (document.readyState === "loading") {
     `;
   }
 
+  let isLoadingSponsorCatalog = false;
+  let isSubmittingSponsorOrder = false;
+  let catalogCache = Array.isArray(window.catalogCache) ? window.catalogCache : [];
+
+  function escapeHtml(str) {
+    return String(str ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getSelectedChatIds() {
+    const listEl = document.getElementById("lg-sponsor-catalog-list");
+    if (!listEl) return [];
+    return Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked'))
+      .map((el) => Number(el.value))
+      .filter((id) => Number.isFinite(id));
+  }
+
   async function loadSponsorCatalog() {
     const listEl = document.getElementById("lg-sponsor-catalog-list");
-    if (!listEl || typeof window.apiCall !== "function") return;
+    if (!listEl) return;
 
-    const res = await window.apiCall("sponsor_catalog", {}).catch(() => null);
-    catalogCache = Array.isArray(res?.channels) ? res.channels : [];
-
-    if (!catalogCache.length) {
-      listEl.innerHTML = '<p class="dim-note">No hay canales activos en el catálogo.</p>';
+    if (typeof window.apiCall !== "function") {
+      listEl.innerHTML =
+        '<p class="dim-note">La conexión con la API aún no está lista.</p>';
       return;
     }
 
-    listEl.innerHTML = catalogCache
-      .map((ch) => {
-        const title = ch.channel_title || ch.channel_username || `Canal ${ch.chat_id}`;
-        return `
-          <label class="lg-catalog-item">
-            <input type="checkbox" value="${Number(ch.chat_id)}" />
-            <span>${title}</span>
-            <small>⭐ ${Number(ch.price_stars ?? 50)} · 🪙 ${Number(ch.price_gld ?? 150)}</small>
-          </label>
-        `;
-      })
-      .join("");
+    if (isLoadingSponsorCatalog) return;
+    isLoadingSponsorCatalog = true;
 
-    renderQuote();
+    const selectedIds = new Set(
+      Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map(
+        (input) => String(input.value)
+      )
+    );
+
+    if (!catalogCache.length) {
+      listEl.innerHTML = '<p class="dim-note">Cargando canales...</p>';
+    }
+
+    try {
+      const res = await window.apiCall("sponsor_catalog", {});
+      catalogCache = Array.isArray(res?.channels) ? res.channels : [];
+      window.catalogCache = catalogCache;
+
+      if (!catalogCache.length) {
+        listEl.innerHTML =
+          '<p class="dim-note">No hay canales activos en el catálogo.</p>';
+        if (typeof renderQuote === "function") renderQuote();
+        return;
+      }
+
+      listEl.innerHTML = catalogCache
+        .map((ch) => {
+          const chatId = Number(ch?.chat_id);
+          if (!Number.isFinite(chatId)) return "";
+
+          const rawTitle =
+            ch.channel_title || ch.channel_username || `Canal ${chatId}`;
+          const safeTitle = escapeHtml(rawTitle);
+
+          const stars = Number.isFinite(Number(ch.price_stars))
+            ? Number(ch.price_stars)
+            : 50;
+          const gld = Number.isFinite(Number(ch.price_gld))
+            ? Number(ch.price_gld)
+            : 150;
+
+          const checkedAttr = selectedIds.has(String(chatId)) ? " checked" : "";
+
+          return `
+            <label class="lg-catalog-item">
+              <input type="checkbox" value="${chatId}"${checkedAttr} />
+              <span>${safeTitle}</span>
+              <small>⭐ ${stars} · 🪙 ${gld}</small>
+            </label>
+          `;
+        })
+        .join("");
+
+      if (typeof renderQuote === "function") renderQuote();
+    } catch (err) {
+      console.error("[loadSponsorCatalog]", err);
+      const errMsg = escapeHtml(err?.message || "No se pudo cargar el catálogo.");
+      listEl.innerHTML = `<p class="dim-note">${errMsg}</p>`;
+    } finally {
+      isLoadingSponsorCatalog = false;
+    }
   }
 
   async function submitOrder(paymentMethod) {
+    if (isSubmittingSponsorOrder) return;
+
     const targetChatIds = getSelectedChatIds();
     if (!targetChatIds.length) return;
+
+    if (typeof window.apiCall !== "function") {
+      console.error("[submitOrder] window.apiCall no está disponible.");
+      return;
+    }
 
     const payload = {
       target_type: "channel",
@@ -9910,28 +10052,66 @@ if (document.readyState === "loading") {
       pkg_code: document.getElementById("lg-sponsor-pkg")?.value || "24h",
       with_pin: Boolean(document.getElementById("lg-sponsor-pin")?.checked),
       payment_method: paymentMethod,
-      channel_ref: document.getElementById("lg-sponsor-target")?.value?.trim() || null,
+      channel_ref:
+        document.getElementById("lg-sponsor-target")?.value?.trim() || null,
     };
 
-    const res = await window.apiCall("create_sponsor_order", payload);
-    if (paymentMethod === "stars" && res?.invoice_url && window.Telegram?.WebApp?.openInvoice) {
-      window.Telegram.WebApp.openInvoice(res.invoice_url, (status) => {
-        if (status === "paid") {
-          window.dispatchEvent(new CustomEvent("lg:stars-paid", { detail: res }));
-        }
-      });
-    } else {
-      window.dispatchEvent(new CustomEvent("lg:bootstrap-ready", { detail: res }));
+    isSubmittingSponsorOrder = true;
+    try {
+      const res = await window.apiCall("create_sponsor_order", payload);
+
+      if (
+        paymentMethod === "stars" &&
+        res?.invoice_url &&
+        window.Telegram?.WebApp?.openInvoice
+      ) {
+        window.Telegram.WebApp.openInvoice(res.invoice_url, (status) => {
+          if (status === "paid") {
+            window.dispatchEvent(
+              new CustomEvent("lg:stars-paid", { detail: res })
+            );
+          }
+        });
+      } else {
+        window.dispatchEvent(
+          new CustomEvent("lg:bootstrap-ready", { detail: res })
+        );
+      }
+    } catch (err) {
+      console.error("[submitOrder]", err);
+    } finally {
+      isSubmittingSponsorOrder = false;
     }
   }
 
   document.addEventListener("change", (e) => {
-    if (e.target.closest("#lg-sponsor-builder")) renderQuote();
+    if (e.target.closest("#lg-sponsor-builder") && typeof renderQuote === "function") {
+      renderQuote();
+    }
   });
-  document.getElementById("lg-sponsor-pay-stars")?.addEventListener("click", () => submitOrder("stars"));
-  document.getElementById("lg-sponsor-pay-gld")?.addEventListener("click", () => submitOrder("gld"));
-  window.addEventListener("DOMContentLoaded", loadSponsorCatalog);
+
+  document
+    .getElementById("lg-sponsor-pay-stars")
+    ?.addEventListener("click", () => submitOrder("stars"));
+
+  document
+    .getElementById("lg-sponsor-pay-gld")
+    ?.addEventListener("click", () => submitOrder("gld"));
+
+  // Arranque único y seguro + recarga al abrir la pestaña de patrocinios
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadSponsorCatalog, { once: true });
+  } else {
+    loadSponsorCatalog();
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.closest('[data-store-tab="sponsor"]')) {
+      loadSponsorCatalog();
+    }
+  });
 })();
+
 </script>
 <script>
 
