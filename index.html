@@ -9589,7 +9589,7 @@ if (document.readyState === "loading") {
     }
 
     if (!limit) {
-      textEl.textContent = `Favoritos: ${count} / ∞`;
+      textEl.textContent = `${count} / ∞`;
       bar.dataset.state = "unlimited";
       if (fillEl) fillEl.style.width = "100%";
       syncToggleButtonsLock(false);
@@ -9597,7 +9597,7 @@ if (document.readyState === "loading") {
     }
 
     const pct = Math.min(100, Math.round((count / limit) * 100));
-    textEl.textContent = `Favoritos: ${count} / ${limit}`;
+    textEl.textContent = `${count} / ${limit}`;
     if (fillEl) fillEl.style.width = `${pct}%`;
 
     bar.dataset.state = count >= limit ? "full" : pct >= 80 ? "near" : "ok";
