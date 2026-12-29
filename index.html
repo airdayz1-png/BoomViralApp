@@ -8485,11 +8485,17 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   }
 
   function getUserGldBalance() {
-    const bs = window.bootstrapState || {};
-    const raw = window.LG_GLD_BALANCE ?? bs.user?.gld_balance ?? bs.user?.coins ?? bs.wallet?.balance ?? 0;
-    const num = Number(raw);
-    return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
-  }
+  const bs = window.bootstrapState || {};
+  const raw =
+    window.LG_GLD_BALANCE ??
+    bs.user?.coin_balance ??
+    bs.user?.gld_balance ??
+    bs.user?.coins ??
+    bs.wallet?.balance ??
+    0;
+  const num = Number(raw);
+  return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+}
 
   function calcItemTotal(item) {
     const basePart = item.fixedPrice != null
@@ -8682,17 +8688,30 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
     }
 
     const gldInput = document.getElementById("lg-gld-input");
-    const gldHint = document.getElementById("lg-gld-max-hint");
-    if (gldInput) { gldInput.max = String(t.maxRedeemable); gldInput.value = String(t.gldApplied); }
-    if (gldHint) gldHint.textContent = `Tope: ${t.maxRedeemable} GLD`;
-
-    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = String(v); };
-    setTxt("lg-subtotal", `${t.subtotal} ⭐`);
-    setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} ⭐ (${t.tier.label})` : "0 ⭐");
-    setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0 GLD");
-    setTxt("lg-total", `${t.total} ⭐`);
-    setTxt("lg-cashback", `+${t.cashbackGld} GLD`);
+const gldHint = document.getElementById("lg-gld-max-hint");
+if (gldInput) {
+  gldInput.max = String(t.maxRedeemable);
+  if (document.activeElement !== gldInput) {
+    gldInput.value = String(t.gldApplied);
   }
+}
+    
+if (gldHint) {
+  const balance = typeof getUserGldBalance === "function" ? getUserGldBalance() : null;
+  gldHint.textContent = balance !== null
+    ? `Tope: ${t.maxRedeemable} GLD · Saldo: ${balance} GLD`
+    : `Tope: ${t.maxRedeemable} GLD`;
+}
+    
+const setTxt = (id, v) => {
+  const el = document.getElementById(id);
+  if (el) el.textContent = String(v);
+};
+setTxt("lg-subtotal", `${t.subtotal} ⭐`);
+setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} ⭐ (${t.tier.label})` : "0 ⭐");
+setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0 GLD");
+setTxt("lg-total", `${t.total} ⭐`);
+setTxt("lg-cashback", `+${t.cashbackGld} GLD`);
 
   function renderAll() {
     const state = loadCartState();
