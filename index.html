@@ -9919,47 +9919,6 @@ if (document.readyState === "loading") {
 </script>
 <script>
 (function () {
-  let catalogCache = [];
-
-  function getSelectedChatIds() {
-    return Array.from(document.querySelectorAll('#lg-sponsor-catalog-list input[type="checkbox"]:checked'))
-      .map((el) => Number(el.value))
-      .filter(Number.isFinite);
-  }
-
-  function renderQuote() {
-    const quoteEl = document.getElementById("lg-sponsor-quote");
-    if (!quoteEl) return;
-
-    const selectedChatIds = getSelectedChatIds();
-    const pkgCode = document.getElementById("lg-sponsor-pkg")?.value || "24h";
-    const withPin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
-
-    if (!selectedChatIds.length) {
-      quoteEl.textContent = "Selecciona al menos un canal del catálogo.";
-      return;
-    }
-
-    const linked = Array.isArray(window.bootstrapState?.linked_channels)
-      ? window.bootstrapState.linked_channels
-      : [];
-
-    const quote = window.calcularPrecioMultiCanalMiniApp({
-      selectedChatIds,
-      catalogChannels: catalogCache,
-      userLinkedChannels: linked,
-      pkgCode,
-      withPin,
-    });
-
-    const lines = quote.breakdown.map((b) => `${b.label}: ⭐ ${b.stars} / 🪙 ${b.gld}`).join(" · ");
-    quoteEl.innerHTML = `
-      <strong>Total: ⭐ ${quote.totalStars} · 🪙 ${quote.totalGld}</strong>
-      ${quote.discountPct ? `<span>(-${quote.discountPct}% dto.)</span>` : ""}
-      <div class="dim-note">${lines}</div>
-    `;
-  }
-
   let isLoadingSponsorCatalog = false;
   let isSubmittingSponsorOrder = false;
   let catalogCache = Array.isArray(window.catalogCache) ? window.catalogCache : [];
@@ -9981,13 +9940,57 @@ if (document.readyState === "loading") {
       .filter((id) => Number.isFinite(id));
   }
 
+  function renderQuote() {
+    const quoteEl = document.getElementById("lg-sponsor-quote");
+    if (!quoteEl) return;
+
+    const selectedChatIds = getSelectedChatIds();
+    const pkgCode = document.getElementById("lg-sponsor-pkg")?.value || "24h";
+    const withPin = Boolean(document.getElementById("lg-sponsor-pin")?.checked);
+
+    if (!selectedChatIds.length) {
+      quoteEl.textContent = "Selecciona al menos un canal del catálogo.";
+      return;
+    }
+
+    if (typeof window.calcularPrecioMultiCanalMiniApp !== "function") {
+      quoteEl.textContent = "Calculando tarifa...";
+      return;
+    }
+
+    const linked = Array.isArray(window.bootstrapState?.linked_channels)
+      ? window.bootstrapState.linked_channels
+      : [];
+
+    const quote = window.calcularPrecioMultiCanalMiniApp({
+      selectedChatIds,
+      catalogChannels: catalogCache,
+      userLinkedChannels: linked,
+      pkgCode,
+      withPin,
+    });
+
+    const lines = (quote.breakdown || [])
+      .map((b) => `${escapeHtml(b.label)}: ⭐ ${Number(b.stars) || 0} / 🪙 ${Number(b.gld) || 0}`)
+      .join(" · ");
+
+    const discountHtml = quote.discountPct
+      ? `<span>(-${escapeHtml(quote.discountPct)}% dto.)</span>`
+      : "";
+
+    quoteEl.innerHTML = `
+      <strong>Total: ⭐ ${Number(quote.totalStars) || 0} · 🪙 ${Number(quote.totalGld) || 0}</strong>
+      ${discountHtml}
+      <div class="dim-note">${lines}</div>
+    `;
+  }
+
   async function loadSponsorCatalog() {
     const listEl = document.getElementById("lg-sponsor-catalog-list");
     if (!listEl) return;
 
     if (typeof window.apiCall !== "function") {
-      listEl.innerHTML =
-        '<p class="dim-note">La conexión con la API aún no está lista.</p>';
+      listEl.innerHTML = '<p class="dim-note">La conexión con la API aún no está lista.</p>';
       return;
     }
 
@@ -10010,9 +10013,8 @@ if (document.readyState === "loading") {
       window.catalogCache = catalogCache;
 
       if (!catalogCache.length) {
-        listEl.innerHTML =
-          '<p class="dim-note">No hay canales activos en el catálogo.</p>';
-        if (typeof renderQuote === "function") renderQuote();
+        listEl.innerHTML = '<p class="dim-note">No hay canales activos en el catálogo.</p>';
+        renderQuote();
         return;
       }
 
@@ -10021,17 +10023,11 @@ if (document.readyState === "loading") {
           const chatId = Number(ch?.chat_id);
           if (!Number.isFinite(chatId)) return "";
 
-          const rawTitle =
-            ch.channel_title || ch.channel_username || `Canal ${chatId}`;
+          const rawTitle = ch.channel_title || ch.channel_username || `Canal ${chatId}`;
           const safeTitle = escapeHtml(rawTitle);
 
-          const stars = Number.isFinite(Number(ch.price_stars))
-            ? Number(ch.price_stars)
-            : 50;
-          const gld = Number.isFinite(Number(ch.price_gld))
-            ? Number(ch.price_gld)
-            : 150;
-
+          const stars = Number.isFinite(Number(ch.price_stars)) ? Number(ch.price_stars) : 50;
+          const gld = Number.isFinite(Number(ch.price_gld)) ? Number(ch.price_gld) : 150;
           const checkedAttr = selectedIds.has(String(chatId)) ? " checked" : "";
 
           return `
@@ -10044,7 +10040,7 @@ if (document.readyState === "loading") {
         })
         .join("");
 
-      if (typeof renderQuote === "function") renderQuote();
+      renderQuote();
     } catch (err) {
       console.error("[loadSponsorCatalog]", err);
       const errMsg = escapeHtml(err?.message || "No se pudo cargar el catálogo.");
@@ -10058,7 +10054,10 @@ if (document.readyState === "loading") {
     if (isSubmittingSponsorOrder) return;
 
     const targetChatIds = getSelectedChatIds();
-    if (!targetChatIds.length) return;
+    if (!targetChatIds.length) {
+      renderQuote();
+      return;
+    }
 
     if (typeof window.apiCall !== "function") {
       console.error("[submitOrder] window.apiCall no está disponible.");
@@ -10071,30 +10070,21 @@ if (document.readyState === "loading") {
       pkg_code: document.getElementById("lg-sponsor-pkg")?.value || "24h",
       with_pin: Boolean(document.getElementById("lg-sponsor-pin")?.checked),
       payment_method: paymentMethod,
-      channel_ref:
-        document.getElementById("lg-sponsor-target")?.value?.trim() || null,
+      channel_ref: document.getElementById("lg-sponsor-target")?.value?.trim() || null,
     };
 
     isSubmittingSponsorOrder = true;
     try {
       const res = await window.apiCall("create_sponsor_order", payload);
 
-      if (
-        paymentMethod === "stars" &&
-        res?.invoice_url &&
-        window.Telegram?.WebApp?.openInvoice
-      ) {
+      if (paymentMethod === "stars" && res?.invoice_url && window.Telegram?.WebApp?.openInvoice) {
         window.Telegram.WebApp.openInvoice(res.invoice_url, (status) => {
           if (status === "paid") {
-            window.dispatchEvent(
-              new CustomEvent("lg:stars-paid", { detail: res })
-            );
+            window.dispatchEvent(new CustomEvent("lg:stars-paid", { detail: res }));
           }
         });
       } else {
-        window.dispatchEvent(
-          new CustomEvent("lg:bootstrap-ready", { detail: res })
-        );
+        window.dispatchEvent(new CustomEvent("lg:sponsor-order-created", { detail: res }));
       }
     } catch (err) {
       console.error("[submitOrder]", err);
@@ -10104,20 +10094,14 @@ if (document.readyState === "loading") {
   }
 
   document.addEventListener("change", (e) => {
-    if (e.target.closest("#lg-sponsor-builder") && typeof renderQuote === "function") {
+    if (e.target.closest("#lg-sponsor-builder")) {
       renderQuote();
     }
   });
 
-  document
-    .getElementById("lg-sponsor-pay-stars")
-    ?.addEventListener("click", () => submitOrder("stars"));
+  document.getElementById("lg-sponsor-pay-stars")?.addEventListener("click", () => submitOrder("stars"));
+  document.getElementById("lg-sponsor-pay-gld")?.addEventListener("click", () => submitOrder("gld"));
 
-  document
-    .getElementById("lg-sponsor-pay-gld")
-    ?.addEventListener("click", () => submitOrder("gld"));
-
-  // Arranque único y seguro + recarga al abrir la pestaña de patrocinios
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", loadSponsorCatalog, { once: true });
   } else {
@@ -10130,8 +10114,8 @@ if (document.readyState === "loading") {
     }
   });
 })();
-
 </script>
+
 <script>
 
  (function () {
