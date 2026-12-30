@@ -6169,7 +6169,7 @@ function renderUserProfileCard() {
         const username = user.username ?? tgSdkUser?.username ?? null;
 
         const labelName = firstName || username || (uid ? `ID ${uid}` : "Usuario");
-        $("#user-line").text(`${labelName} // UID:${uid ?? "desconocido"}`);
+        $("#user-line").text(`${labelName} // ID:${uid ?? "desconocido"}`);
 
         const $badge = $("#tier-badge");
         if (user.is_vip) {
