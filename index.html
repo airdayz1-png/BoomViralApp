@@ -8485,16 +8485,23 @@ function renderAccordionCatalog(categories, onAddItem, cartQtyById = {}) {
   }
 
   function getUserGldBalance() {
-  const bs = window.bootstrapState || {};
+  const src =
+    window.currentUser ??
+    window.userProfile ??
+    window.appState?.user ??
+    null;
+
+  if (!src) return null;
+
   const raw =
-    window.LG_GLD_BALANCE ??
-    bs.user?.coin_balance ??
-    bs.user?.gld_balance ??
-    bs.user?.coins ??
-    bs.wallet?.balance ??
-    0;
+    src.coin_balance ??
+    src.gld_balance ??
+    src.gldBalance ??
+    src.balance ??
+    null;
+
   const num = Number(raw);
-  return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+  return raw !== null && raw !== "" && Number.isFinite(num) ? num : null;
 }
 
   function calcItemTotal(item) {
@@ -8695,14 +8702,22 @@ if (gldInput) {
     gldInput.value = String(t.gldApplied);
   }
 }
-    
+
 if (gldHint) {
-  const balance = typeof getUserGldBalance === "function" ? getUserGldBalance() : null;
+  const rawBalance = typeof getUserGldBalance === "function" ? getUserGldBalance() : null;
+  const isValidNum =
+    rawBalance !== null &&
+    rawBalance !== undefined &&
+    rawBalance !== "" &&
+    typeof rawBalance !== "boolean" &&
+    Number.isFinite(Number(rawBalance));
+  const balance = isValidNum ? Number(rawBalance) : null;
+
   gldHint.textContent = balance !== null
     ? `Tope: ${t.maxRedeemable} GLD · Saldo: ${balance} GLD`
     : `Tope: ${t.maxRedeemable} GLD`;
 }
-    
+
 const setTxt = (id, v) => {
   const el = document.getElementById(id);
   if (el) el.textContent = String(v);
@@ -8712,7 +8727,7 @@ setTxt("lg-volume-discount", t.tier ? `-${t.volumeDiscount} ⭐ (${t.tier.label}
 setTxt("lg-gld-applied", t.gldApplied > 0 ? `-${t.gldApplied} GLD` : "0 GLD");
 setTxt("lg-total", `${t.total} ⭐`);
 setTxt("lg-cashback", `+${t.cashbackGld} GLD`);
-  }
+
   function renderAll() {
     const state = loadCartState();
     renderCatalog(state);
@@ -9986,69 +10001,84 @@ if (document.readyState === "loading") {
   }
 
   async function loadSponsorCatalog() {
-    const listEl = document.getElementById("lg-sponsor-catalog-list");
-    if (!listEl) return;
+  const listEl = document.getElementById("lg-sponsor-catalog-list");
+  if (!listEl) {
+    console.warn("[loadSponsorCatalog] Falta #lg-sponsor-catalog-list en el DOM.");
+    return;
+  }
 
-    if (typeof window.apiCall !== "function") {
-      listEl.innerHTML = '<p class="dim-note">La conexión con la API aún no está lista.</p>';
+  if (typeof window.apiCall !== "function") {
+    listEl.innerHTML = '<p class="dim-note">La conexión con la API aún no está lista.</p>';
+    return;
+  }
+
+  if (isLoadingSponsorCatalog) return;
+  isLoadingSponsorCatalog = true;
+
+  const selectedIds = new Set(
+    Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map(
+      (input) => String(input.value)
+    )
+  );
+
+  if (!Array.isArray(catalogCache) || !catalogCache.length) {
+    listEl.innerHTML = '<p class="dim-note">Cargando canales...</p>';
+  }
+
+  try {
+    const res = await window.apiCall("sponsor_catalog", {});
+    console.debug("[loadSponsorCatalog] res:", res);
+
+    const rawChannels = Array.isArray(res?.channels)
+      ? res.channels
+      : Array.isArray(res?.data?.channels)
+        ? res.data.channels
+        : [];
+
+    catalogCache = rawChannels;
+    window.catalogCache = catalogCache;
+
+    if (!catalogCache.length) {
+      listEl.innerHTML = '<p class="dim-note">No hay canales activos en el catálogo.</p>';
+      if (typeof renderQuote === "function") renderQuote();
       return;
     }
 
-    if (isLoadingSponsorCatalog) return;
-    isLoadingSponsorCatalog = true;
+    const html = catalogCache
+      .map((ch) => {
+        const rawId = ch?.chat_id;
+        if (rawId === null || rawId === undefined || String(rawId).trim() === "") return "";
+        const chatIdStr = String(rawId).trim();
 
-    const selectedIds = new Set(
-      Array.from(listEl.querySelectorAll('input[type="checkbox"]:checked')).map(
-        (input) => String(input.value)
-      )
-    );
+        const rawTitle = ch.channel_title || ch.channel_username || `Canal ${chatIdStr}`;
+        const safeTitle = typeof escapeHtml === "function" ? escapeHtml(rawTitle) : String(rawTitle);
 
-    if (!catalogCache.length) {
-      listEl.innerHTML = '<p class="dim-note">Cargando canales...</p>';
-    }
+        const stars = Number.isFinite(Number(ch.price_stars)) ? Number(ch.price_stars) : 50;
+        const gld = Number.isFinite(Number(ch.price_gld)) ? Number(ch.price_gld) : 150;
+        const checkedAttr = selectedIds.has(chatIdStr) ? " checked" : "";
 
-    try {
-      const res = await window.apiCall("sponsor_catalog", {});
-      catalogCache = Array.isArray(res?.channels) ? res.channels : [];
-      window.catalogCache = catalogCache;
+        return `
+          <label class="lg-catalog-item">
+            <input type="checkbox" value="${escapeHtml(chatIdStr)}"${checkedAttr} />
+            <span>${safeTitle}</span>
+            <small>⭐ ${stars} · 🪙 ${gld}</small>
+          </label>
+        `;
+      })
+      .join("");
 
-      if (!catalogCache.length) {
-        listEl.innerHTML = '<p class="dim-note">No hay canales activos en el catálogo.</p>';
-        renderQuote();
-        return;
-      }
+    listEl.innerHTML = html || '<p class="dim-note">No hay canales válidos para mostrar.</p>';
 
-      listEl.innerHTML = catalogCache
-        .map((ch) => {
-          const chatId = Number(ch?.chat_id);
-          if (!Number.isFinite(chatId)) return "";
-
-          const rawTitle = ch.channel_title || ch.channel_username || `Canal ${chatId}`;
-          const safeTitle = escapeHtml(rawTitle);
-
-          const stars = Number.isFinite(Number(ch.price_stars)) ? Number(ch.price_stars) : 50;
-          const gld = Number.isFinite(Number(ch.price_gld)) ? Number(ch.price_gld) : 150;
-          const checkedAttr = selectedIds.has(String(chatId)) ? " checked" : "";
-
-          return `
-            <label class="lg-catalog-item">
-              <input type="checkbox" value="${chatId}"${checkedAttr} />
-              <span>${safeTitle}</span>
-              <small>⭐ ${stars} · 🪙 ${gld}</small>
-            </label>
-          `;
-        })
-        .join("");
-
-      renderQuote();
-    } catch (err) {
-      console.error("[loadSponsorCatalog]", err);
-      const errMsg = escapeHtml(err?.message || "No se pudo cargar el catálogo.");
-      listEl.innerHTML = `<p class="dim-note">${errMsg}</p>`;
-    } finally {
-      isLoadingSponsorCatalog = false;
-    }
+    if (typeof renderQuote === "function") renderQuote();
+  } catch (err) {
+    console.error("[loadSponsorCatalog]", err);
+    const rawErr = err?.message || "No se pudo cargar el catálogo.";
+    const errMsg = typeof escapeHtml === "function" ? escapeHtml(rawErr) : rawErr;
+    listEl.innerHTML = `<p class="dim-note">${errMsg}</p>`;
+  } finally {
+    isLoadingSponsorCatalog = false;
   }
+}
 
   async function submitOrder(paymentMethod) {
     if (isSubmittingSponsorOrder) return;
