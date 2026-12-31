@@ -3697,6 +3697,132 @@ body.is-plan-pro [data-only-free],
 
     <!-- 5. POST LOOP -->
     <section id="pane-loop" class="view-pane lg-lists-wrap">
+<!-- CREADOR / EDITOR DE POST Y PUBLICACIÓN EN CANAL VINCULADO -->
+<section class="cyber-card" id="loop-creator-card">
+  <div class="card-head">
+    <div class="card-heading">🚀 Crear / Publicar Post</div>
+    <button id="loop-cancel-edit" type="button" class="cyber-btn cyber-btn-ghost" style="display:none;">
+      ✕ Cancelar edición
+    </button>
+  </div>
+
+  <form id="form-create-loop" autocomplete="off">
+    <input type="hidden" id="loop-edit-id" value="" />
+
+    <label for="loop-title">Título interno (opcional)</label>
+    <input id="loop-title" type="text" maxlength="80" placeholder="Ej: Promo Viernes VIP" />
+
+    <label for="loop-body">Contenido del post (HTML de Telegram) *</label>
+    <textarea
+      id="loop-body"
+      required
+      placeholder="Escribe tu mensaje... Soporta <b>negrita</b>, <i>cursiva</i>, <a href='https://...'>enlace</a>"
+    ></textarea>
+
+    <!-- Vista previa en vivo -->
+    <div id="loop-preview-box" class="mc-card" style="margin-top:8px; display:none;">
+      <div class="hud-label" style="margin-bottom:6px;">Vista previa</div>
+      <div id="loop-preview-body" class="item-desc" style="margin-top:0;"></div>
+      <div id="loop-preview-btn-wrap" style="margin-top:8px;"></div>
+    </div>
+
+    <!-- Selector de canales vinculados -->
+    <label>Canales vinculados de destino</label>
+    <div id="loop-channels-picker" class="mc-badges" style="margin-bottom:6px;">
+      <span class="dim-note">Sincronizando canales vinculados...</span>
+    </div>
+
+    <!-- Modo y frecuencia -->
+    <div class="hud-grid" style="margin-top:6px;">
+      <div>
+        <label for="loop-mode">Modo de repetición</label>
+        <select id="loop-mode">
+          <option value="daily_count">Veces por día</option>
+          <option value="every_hours">Cada X horas</option>
+        </select>
+      </div>
+      <div id="wrap-daily">
+        <label for="loop-daily">Repeticiones / día</label>
+        <input id="loop-daily" type="number" min="1" max="24" value="1" />
+      </div>
+      <div id="wrap-hours" style="display:none;">
+        <label for="loop-hours">Cada cuántas horas</label>
+        <input id="loop-hours" type="number" min="1" max="168" value="12" />
+      </div>
+    </div>
+
+    <!-- Multimedia y Spoiler -->
+    <label for="loop-media-type">Archivo multimedia (opcional)</label>
+    <select id="loop-media-type">
+      <option value="none">Sin multimedia (solo texto)</option>
+      <option value="photo">Foto</option>
+      <option value="video">Video</option>
+      <option value="animation">GIF / Animación</option>
+      <option value="document">Documento</option>
+    </select>
+
+    <div id="loop-media-fields" style="display:none;">
+      <label for="loop-media-url">URL pública o Telegram file_id</label>
+      <input id="loop-media-url" type="text" placeholder="https://... o file_id de Telegram" />
+      <label class="lg-check-label" style="margin-top:8px; text-transform:none;">
+        <input id="loop-media-spoiler" type="checkbox" style="width:auto;" />
+        <span>Activar efecto spoiler en la imagen/video</span>
+      </label>
+    </div>
+
+    <!-- Botón Inline -->
+    <div class="hud-grid" style="margin-top:4px;">
+      <div>
+        <label for="loop-btn-text">Texto del botón (opcional)</label>
+        <input id="loop-btn-text" type="text" maxlength="40" placeholder="Ej: Unirme ahora" />
+      </div>
+      <div>
+        <label for="loop-btn-url">URL del botón</label>
+        <input id="loop-btn-url" type="url" placeholder="https://t.me/..." />
+      </div>
+    </div>
+
+    <!-- Pin y Auto-borrado -->
+    <div class="hud-grid" style="margin-top:4px;">
+      <div>
+        <label for="loop-pin-hours">Fijar mensaje (horas, 0 = no)</label>
+        <input id="loop-pin-hours" type="number" min="0" max="720" value="0" />
+      </div>
+      <div>
+        <label for="loop-delete-hours">Auto-borrar tras (horas, 0 = no)</label>
+        <input id="loop-delete-hours" type="number" min="0" max="720" value="0" />
+      </div>
+    </div>
+
+    <!-- Estrellas XTR (solo PRO/VIP) -->
+    <div id="loop-stars-wrap" style="margin-top:10px; padding:10px; border-radius:10px; border:1px dashed rgba(255,208,0,0.4); background:rgba(255,208,0,0.06);">
+      <label class="lg-check-label" style="margin:0; text-transform:none; color:var(--neon-gold);">
+        <input id="loop-stars-enabled" type="checkbox" style="width:auto;" />
+        <span>⭐ Cobrar con Estrellas (XTR) · Solo Plan PRO</span>
+      </label>
+      <div id="loop-stars-price-wrap" style="display:none; margin-top:8px;">
+        <label for="loop-stars-price" style="margin-top:0;">Precio en Estrellas (1 - 2500 XTR)</label>
+        <input id="loop-stars-price" type="number" min="1" max="2500" value="50" />
+      </div>
+    </div>
+
+    <div class="btn-row" style="margin-top:14px;">
+      <button id="btn-create-loop" type="submit" class="cyber-btn">
+        🚀 ACTIVAR POST LOOP
+      </button>
+    </div>
+  </form>
+</section>
+
+<!-- LISTA DE POSTS / BUCLES ACTIVOS -->
+<section class="cyber-card">
+  <div class="card-head">
+    <div class="card-heading">🔁 Mis Posts / Bucles</div>
+  </div>
+  <div id="loop-list">
+    <p class="dim-note">No hay bucles Post LOOP registrados.</p>
+  </div>
+</section>
 
       <div id="lg-notifications-box" class="lg-list-card"></div>
       <div id="lg-history-box" class="lg-list-card"></div>
@@ -10416,6 +10542,166 @@ if (document.readyState === "loading") {
   window.LG_RECENT = { load: loadRecent, render: renderRecent, record: recordChannel };
 })();
 
+</script>
+<script>
+(() => {
+  if (window.__LG_LOOP_FORM_WIRED__) return;
+  window.__LG_LOOP_FORM_WIRED__ = true;
+
+  function esc(v) {
+    return String(v ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getPlan() {
+    const bs = window.bootstrapState || {};
+    const user = bs.user || {};
+    const limits = user.limits || {};
+    const isVip = Boolean(user.is_vip || window.__LG_IS_VIP__);
+    const maxChannels = Math.max(
+      1,
+      Number(limits.max_channels_loop ?? limits.max_channels ?? bs.max_channels ?? (isVip ? 10 : 2))
+    );
+    return { isVip, maxChannels };
+  }
+
+  function getLinkedChannels() {
+    const bs = window.bootstrapState || {};
+    if (Array.isArray(bs.linked_channels) && bs.linked_channels.length) return bs.linked_channels;
+    if (Array.isArray(window.currentChannels) && window.currentChannels.length) return window.currentChannels;
+    if (Array.isArray(window.myChannelsCache?.linked)) return window.myChannelsCache.linked;
+    return [];
+  }
+
+  function renderLoopChannelPicker(selectedIds = null) {
+    const box = document.getElementById("loop-channels-picker");
+    if (!box) return;
+
+    const channels = getLinkedChannels();
+    const { isVip, maxChannels } = getPlan();
+
+    // Actualizar visibilidad/bloqueo de Estrellas XTR según plan
+    const starsCb = document.getElementById("loop-stars-enabled");
+    if (starsCb) {
+      starsCb.disabled = !isVip;
+      if (!isVip) {
+        starsCb.checked = false;
+        const pWrap = document.getElementById("loop-stars-price-wrap");
+        if (pWrap) pWrap.style.display = "none";
+      }
+    }
+
+    if (!channels.length) {
+      box.innerHTML = '<span class="dim-note">No tienes canales vinculados todavía. Añade uno en la pestaña Enviar.</span>';
+      return;
+    }
+
+    const preselected = Array.isArray(selectedIds)
+      ? new Set(selectedIds.map((x) => String(x)))
+      : new Set(
+          Array.from(box.querySelectorAll(".loop-ch-cb:checked")).map((el) => String(el.value))
+        );
+
+    box.innerHTML = channels
+      .map((ch, i) => {
+        const id = String(ch.chat_id ?? ch.channelId ?? ch.id ?? "");
+        if (!id) return "";
+        const label = ch.title || ch.channel_title || ch.channel_username || ch.ref || `Canal ${id}`;
+        const checked = preselected.size ? preselected.has(id) : i < maxChannels;
+        return `
+          <label class="lg-chip-toggle ${checked ? "is-active" : ""}" style="display:inline-flex;align-items:center;gap:6px;">
+            <input type="checkbox" class="loop-ch-cb" value="${esc(id)}" style="width:auto;margin:0;" ${checked ? "checked" : ""} />
+            <span>${esc(label)}</span>
+          </label>`;
+      })
+      .join("");
+  }
+
+  function renderLoopPreview() {
+    const box = document.getElementById("loop-preview-box");
+    const bodyEl = document.getElementById("loop-preview-body");
+    const btnWrap = document.getElementById("loop-preview-btn-wrap");
+    if (!box || !bodyEl || !btnWrap) return;
+
+    const rawBody = String(document.getElementById("loop-body")?.value || "").trim();
+    const btnText = String(document.getElementById("loop-btn-text")?.value || "").trim();
+    const btnUrl = String(document.getElementById("loop-btn-url")?.value || "").trim();
+
+    if (!rawBody && !btnText) {
+      box.style.display = "none";
+      return;
+    }
+
+    box.style.display = "block";
+    // Sanitización básica para vista previa segura
+    const safeHtml = rawBody
+      .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, "")
+      .replace(/on\w+="[^"]*"/gi, "");
+    bodyEl.innerHTML = safeHtml;
+
+    btnWrap.innerHTML =
+      btnText && btnUrl
+        ? `<a href="${esc(btnUrl)}" target="_blank" rel="noopener noreferrer" class="cyber-btn cyber-btn-ghost" style="display:inline-flex;text-decoration:none;">${esc(btnText)}</a>`
+        : "";
+  }
+
+  // Exportar helpers para btn-loop-edit
+  window.renderLoopChannelPicker = renderLoopChannelPicker;
+  window.renderLoopPreview = renderLoopPreview;
+
+  // Toggle media
+  document.getElementById("loop-media-type")?.addEventListener("change", (e) => {
+    const show = e.target.value !== "none";
+    const fields = document.getElementById("loop-media-fields");
+    if (fields) fields.style.display = show ? "block" : "none";
+  });
+
+  // Toggle precio Estrellas XTR
+  document.getElementById("loop-stars-enabled")?.addEventListener("change", (e) => {
+    const { isVip } = getPlan();
+    const wrap = document.getElementById("loop-stars-price-wrap");
+    if (wrap) wrap.style.display = isVip && e.target.checked ? "block" : "none";
+  });
+
+  // Resaltar chip al marcar canal
+  document.getElementById("loop-channels-picker")?.addEventListener("change", (e) => {
+    const cb = e.target.closest(".loop-ch-cb");
+    if (!cb) return;
+    cb.closest("label")?.classList.toggle("is-active", cb.checked);
+  });
+
+  // Preview en vivo
+  ["loop-body", "loop-btn-text", "loop-btn-url"].forEach((id) => {
+    document.getElementById(id)?.addEventListener("input", renderLoopPreview);
+  });
+
+  // Cancelar edición
+  document.getElementById("loop-cancel-edit")?.addEventListener("click", () => {
+    const form = document.getElementById("form-create-loop");
+    form?.reset();
+    document.getElementById("loop-edit-id").value = "";
+    document.getElementById("loop-cancel-edit").style.display = "none";
+    document.getElementById("loop-media-fields").style.display = "none";
+    document.getElementById("loop-stars-price-wrap").style.display = "none";
+    document.getElementById("wrap-daily").style.display = "block";
+    document.getElementById("wrap-hours").style.display = "none";
+    document.getElementById("btn-create-loop").textContent = "🚀 ACTIVAR POST LOOP";
+    renderLoopChannelPicker();
+    renderLoopPreview();
+  });
+
+  // Refrescar selector de canales al abrir la pestaña Loop o al sincronizar
+  document.addEventListener("click", (e) => {
+    if (e.target.closest('.nav-item[data-pane="loop"]')) {
+      setTimeout(() => renderLoopChannelPicker(), 50);
+    }
+  });
+
+  setTimeout(() => renderLoopChannelPicker(), 800);
+})();
 </script>
 
 </body>
